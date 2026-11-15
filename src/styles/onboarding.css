@@ -1,0 +1,514 @@
+/* ==========================================
+   Onboarding Screens — Mobile-First Responsive
+   ========================================== */
+
+.onboarding-page {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--color-roles-primary);
+  padding: var(--spacing-collection-base-spacing-2);
+  position: relative;
+  overflow-x: hidden;
+}
+
+/* Escape hatch bar — lets the user leave the linear onboarding flow */
+.onboarding-header {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--spacing-collection-small-spacing);
+  padding: var(--spacing-collection-extra-small-spacing) var(--spacing-collection-base-spacing-2);
+  z-index: 2;
+}
+
+.onboarding-header-link,
+.onboarding-header-btn {
+  color: var(--color-roles-on-primary);
+  font-size: var(--typography-label-large-fontsize);
+  font-weight: var(--typography-label-large-fontweight);
+  letter-spacing: var(--typography-label-large-letterspacing);
+  background: none;
+  border: none;
+  text-decoration: none;
+  padding: 12px 16px;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  border-radius: var(--spacing-collection-small-spacing);
+  cursor: pointer;
+}
+
+.onboarding-header-link:hover,
+.onboarding-header-btn:hover:not(:disabled) {
+  background-color: var(--color-roles-primary-container);
+  color: var(--color-roles-on-primary-container);
+}
+
+.onboarding-header-link:focus-visible,
+.onboarding-header-btn:focus-visible {
+  outline: 2px solid var(--color-roles-on-primary);
+  outline-offset: 2px;
+}
+
+.onboarding-header-btn:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.onboarding-card {
+  width: 100%;
+  max-width: 540px;
+  background-color: var(--color-roles-surface);
+  border-radius: var(--spacing-collection-extra-large-spacing);
+  box-shadow: var(--effect-hard-shadow);
+  padding: var(--spacing-collection-extra-large-spacing);
+  position: relative;
+  z-index: 1;
+  animation: onboardingCardFadeIn 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes onboardingCardFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.99);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.onboarding-top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--spacing-collection-base-spacing-2);
+}
+
+.onboarding-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border-radius: 20px;
+  background-color: var(--color-roles-primary-container);
+  color: var(--color-roles-on-primary-container);
+  font-size: var(--typography-label-small-fontsize);
+  font-weight: var(--typography-label-medium-fontweight);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.onboarding-badge--secondary {
+  background-color: var(--color-roles-tertiary-container);
+  color: var(--color-roles-on-tertiary-container);
+}
+
+.onboarding-badge--accent {
+  background-color: var(--color-roles-secondary-container);
+  color: var(--color-roles-on-secondary-container);
+}
+
+.onboarding-step-counter {
+  font-size: var(--typography-label-small-fontsize);
+  font-weight: 600;
+  color: var(--color-roles-neutral-variant);
+  letter-spacing: 0.05em;
+}
+
+.onboarding-header-skip-btn {
+  background: none;
+  border: none;
+  color: var(--color-roles-on-surface-variant);
+  font-size: var(--typography-label-medium-fontsize);
+  font-weight: 600;
+  cursor: pointer;
+  padding: 4px 8px;
+  border-radius: 4px;
+  transition: all 0.2s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.onboarding-header-skip-btn:hover {
+  color: var(--color-roles-primary);
+  background-color: var(--color-roles-primary-container);
+}
+
+.onboarding-title {
+  font-size: var(--typography-headline-small-fontsize);
+  font-weight: var(--typography-headline-small-fontweight);
+  letter-spacing: var(--typography-headline-small-letterspacing);
+  line-height: var(--typography-headline-small-lineheight);
+  color: var(--color-roles-primary);
+  margin: 0 0 var(--spacing-collection-extra-small-spacing);
+}
+
+.onboarding-subtitle {
+  font-size: var(--typography-body-large-fontsize);
+  font-weight: var(--typography-body-large-fontweight);
+  line-height: var(--typography-body-large-lineheight);
+  color: var(--color-roles-on-surface-variant);
+  margin: 0 0 var(--spacing-collection-large-spacing);
+}
+
+/* Step counter text — visible below top bar, consistent across steps 1-3 */
+.onboarding-step-text {
+  font-size: var(--typography-label-small-fontsize);
+  font-weight: 600;
+  color: var(--color-roles-neutral-variant);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  margin: 0 0 var(--spacing-collection-small-spacing);
+}
+
+/* Non-blocking API error notice — soft amber background, does not block navigation */
+.onboarding-api-notice {
+  padding: var(--spacing-collection-small-spacing) var(--spacing-collection-base-spacing-2);
+  border-radius: var(--spacing-collection-small-spacing);
+  background-color: var(--color-roles-secondary-container);
+  color: var(--color-roles-on-secondary-container);
+  font-size: var(--typography-body-medium-fontsize);
+  line-height: 1.45;
+  margin-bottom: var(--spacing-collection-base-spacing-2);
+  border-left: 3px solid var(--color-roles-secondary);
+}
+
+/* Field-level hint text in onboarding forms */
+.onboarding-field-hint {
+  font-size: var(--typography-label-small-fontsize);
+  color: var(--color-roles-on-surface-variant);
+  line-height: 1.4;
+  margin-top: 2px;
+}
+
+.onboarding-field-hint--error {
+  color: var(--color-roles-error);
+  font-weight: 500;
+}
+
+/* Error state for onboarding inputs */
+.onboarding-input.is-error {
+  border-color: var(--color-roles-error);
+  box-shadow: 0 0 0 1px var(--color-roles-error);
+}
+
+.onboarding-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-collection-base-spacing-2);
+}
+
+.onboarding-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-collection-extra-small-spacing);
+}
+
+.onboarding-label {
+  font-size: var(--typography-label-medium-fontsize);
+  font-weight: var(--typography-label-medium-fontweight);
+  color: var(--color-roles-neutral);
+}
+
+.required-mark {
+  color: var(--color-roles-error);
+  margin-left: var(--spacing-collection-extra-extra-small-spacing);
+}
+
+.onboarding-input {
+  width: 100%;
+  padding: var(--spacing-collection-small-spacing) var(--spacing-collection-base-spacing-2);
+  border-radius: var(--spacing-collection-small-spacing);
+  border: var(--spacing-collection-extra-extra-small-spacing-2) solid var(--color-roles-neutral-variant-container);
+  background-color: var(--primitive-collection-neutral-color-palette-neutral-100);
+  font-size: var(--typography-body-large-fontsize);
+  color: var(--primitive-collection-neutral-color-palette-neutral-20);
+  transition: border-color 0.3s ease, box-shadow 0.3s ease;
+  box-sizing: border-box;
+}
+
+.onboarding-input::placeholder {
+  color: var(--primitive-collection-neutral-variant-color-palette-neutral-variant-60);
+}
+
+.onboarding-input:focus {
+  outline: none;
+  border-color: var(--color-roles-primary);
+  box-shadow: var(--effect-soft-shadow);
+}
+
+/* ==========================================
+   Mixed Content Cards (Marketing / Edu / Sales)
+   ========================================== */
+.onboarding-pillars {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-collection-small-spacing);
+  margin-bottom: var(--spacing-collection-large-spacing);
+}
+
+.onboarding-pillar-card {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--spacing-collection-base-spacing-2);
+  padding: var(--spacing-collection-base-spacing-2);
+  background-color: var(--primitive-collection-neutral-color-palette-neutral-98);
+  border: 1px solid var(--color-roles-neutral-variant-container);
+  border-radius: var(--spacing-collection-base-spacing-2);
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.onboarding-pillar-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--color-roles-primary);
+  box-shadow: var(--effect-soft-shadow);
+}
+
+.onboarding-pillar-icon {
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background-color: var(--color-roles-primary-container);
+  color: var(--color-roles-on-primary-container);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+}
+
+.onboarding-pillar-icon--tertiary {
+  background-color: var(--color-roles-tertiary-container);
+  color: var(--color-roles-on-tertiary-container);
+}
+
+.onboarding-pillar-icon--secondary {
+  background-color: var(--color-roles-secondary-container);
+  color: var(--color-roles-on-secondary-container);
+}
+
+.onboarding-pillar-content {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.onboarding-pillar-title {
+  font-size: var(--typography-title-medium-fontsize);
+  font-weight: 600;
+  color: var(--color-roles-neutral);
+  margin: 0;
+}
+
+.onboarding-pillar-desc {
+  font-size: var(--typography-body-medium-fontsize);
+  color: var(--color-roles-on-surface-variant);
+  margin: 0;
+  line-height: 1.4;
+}
+
+/* ==========================================
+   Interactive Selection / Pill Group
+   ========================================== */
+.onboarding-interactive-section {
+  margin-bottom: var(--spacing-collection-large-spacing);
+  background-color: var(--color-roles-primary-container);
+  padding: var(--spacing-collection-base-spacing-2);
+  border-radius: var(--spacing-collection-base-spacing-2);
+  border: 1px solid rgba(0, 137, 123, 0.15);
+}
+
+.onboarding-interactive-label {
+  font-size: var(--typography-label-medium-fontsize);
+  font-weight: 600;
+  color: var(--color-roles-on-primary-container);
+  margin: 0 0 var(--spacing-collection-small-spacing);
+  display: block;
+}
+
+.onboarding-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-collection-extra-small-spacing);
+}
+
+.onboarding-pill-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: 20px;
+  border: 1px solid var(--color-roles-primary);
+  background-color: var(--color-roles-surface);
+  color: var(--color-roles-primary);
+  font-size: var(--typography-label-medium-fontsize);
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.onboarding-pill-btn:hover {
+  background-color: var(--color-roles-primary-container);
+  color: var(--color-roles-on-primary-container);
+}
+
+.onboarding-pill-btn--active {
+  background-color: var(--color-roles-primary);
+  color: var(--color-roles-on-primary);
+  border-color: var(--color-roles-primary);
+  box-shadow: var(--effect-soft-shadow);
+}
+
+/* ==========================================
+   Action Buttons
+   ========================================== */
+.onboarding-actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-collection-small-spacing);
+  margin-top: var(--spacing-collection-base-spacing-2);
+}
+
+.onboarding-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--spacing-collection-small-spacing);
+  padding: var(--spacing-collection-small-spacing) var(--spacing-collection-large-spacing);
+  font-size: var(--typography-label-large-fontsize);
+  font-weight: var(--typography-label-large-fontweight);
+  letter-spacing: var(--typography-label-large-letterspacing);
+  border: none;
+  cursor: pointer;
+  transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+  text-transform: uppercase;
+  text-decoration: none;
+  text-align: center;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.onboarding-btn:active {
+  transform: scale(0.96);
+}
+
+.onboarding-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+.onboarding-btn--primary {
+  background-color: var(--color-roles-primary);
+  color: var(--color-roles-on-primary);
+  box-shadow: var(--effect-medium-shadow);
+}
+
+.onboarding-btn--primary:hover {
+  background-color: var(--color-roles-primary-container);
+  color: var(--color-roles-on-primary-container);
+  box-shadow: var(--effect-hard-shadow);
+}
+
+.onboarding-btn--secondary {
+  background-color: transparent;
+  border: var(--spacing-collection-extra-extra-small-spacing-2) solid var(--color-roles-primary);
+  color: var(--color-roles-primary);
+  box-shadow: none;
+}
+
+.onboarding-btn--secondary:hover {
+  background-color: var(--color-roles-primary-container);
+  color: var(--color-roles-on-primary-container);
+  border-color: var(--color-roles-primary-container);
+}
+
+.onboarding-skip-link {
+  display: block;
+  text-align: center;
+  margin-top: var(--spacing-collection-small-spacing);
+  color: var(--color-roles-on-surface-variant);
+  font-size: var(--typography-label-medium-fontsize);
+  text-decoration: underline;
+  cursor: pointer;
+  background: none;
+  border: none;
+  width: 100%;
+}
+
+.onboarding-skip-link:hover {
+  color: var(--color-roles-primary);
+}
+
+/* ==========================================
+   Progress indicator (step dots)
+   ========================================== */
+.onboarding-steps {
+  display: flex;
+  justify-content: center;
+  gap: var(--spacing-collection-small-spacing);
+}
+
+.onboarding-step-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background-color: var(--color-roles-neutral-variant-container);
+  transition: all 0.3s ease;
+}
+
+.onboarding-step-dot--active {
+  background-color: var(--color-roles-primary);
+  width: 28px;
+  border-radius: 5px;
+}
+
+.onboarding-step-dot--complete {
+  background-color: var(--color-roles-primary-container);
+}
+
+/* ==========================================
+   RESPONSIVE — Tablet & up
+   ========================================== */
+@media (min-width: 768px) {
+  .onboarding-page {
+    padding: var(--spacing-collection-very-large-spacing);
+  }
+
+  .onboarding-card {
+    padding: calc(var(--spacing-collection-extra-large-spacing) * 1.3);
+  }
+
+  .onboarding-actions {
+    flex-direction: row;
+  }
+
+  .onboarding-btn {
+    width: auto;
+  }
+
+  .onboarding-btn--secondary {
+    order: -1;
+  }
+}
+
+/* ==========================================
+   RESPONSIVE — Small phones
+   ========================================== */
+@media (max-width: 360px) {
+  .onboarding-card {
+    padding: var(--spacing-collection-large-spacing) var(--spacing-collection-base-spacing-2);
+  }
+
+  .onboarding-title {
+    font-size: var(--typography-title-large-fontsize);
+  }
+}

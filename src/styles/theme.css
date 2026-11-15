@@ -1,0 +1,373 @@
+/* 
+ * Design System Theme Variables
+ * Auto-generated from design-tokens.tokens.json 
+ */
+
+:root {
+  /* ==========================================
+     PRIMITIVE COLORS (Foundation)
+     WARNING: Do not apply these directly to UI elements.
+     ========================================== */
+  --primitive-collection-key-color-group-primary-key-color: #00897bff;
+  --primitive-collection-key-color-group-secondary-key-color: #5b6f71ff;
+  --primitive-collection-key-color-group-tertiary-key-color: #7b5fa8ff;
+  --primitive-collection-key-color-group-neutral-key-color: #767777ff;
+  --primitive-collection-key-color-group-neutral-variant-color: #6e7c7bff;
+  --primitive-collection-key-color-group-error-color: #ba1a1aff;
+  --primitive-collection-primary-color-palette-primary0: #000000ff;
+  --primitive-collection-primary-color-palette-primary10: #00332eff;
+  --primitive-collection-primary-color-palette-primary20: #00665cff;
+  --primitive-collection-primary-color-palette-primary30: #009989ff;
+  --primitive-collection-primary-color-palette-primary40: #00ccb7ff;
+  --primitive-collection-primary-color-palette-primary50: #00ffe5ff;
+  --primitive-collection-primary-color-palette-primary60: #33ffeaff;
+  --primitive-collection-primary-color-palette-primary70: #66ffefff;
+  --primitive-collection-primary-color-palette-primary80: #99fff5ff;
+  --primitive-collection-primary-color-palette-primary90: #ccfffaff;
+  --primitive-collection-primary-color-palette-primary95: #e5fffcff;
+  --primitive-collection-primary-color-palette-primary98: #f5fffeff;
+  --primitive-collection-primary-color-palette-primary99: #fafffeff;
+  --primitive-collection-primary-color-palette-primary100: #ffffffff;
+  --primitive-collection-secondary-color-palette-secondary-0: #000000ff;
+  --primitive-collection-secondary-color-palette-secondary-10: #171c1cff;
+  --primitive-collection-secondary-color-palette-secondary-20: #2d3738ff;
+  --primitive-collection-secondary-color-palette-secondary-30: #445355ff;
+  --primitive-collection-secondary-color-palette-secondary-40: #5b6f71ff;
+  --primitive-collection-secondary-color-palette-secondary-50: #728b8dff;
+  --primitive-collection-secondary-color-palette-secondary-60: #8ea2a4ff;
+  --primitive-collection-secondary-color-palette-secondary-70: #aab9bbff;
+  --primitive-collection-secondary-color-palette-secondary-80: #c6d0d1ff;
+  --primitive-collection-secondary-color-palette-secondary-90: #e3e8e8ff;
+  --primitive-collection-secondary-color-palette-secondary-95: #f1f3f4ff;
+  --primitive-collection-secondary-color-palette-secondary-98: #f9fafaff;
+  --primitive-collection-secondary-color-palette-secondary-99: #fcfdfdff;
+  --primitive-collection-secondary-color-palette-secondary-100: #ffffffff;
+  --primitive-collection-tertiary-color-palette-tertiary-0: #000000ff;
+  --primitive-collection-tertiary-color-palette-tertiary-10: #181221ff;
+  --primitive-collection-tertiary-color-palette-tertiary-20: #2f2442ff;
+  --primitive-collection-tertiary-color-palette-tertiary-30: #473663ff;
+  --primitive-collection-tertiary-color-palette-tertiary-40: #5f4884ff;
+  --primitive-collection-tertiary-color-palette-tertiary-50: #775aa5ff;
+  --primitive-collection-tertiary-color-palette-tertiary-60: #927bb7ff;
+  --primitive-collection-tertiary-color-palette-tertiary-70: #ad9cc9ff;
+  --primitive-collection-tertiary-color-palette-tertiary-80: #c8bddbff;
+  --primitive-collection-tertiary-color-palette-tertiary-90: #e4deedff;
+  --primitive-collection-tertiary-color-palette-tertiary-95: #f1eef6ff;
+  --primitive-collection-tertiary-color-palette-tertiary-98: #faf8fbff;
+  --primitive-collection-tertiary-color-palette-tertiary-99: #fcfcfdff;
+  --primitive-collection-tertiary-color-palette-tertiary-100: #ffffffff;
+  --primitive-collection-neutral-color-palette-neutral-0: #000000ff;
+  --primitive-collection-neutral-color-palette-neutral-10: #191a1aff;
+  --primitive-collection-neutral-color-palette-neutral-20: #333333ff;
+  --primitive-collection-neutral-color-palette-neutral-30: #4c4d4dff;
+  --primitive-collection-neutral-color-palette-neutral-40: #666666ff;
+  --primitive-collection-neutral-color-palette-neutral-50: #7f8080ff;
+  --primitive-collection-neutral-color-palette-neutral-60: #999999ff;
+  --primitive-collection-neutral-color-palette-neutral-70: #b2b3b3ff;
+  --primitive-collection-neutral-color-palette-neutral-80: #ccccccff;
+  --primitive-collection-neutral-color-palette-neutral-90: #e5e6e6ff;
+  --primitive-collection-neutral-color-palette-neutral-95: #f2f2f2ff;
+  --primitive-collection-neutral-color-palette-neutral-98: #fafafaff;
+  --primitive-collection-neutral-color-palette-neutral-99: #fcfcfcff;
+  --primitive-collection-neutral-color-palette-neutral-100: #ffffffff;
+  --primitive-collection-neutral-variant-color-palette-neutral-variant-0: #000000ff;
+  --primitive-collection-neutral-variant-color-palette-neutral-variant-10: #181b1bff;
+  --primitive-collection-neutral-variant-color-palette-neutral-variant-20: #303636ff;
+  --primitive-collection-neutral-variant-color-palette-neutral-variant-30: #485150ff;
+  --primitive-collection-neutral-variant-color-palette-neutral-variant-40: #606c6bff;
+  --primitive-collection-neutral-variant-color-palette-neutral-variant-50: #788786ff;
+  --primitive-collection-neutral-variant-color-palette-neutral-variant-60: #939f9eff;
+  --primitive-collection-neutral-variant-color-palette-neutral-variant-70: #aeb7b6ff;
+  --primitive-collection-neutral-variant-color-palette-neutral-variant-80: #c9cfcfff;
+  --primitive-collection-neutral-variant-color-palette-neutral-variant-90: #e4e7e7ff;
+  --primitive-collection-neutral-variant-color-palette-neutral-variant-95: #f1f3f3ff;
+  --primitive-collection-neutral-variant-color-palette-neutral-variant-98: #fafafaff;
+  --primitive-collection-neutral-variant-color-palette-neutral-variant-99: #fcfdfdff;
+  --primitive-collection-neutral-variant-color-palette-neutral-variant-100: #ffffffff;
+  --primitive-collection-error-color-palette-error-0: #000000ff;
+  --primitive-collection-error-color-palette-error-10: #2d0606ff;
+  --primitive-collection-error-color-palette-error-20: #590d0dff;
+  --primitive-collection-error-color-palette-error-30: #861313ff;
+  --primitive-collection-error-color-palette-error-40: #b31919ff;
+  --primitive-collection-error-color-palette-error-50: #e01f1fff;
+  --primitive-collection-error-color-palette-error-60: #e64c4cff;
+  --primitive-collection-error-color-palette-error-70: #ec7979ff;
+  --primitive-collection-error-color-palette-error-80: #f2a5a5ff;
+  --primitive-collection-error-color-palette-error-90: #f9d2d2ff;
+  --primitive-collection-error-color-palette-error-95: #fce9e9ff;
+  --primitive-collection-error-color-palette-error-98: #fef6f6ff;
+  --primitive-collection-error-color-palette-error-99: #fefbfbff;
+  --primitive-collection-error-color-palette-error-100: #ffffffff;
+
+  /* ==========================================
+     COLOR ROLES (Semantic UI Colors)
+     Safe to apply directly on UI elements.
+     ========================================== */
+  --color-roles-primary: var(--primitive-collection-key-color-group-primary-key-color);
+  --color-roles-on-primary: var(--primitive-collection-primary-color-palette-primary100);
+  --color-roles-primary-container: var(--primitive-collection-primary-color-palette-primary90);
+  --color-roles-on-primary-container: var(--primitive-collection-primary-color-palette-primary30);
+  --color-roles-secondary: var(--primitive-collection-secondary-color-palette-secondary-40);
+  --color-roles-on-secondary: var(--primitive-collection-secondary-color-palette-secondary-100);
+  --color-roles-secondary-container: var(--primitive-collection-secondary-color-palette-secondary-90);
+  --color-roles-on-secondary-container: var(--primitive-collection-secondary-color-palette-secondary-30);
+  --color-roles-tertiary: var(--primitive-collection-tertiary-color-palette-tertiary-40);
+  --color-roles-on-tertiary: var(--primitive-collection-tertiary-color-palette-tertiary-100);
+  --color-roles-tertiary-container: var(--primitive-collection-tertiary-color-palette-tertiary-90);
+  --color-roles-on-tertiary-container: var(--primitive-collection-tertiary-color-palette-tertiary-30);
+  --color-roles-neutral: var(--primitive-collection-neutral-color-palette-neutral-40);
+  --color-roles-on-neutral: var(--primitive-collection-neutral-color-palette-neutral-100);
+  --color-roles-neutral-container: var(--primitive-collection-neutral-color-palette-neutral-90);
+  --color-roles-on-neutral-container: var(--primitive-collection-neutral-color-palette-neutral-30);
+  --color-roles-neutral-variant: var(--primitive-collection-neutral-variant-color-palette-neutral-variant-40);
+  --color-roles-on-neutral-variant: var(--primitive-collection-neutral-variant-color-palette-neutral-variant-100);
+  --color-roles-neutral-variant-container: var(--primitive-collection-neutral-variant-color-palette-neutral-variant-90);
+  --color-roles-on-neutral-variant-container: var(--primitive-collection-neutral-variant-color-palette-neutral-variant-30);
+  --color-roles-error: var(--primitive-collection-error-color-palette-error-40);
+  --color-roles-on-error: var(--primitive-collection-error-color-palette-error-100);
+  --color-roles-error-container: var(--primitive-collection-error-color-palette-error-90);
+  --color-roles-on-error-container: var(--primitive-collection-error-color-palette-error-30);
+  --color-roles-surface: #ffffffff;
+  --color-roles-on-surface: var(--primitive-collection-neutral-color-palette-neutral-10);
+  --color-roles-surface-variant: var(--primitive-collection-neutral-variant-color-palette-neutral-variant-95);
+  --color-roles-on-surface-variant: var(--primitive-collection-neutral-variant-color-palette-neutral-variant-30);
+  --color-roles-surface-container-highest: var(--primitive-collection-neutral-color-palette-neutral-90);
+  --color-roles-surface-container-high: var(--primitive-collection-neutral-color-palette-neutral-95);
+  --color-roles-surface-container: var(--primitive-collection-neutral-color-palette-neutral-98);
+  --color-roles-surface-container-low: var(--primitive-collection-neutral-color-palette-neutral-99);
+
+  /* ==========================================
+      OTHER VARIABLES (Effects, Shadows, etc.)
+      ========================================== */
+  --font-family-base: 'DM Sans';
+  --effect-hard-shadow: 4px 6px 8px 0px #00000052;
+  --effect-medium-shadow: 2px 4px 6px 0px #00000047;
+  --effect-soft-shadow: 2px 2px 20px 0px #0000001f;
+  --spacing-collection-no-spacing: 0;
+  --spacing-collection-extra-small-spacing: 4px;
+  --spacing-collection-extra-extra-small-spacing-2: 2px;
+  --spacing-collection-small-spacing: 8px;
+  --spacing-collection-medium-spacing: 12px;
+  --spacing-collection-base-spacing-2: 16px;
+  --spacing-collection-large-spacing: 20px;
+  --spacing-collection-extra-large-spacing: 24px;
+  --spacing-collection-very-large-spacing: 32px;
+  --typography-display-large-fontsize: 4rem;
+  --typography-display-large-textdecoration: none;
+  --typography-display-large-fontfamily: var(--font-family-base, 'DM Sans');
+  --typography-display-large-fontweight: 500;
+  --typography-display-large-fontstyle: normal;
+  --typography-display-large-fontstretch: normal;
+  --typography-display-large-letterspacing: -2.56px;
+  --typography-display-large-lineheight: 6rem;
+  --typography-display-large-paragraphindent: 0;
+  --typography-display-large-paragraphspacing: 0;
+  --typography-display-large-textcase: none;
+  --typography-display-medium-fontsize: 3.125rem;
+  --typography-display-medium-textdecoration: none;
+  --typography-display-medium-fontfamily: var(--font-family-base, 'DM Sans');
+  --typography-display-medium-fontweight: 500;
+  --typography-display-medium-fontstyle: normal;
+  --typography-display-medium-fontstretch: normal;
+  --typography-display-medium-letterspacing: -1.5px;
+  --typography-display-medium-lineheight: 4.6875rem;
+  --typography-display-medium-paragraphindent: 0;
+  --typography-display-medium-paragraphspacing: 0;
+  --typography-display-medium-textcase: none;
+  --typography-display-small-fontsize: 2.5rem;
+  --typography-display-small-textdecoration: none;
+  --typography-display-small-fontfamily: var(--font-family-base, 'DM Sans');
+  --typography-display-small-fontweight: 500;
+  --typography-display-small-fontstyle: normal;
+  --typography-display-small-fontstretch: normal;
+  --typography-display-small-letterspacing: -0.92px;
+  --typography-display-small-lineheight: 3.75rem;
+  --typography-display-small-paragraphindent: 0;
+  --typography-display-small-paragraphspacing: 0;
+  --typography-display-small-textcase: none;
+  --typography-headline-large-fontsize: 2rem;
+  --typography-headline-large-textdecoration: none;
+  --typography-headline-large-fontfamily: var(--font-family-base, 'DM Sans');
+  --typography-headline-large-fontweight: 500;
+  --typography-headline-large-fontstyle: normal;
+  --typography-headline-large-fontstretch: normal;
+  --typography-headline-large-letterspacing: -0.496px;
+  --typography-headline-large-lineheight: 3rem;
+  --typography-headline-large-paragraphindent: 0;
+  --typography-headline-large-paragraphspacing: 0;
+  --typography-headline-large-textcase: none;
+  --typography-headline-medium-fontsize: 1.75rem;
+  --typography-headline-medium-textdecoration: none;
+  --typography-headline-medium-fontfamily: var(--font-family-base, 'DM Sans');
+  --typography-headline-medium-fontweight: 500;
+  --typography-headline-medium-fontstyle: normal;
+  --typography-headline-medium-fontstretch: normal;
+  --typography-headline-medium-letterspacing: -0.378px;
+  --typography-headline-medium-lineheight: 2.625rem;
+  --typography-headline-medium-paragraphindent: 0;
+  --typography-headline-medium-paragraphspacing: 0;
+  --typography-headline-medium-textcase: none;
+  --typography-headline-small-fontsize: 1.5rem;
+  --typography-headline-small-textdecoration: none;
+  --typography-headline-small-fontfamily: var(--font-family-base, 'DM Sans');
+  --typography-headline-small-fontweight: 500;
+  --typography-headline-small-fontstyle: normal;
+  --typography-headline-small-fontstretch: normal;
+  --typography-headline-small-letterspacing: -0.24px;
+  --typography-headline-small-lineheight: 2.25rem;
+  --typography-headline-small-paragraphindent: 0;
+  --typography-headline-small-paragraphspacing: 0;
+  --typography-headline-small-textcase: none;
+  --typography-title-large-fontsize: 1.375rem;
+  --typography-title-large-textdecoration: none;
+  --typography-title-large-fontfamily: var(--font-family-base, 'DM Sans');
+  --typography-title-large-fontweight: 500;
+  --typography-title-large-fontstyle: normal;
+  --typography-title-large-fontstretch: normal;
+  --typography-title-large-letterspacing: -0.22px;
+  --typography-title-large-lineheight: 2.0625rem;
+  --typography-title-large-paragraphindent: 0;
+  --typography-title-large-paragraphspacing: 0;
+  --typography-title-large-textcase: none;
+  --typography-title-medium-fontsize: 1rem;
+  --typography-title-medium-textdecoration: none;
+  --typography-title-medium-fontfamily: var(--font-family-base, 'DM Sans');
+  --typography-title-medium-fontweight: 600;
+  --typography-title-medium-fontstyle: normal;
+  --typography-title-medium-fontstretch: normal;
+  --typography-title-medium-letterspacing: -0.136px;
+  --typography-title-medium-lineheight: 1.5rem;
+  --typography-title-medium-paragraphindent: 0;
+  --typography-title-medium-paragraphspacing: 0;
+  --typography-title-medium-textcase: none;
+  --typography-title-small-fontsize: 0.875rem;
+  --typography-title-small-textdecoration: none;
+  --typography-title-small-fontfamily: var(--font-family-base, 'DM Sans');
+  --typography-title-small-fontweight: 600;
+  --typography-title-small-fontstyle: normal;
+  --typography-title-small-fontstretch: normal;
+  --typography-title-small-letterspacing: -0.105px;
+  --typography-title-small-lineheight: 1.96875rem;
+  --typography-title-small-paragraphindent: 0;
+  --typography-title-small-paragraphspacing: 0;
+  --typography-title-small-textcase: none;
+  --typography-body-large-fontsize: 1rem;
+  --typography-body-large-textdecoration: none;
+  --typography-body-large-fontfamily: var(--font-family-base, 'DM Sans');
+  --typography-body-large-fontweight: 500;
+  --typography-body-large-fontstyle: normal;
+  --typography-body-large-fontstretch: normal;
+  --typography-body-large-letterspacing: -0.128px;
+  --typography-body-large-lineheight: 1.5rem;
+  --typography-body-large-paragraphindent: 0;
+  --typography-body-large-paragraphspacing: 0;
+  --typography-body-large-textcase: none;
+  --typography-body-medium-fontsize: 0.875rem;
+  --typography-body-medium-textdecoration: none;
+  --typography-body-medium-fontfamily: var(--font-family-base, 'DM Sans');
+  --typography-body-medium-fontweight: 500;
+  --typography-body-medium-fontstyle: normal;
+  --typography-body-medium-fontstretch: normal;
+  --typography-body-medium-letterspacing: 0.105px;
+  --typography-body-medium-lineheight: 1.3125rem;
+  --typography-body-medium-paragraphindent: 0;
+  --typography-body-medium-paragraphspacing: 0;
+  --typography-body-medium-textcase: none;
+  --typography-body-small-fontsize: 0.75rem;
+  --typography-body-small-textdecoration: none;
+  --typography-body-small-fontfamily: var(--font-family-base, 'DM Sans');
+  --typography-body-small-fontweight: 500;
+  --typography-body-small-fontstyle: normal;
+  --typography-body-small-fontstretch: normal;
+  --typography-body-small-letterspacing: -0.09px;
+  --typography-body-small-lineheight: 1.125rem;
+  --typography-body-small-paragraphindent: 0;
+  --typography-body-small-paragraphspacing: 0;
+  --typography-body-small-textcase: none;
+  --typography-label-large-fontsize: 0.875rem;
+  --typography-label-large-textdecoration: none;
+  --typography-label-large-fontfamily: var(--font-family-base, 'DM Sans');
+  --typography-label-large-fontweight: 500;
+  --typography-label-large-fontstyle: normal;
+  --typography-label-large-fontstretch: normal;
+  --typography-label-large-letterspacing: -0.14px;
+  --typography-label-large-lineheight: 1.3125rem;
+  --typography-label-large-paragraphindent: 0;
+  --typography-label-large-paragraphspacing: 0;
+  --typography-label-large-textcase: none;
+  --typography-label-medium-fontsize: 0.75rem;
+  --typography-label-medium-textdecoration: none;
+  --typography-label-medium-fontfamily: var(--font-family-base, 'DM Sans');
+  --typography-label-medium-fontweight: 500;
+  --typography-label-medium-fontstyle: normal;
+  --typography-label-medium-fontstretch: normal;
+  --typography-label-medium-letterspacing: -0.108px;
+  --typography-label-medium-lineheight: 1.125rem;
+  --typography-label-medium-paragraphindent: 0;
+  --typography-label-medium-paragraphspacing: 0;
+  --typography-label-medium-textcase: none;
+  --typography-label-small-fontsize: 0.6875rem;
+  --typography-label-small-textdecoration: none;
+  --typography-label-small-fontfamily: var(--font-family-base, 'DM Sans');
+  --typography-label-small-fontweight: 500;
+  --typography-label-small-fontstyle: normal;
+  --typography-label-small-fontstretch: normal;
+  --typography-label-small-letterspacing: -0.088px;
+  --typography-label-small-lineheight: 1.03125rem;
+  --typography-label-small-paragraphindent: 0;
+  --typography-label-small-paragraphspacing: 0;
+  --typography-label-small-textcase: none;
+}
+
+/* ==========================================
+   DARK MODE COLOR TOKENS
+   ========================================== */
+@media (prefers-color-scheme: dark) {
+  :root {
+    /* Primary */
+    --color-roles-primary: var(--primitive-collection-primary-color-palette-primary80);
+    --color-roles-on-primary: var(--primitive-collection-primary-color-palette-primary20);
+    --color-roles-primary-container: var(--primitive-collection-primary-color-palette-primary30);
+    --color-roles-on-primary-container: var(--primitive-collection-primary-color-palette-primary90);
+
+    /* Secondary */
+    --color-roles-secondary: var(--primitive-collection-secondary-color-palette-secondary-80);
+    --color-roles-on-secondary: var(--primitive-collection-secondary-color-palette-secondary-20);
+    --color-roles-secondary-container: var(--primitive-collection-secondary-color-palette-secondary-30);
+    --color-roles-on-secondary-container: var(--primitive-collection-secondary-color-palette-secondary-90);
+
+    /* Tertiary */
+    --color-roles-tertiary: var(--primitive-collection-tertiary-color-palette-tertiary-80);
+    --color-roles-on-tertiary: var(--primitive-collection-tertiary-color-palette-tertiary-20);
+    --color-roles-tertiary-container: var(--primitive-collection-tertiary-color-palette-tertiary-30);
+    --color-roles-on-tertiary-container: var(--primitive-collection-tertiary-color-palette-tertiary-90);
+
+    /* Error */
+    --color-roles-error: var(--primitive-collection-error-color-palette-error-80);
+    --color-roles-on-error: var(--primitive-collection-error-color-palette-error-20);
+    --color-roles-error-container: var(--primitive-collection-error-color-palette-error-30);
+    --color-roles-on-error-container: var(--primitive-collection-error-color-palette-error-90);
+
+    /* Surfaces */
+    --color-roles-surface: var(--primitive-collection-neutral-color-palette-neutral-10);
+    --color-roles-on-surface: var(--primitive-collection-neutral-color-palette-neutral-90);
+    --color-roles-surface-variant: var(--primitive-collection-neutral-variant-color-palette-neutral-variant-30);
+    --color-roles-on-surface-variant: var(--primitive-collection-neutral-variant-color-palette-neutral-variant-80);
+
+    /* Containers */
+    --color-roles-surface-container-highest: var(--primitive-collection-neutral-color-palette-neutral-30);
+    --color-roles-surface-container-high: var(--primitive-collection-neutral-color-palette-neutral-20);
+    --color-roles-surface-container: var(--primitive-collection-neutral-color-palette-neutral-10);
+    --color-roles-surface-container-low: var(--primitive-collection-neutral-color-palette-neutral-0);
+    
+    /* Neutrals */
+    --color-roles-neutral: var(--primitive-collection-neutral-color-palette-neutral-80);
+    --color-roles-on-neutral: var(--primitive-collection-neutral-color-palette-neutral-20);
+    --color-roles-neutral-container: var(--primitive-collection-neutral-color-palette-neutral-30);
+    --color-roles-on-neutral-container: var(--primitive-collection-neutral-color-palette-neutral-90);
+    --color-roles-neutral-variant: var(--primitive-collection-neutral-variant-color-palette-neutral-variant-80);
+    --color-roles-on-neutral-variant: var(--primitive-collection-neutral-variant-color-palette-neutral-variant-20);
+    --color-roles-neutral-variant-container: var(--primitive-collection-neutral-variant-color-palette-neutral-variant-30);
+    --color-roles-on-neutral-variant-container: var(--primitive-collection-neutral-variant-color-palette-neutral-variant-90);
+  }
+}

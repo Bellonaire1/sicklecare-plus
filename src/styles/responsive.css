@@ -1,0 +1,112 @@
+/* ==========================================
+   SICKLE+ Responsive Utilities
+   Mobile-first responsive helpers and breakpoints.
+   ========================================== */
+
+/* --- Container utility --- */
+.container {
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 var(--spacing-collection-base-spacing-2);
+  box-sizing: border-box;
+}
+
+.container--narrow {
+  max-width: 800px;
+}
+
+/* --- Visibility helpers --- */
+.hide-mobile {
+  display: none !important;
+}
+
+.show-mobile {
+  display: block !important;
+}
+
+@media (min-width: 769px) {
+  .hide-mobile {
+    display: revert !important;
+  }
+
+  .show-mobile {
+    display: none !important;
+  }
+}
+
+/* --- Safe area utility for mobile notches --- */
+@supports (padding-top: env(safe-area-inset-top)) {
+  .safe-area-top {
+    padding-top: env(safe-area-inset-top);
+  }
+
+  .safe-area-bottom {
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+}
+
+/* ==========================================
+   RESPONSIVE TYPOGRAPHY SCALE
+   ========================================== */
+@media (max-width: 480px) {
+  :root {
+    /* Tighten display/headline sizes on small phones */
+    --typography-display-medium-fontsize-responsive: 1.75rem;
+    --typography-headline-large-fontsize-responsive: 1.5rem;
+    --typography-headline-medium-fontsize-responsive: 1.25rem;
+    --typography-title-large-fontsize-responsive: 1.125rem;
+  }
+}
+
+/* ==========================================
+   BASE LAYOUT RESPONSIVE
+   ========================================== */
+@media (max-width: 768px) {
+  body {
+    font-size: 0.9375rem;
+  }
+}
+
+@media (min-width: 769px) and (max-width: 1024px) {
+  body {
+    font-size: 1rem;
+  }
+}
+
+/* ==========================================
+   REDUCED MOTION SAFE
+   ========================================== */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ==========================================
+   TOUCH TARGET SIZING
+   Ensure interactive elements are at least 44x44px on touch devices
+   ========================================== */
+@media (hover: none) and (pointer: coarse) {
+  .sc-btn,
+  .nav-item,
+  .bottom-nav a,
+  .sos-button,
+  .mobile-nav-link,
+  .hamburger-btn {
+    min-height: 44px;
+    min-width: 44px;
+  }
+
+  .nav-item {
+    padding: 8px 0;
+  }
+
+  .bottom-nav a {
+    padding: 8px 12px;
+  }
+}

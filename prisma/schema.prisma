@@ -1,0 +1,226 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider        = "prisma-client-js"
+  previewFeatures = ["driverAdapters"]
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {  
+  id              String    @id @default(cuid())  
+  email           String    @unique  
+  name            String  
+  middleName      String?
+  passwordHash    String  
+  role            String  
+  isMinor                 Boolean   @default(false)  
+  emailVerified           Boolean   @default(false)
+  verificationCode        String?
+  verificationCodeExpiresAt DateTime?
+  dateOfBirth             DateTime?  
+  deletedAt               DateTime?  
+  createdAt               DateTime  @default(now())  
+  updatedAt               DateTime  @updatedAt
+
+  crisisLogs        CrisisLog[]  
+  symptomLogs       SymptomLog[]  
+  hydrationLogs     HydrationLog[]  
+  medications       Medication[]  
+  appointments      Appointment[]  
+  labResults        LabResult[]  
+  medicalRecords    MedicalRecord[]  
+  emergencyContacts EmergencyContact[]  
+  medicalId         MedicalId?  
+  sosEvents         SOSEvent[]  
+  auditLogsAsActor  AuditLog[] @relation("ActorLogs")  
+  auditLogsAsTarget AuditLog[] @relation("TargetLogs")
+
+  caregiverLinksAsWarrior   CaregiverLink[] @relation("WarriorLinks")  
+  caregiverLinksAsCaregiver CaregiverLink[] @relation("CaregiverLinks")  
+  consentGrants             ConsentGrant[]  
+}
+
+model CaregiverLink {  
+  id          String   @id @default(cuid())  
+  warrior     User     @relation("WarriorLinks", fields: [warriorId], references: [id], onDelete: Cascade)  
+  warriorId   String  
+  caregiver   User     @relation("CaregiverLinks", fields: [caregiverId], references: [id], onDelete: Cascade)  
+  caregiverId String  
+  canEdit     Boolean  @default(false)  
+  createdAt   DateTime @default(now())
+
+  @@unique([warriorId, caregiverId])  
+  @@index([warriorId])  
+  @@index([caregiverId])  
+}
+
+model ConsentGrant {  
+  id            String   @id @default(cuid())  
+  warrior       User     @relation(fields: [warriorId], references: [id], onDelete: Cascade)  
+  warriorId     String  
+  providerEmail String  
+  expiresAt     DateTime  
+  createdAt     DateTime @default(now())
+
+  @@index([warriorId])  
+}
+
+model CrisisLog {  
+  id              String          @id @default(cuid())  
+  warrior         User            @relation(fields: [warriorId], references: [id], onDelete: Restrict)  
+  warriorId       String  
+  severity        String  
+  painScore       Int  
+  bodyLocation    String  
+  trigger         String?  
+  medicationTaken Boolean         @default(false)  
+  correctsId      String?  
+  loggedAt        DateTime  
+  syncedAt        DateTime?  
+  createdAt       DateTime        @default(now())
+
+  @@index([warriorId, loggedAt])  
+}
+
+model SymptomLog {  
+  id         String   @id @default(cuid())  
+  warrior    User     @relation(fields: [warriorId], references: [id], onDelete: Restrict)  
+  warriorId  String  
+  symptom    String  
+  severity   Int  
+  notes      String?  
+  correctsId String?  
+  loggedAt   DateTime
+
+  @@index([warriorId, loggedAt])  
+}
+
+model HydrationLog {  
+  id        String   @id @default(cuid())  
+  warrior   User     @relation(fields: [warriorId], references: [id], onDelete: Cascade)  
+  warriorId String  
+  amountMl  Int  
+  loggedAt  DateTime
+
+  @@index([warriorId, loggedAt])  
+}
+
+model Medication {  
+  id         String   @id @default(cuid())  
+  warrior    User     @relation(fields: [warriorId], references: [id], onDelete: Cascade)  
+  warriorId  String  
+  name       String  
+  dosage     String  
+  frequency  String  
+  timesOfDay String  
+  deletedAt  DateTime?  
+  createdAt  DateTime @default(now())
+
+  logs MedicationLog[]
+
+  @@index([warriorId])  
+}
+
+model MedicationLog {  
+  id           String     @id @default(cuid())  
+  medication   Medication @relation(fields: [medicationId], references: [id], onDelete: Restrict)  
+  medicationId String  
+  status       String     
+  needsReview  Boolean    @default(false)  
+  loggedAt     DateTime
+
+  @@index([medicationId, loggedAt])  
+}
+
+model Appointment {  
+  id           String   @id @default(cuid())  
+  warrior      User     @relation(fields: [warriorId], references: [id], onDelete: Cascade)  
+  warriorId    String  
+  providerName String  
+  location     String?  
+  scheduledAt  DateTime  
+  status       String   @default("SCHEDULED")
+
+  @@index([warriorId, scheduledAt])  
+}
+
+model LabResult {  
+  id         String   @id @default(cuid())  
+  warrior    User     @relation(fields: [warriorId], references: [id], onDelete: Restrict)  
+  warriorId  String  
+  markerName String  
+  value      Float  
+  unit       String  
+  recordedAt DateTime  
+  fileUrl    String?
+
+  @@index([warriorId, markerName, recordedAt])  
+}
+
+model MedicalRecord {  
+  id         String   @id @default(cuid())  
+  warrior    User     @relation(fields: [warriorId], references: [id], onDelete: Restrict)  
+  warriorId  String  
+  title      String  
+  category   String  
+  fileUrl    String  
+  deletedAt  DateTime?  
+  createdAt  DateTime @default(now())
+
+  @@index([warriorId])  
+}
+
+model EmergencyContact {  
+  id        String   @id @default(cuid())  
+  warrior   User     @relation(fields: [warriorId], references: [id], onDelete: Cascade)  
+  warriorId String  
+  name      String  
+  phone     String  
+  relation  String
+
+  @@index([warriorId])  
+}
+
+model MedicalId {  
+  id             String   @id @default(cuid())  
+  warrior        User     @relation(fields: [warriorId], references: [id], onDelete: Cascade)  
+  warriorId      String   @unique  
+  bloodType      String?  
+  allergies      String  
+  baselineHb     Float?  
+  physicianName  String?  
+  physicianPhone String?  
+}
+
+model SOSEvent {  
+  id                    String   @id @default(cuid())  
+  warrior               User     @relation(fields: [warriorId], references: [id], onDelete: Restrict)  
+  warriorId             String  
+  triggeredAt           DateTime @default(now())  
+  connectivityAtTrigger Boolean  
+  contactsNotified      Int      @default(0)  
+  deliveryStatus        String     
+  channel               String   
+
+  @@index([warriorId, triggeredAt])  
+}
+
+model AuditLog {  
+  id           String   @id @default(cuid())  
+  actor        User     @relation("ActorLogs", fields: [actorUserId], references: [id])  
+  actorUserId  String  
+  target       User     @relation("TargetLogs", fields: [targetUserId], references: [id])  
+  targetUserId String  
+  resourceType String  
+  resourceId   String  
+  action       String  
+  timestamp    DateTime @default(now())
+
+  @@index([targetUserId, timestamp])  
+  @@index([actorUserId, timestamp])  
+}

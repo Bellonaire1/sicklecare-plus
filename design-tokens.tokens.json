@@ -1,0 +1,2726 @@
+{
+  "effect": {
+    "hard shadow": {
+      "description": null,
+      "type": "custom-shadow",
+      "value": {
+        "shadowType": "dropShadow",
+        "radius": 8,
+        "color": "#00000052",
+        "offsetX": 4,
+        "offsetY": 6,
+        "spread": 0
+      },
+      "extensions": {
+        "org.lukasoppermann.figmaDesignTokens": {
+          "styleId": "S:0653de3f38b4be9d4f7660846eb474b57b781266,",
+          "exportKey": "effect"
+        }
+      }
+    },
+    "medium shadow": {
+      "description": null,
+      "type": "custom-shadow",
+      "value": {
+        "shadowType": "dropShadow",
+        "radius": 6,
+        "color": "#00000047",
+        "offsetX": 2,
+        "offsetY": 4,
+        "spread": 0
+      },
+      "extensions": {
+        "org.lukasoppermann.figmaDesignTokens": {
+          "styleId": "S:3b682604a0432089684b09ac3f7e08a4579afa63,",
+          "exportKey": "effect"
+        }
+      }
+    },
+    "soft shadow": {
+      "description": null,
+      "type": "custom-shadow",
+      "value": {
+        "shadowType": "dropShadow",
+        "radius": 20,
+        "color": "#0000001f",
+        "offsetX": 2,
+        "offsetY": 2,
+        "spread": 0
+      },
+      "extensions": {
+        "org.lukasoppermann.figmaDesignTokens": {
+          "styleId": "S:30a12e1125cb420264e184de1490974e7b805d48,",
+          "exportKey": "effect"
+        }
+      }
+    }
+  },
+  "primitive collection": {
+    "key color group": {
+      "primary key color": {
+        "type": "color",
+        "value": "#00897bff",
+        "blendMode": "normal",
+        "extensions": {
+          "org.lukasoppermann.figmaDesignTokens": {
+            "collection": "PRIMITIVE COLLECTION",
+            "scopes": [
+              "ALL_SCOPES"
+            ],
+            "variableId": "VariableID:58:3",
+            "exportKey": "variables"
+          }
+        }
+      },
+      "secondary key color": {
+        "type": "color",
+        "value": "#5b6f71ff",
+        "blendMode": "normal",
+        "extensions": {
+          "org.lukasoppermann.figmaDesignTokens": {
+            "collection": "PRIMITIVE COLLECTION",
+            "scopes": [
+              "ALL_SCOPES"
+            ],
+            "variableId": "VariableID:107:348",
+            "exportKey": "variables"
+          }
+        }
+      },
+      "tertiary key color": {
+        "type": "color",
+        "value": "#7b5fa8ff",
+        "blendMode": "normal",
+        "extensions": {
+          "org.lukasoppermann.figmaDesignTokens": {
+            "collection": "PRIMITIVE COLLECTION",
+            "scopes": [
+              "ALL_SCOPES"
+            ],
+            "variableId": "VariableID:107:349",
+            "exportKey": "variables"
+          }
+        }
+      },
+      "neutral key color": {
+        "type": "color",
+        "value": "#767777ff",
+        "blendMode": "normal",
+        "extensions": {
+          "org.lukasoppermann.figmaDesignTokens": {
+            "collection": "PRIMITIVE COLLECTION",
+            "scopes": [
+              "ALL_SCOPES"
+            ],
+            "variableId": "VariableID:107:350",
+            "exportKey": "variables"
+          }
+        }
+      },
+      "neutral variant color": {
+        "type": "color",
+        "value": "#6e7c7bff",
+        "blendMode": "normal",
+        "extensions": {
+          "org.lukasoppermann.figmaDesignTokens": {
+            "collection": "PRIMITIVE COLLECTION",
+            "scopes": [
+              "ALL_SCOPES"
+            ],
+            "variableId": "VariableID:107:351",
+            "exportKey": "variables"
+          }
+        }
+      },
+      "error color": {
+        "type": "color",
+        "value": "#ba1a1aff",
+        "blendMode": "normal",
+        "extensions": {
+          "org.lukasoppermann.figmaDesignTokens": {
+            "collection": "PRIMITIVE COLLECTION",
+            "scopes": [
+              "ALL_SCOPES"
+            ],
+            "variableId": "VariableID:107:352",
+            "exportKey": "variables"
+          }
+        }
+      }
+    },
+    "primary color palette": {
+      "primary0": {
+        "type": "color",
+        "value": "#000000ff",
+        "blendMode": "normal",
+        "extensions": {
+          "org.lukasoppermann.figmaDesignTokens": {
+            "collection": "PRIMITIVE COLLECTION",
+            "scopes": [
+              "ALL_SCOPES"
+            ],
+            "variableId": "VariableID:108:2",
+            "exportKey": "variables"
+          }
+        }
+      },
+      "primary10": {
+        "type": "color",
+        "value": "#00332eff",
+        "blendMode": "normal",
+        "extensions": {
+          "org.lukasoppermann.figmaDesignTokens": {
+            "collection": "PRIMITIVE COLLECTION",
+            "scopes": [
+              "ALL_SCOPES"
+            ],
+            "variableId": "VariableID:108:3",
+            "exportKey": "variables"
+          }
+        }
+      },
+      "primary20": {
+        "type": "color",
+        "value": "#00665cff",
+        "blendMode": "normal",
+        "extensions": {
+          "org.lukasoppermann.figmaDesignTokens": {
+            "collection": "PRIMITIVE COLLECTION",
+            "scopes": [
+              "ALL_SCOPES"
+            ],
+            "variableId": "VariableID:108:4",
+            "exportKey": "variables"
+          }
+        }
+      },
+      "primary30": {
+        "type": "color",
+        "value": "#009989ff",
+        "blendMode": "normal",
+        "extensions": {
+          "org.lukasoppermann.figmaDesignTokens": {
+            "collection": "PRIMITIVE COLLECTION",
+            "scopes": [
+              "ALL_SCOPES"
+            ],
+            "variableId": "VariableID:108:5",
+            "exportKey": "variables"
+          }
+        }
+      },
+      "primary40": {
+        "type": "color",
+        "value": "#00ccb7ff",
+        "blendMode": "normal",
+        "extensions": {
+          "org.lukasoppermann.figmaDesignTokens": {
+            "collection": "PRIMITIVE COLLECTION",
+            "scopes": [
+              "ALL_SCOPES"
+            ],
+            "variableId": "VariableID:108:6",
+            "exportKey": "variables"
+          }
+        }
+      },
+      "primary50": {
+        "type": "color",
+        "value": "#00ffe5ff",
+        "blendMode": "normal",
+        "extensions": {
+          "org.lukasoppermann.figmaDesignTokens": {
+            "collection": "PRIMITIVE COLLECTION",
+            "scopes": [
+              "ALL_SCOPES"
+            ],
+            "variableId": "VariableID:108:7",
+            "exportKey": "variables"
+          }
+        }
+      },
+      "primary60": {
+        "type": "color",
+        "value": "#33ffeaff",
+        "blendMode": "normal",
+        "extensions": {
+          "org.lukasoppermann.figmaDesignTokens": {
+            "collection": "PRIMITIVE COLLECTION",
+            "scopes": [
+              "ALL_SCOPES"
+            ],
+            "variableId": "VariableID:108:8",
+            "exportKey": "variables"
+          }
+        }
+      },
+      "primary70": {
+        "type": "color",
+        "value": "#66ffefff",
+        "blendMode": "normal",
+        "extensions": {
+          "org.lukasoppermann.figmaDesignTokens": {
+            "collection": "PRIMITIVE COLLECTION",
+            "scopes": [
+              "ALL_SCOPES"
+            ],
+            "variableId": "VariableID:108:9",
+            "exportKey": "variables"
+          }
+        }
+      },
+      "primary80": {
+        "type": "color",
+        "value": "#99fff5ff",
+        "blendMode": "normal",
+        "extensions": {
+          "org.lukasoppermann.figmaDesignTokens": {
+            "collection": "PRIMITIVE COLLECTION",
+            "scopes": [
+              "ALL_SCOPES"
+            ],
+            "variableId": "VariableID:108:10",
+            "exportKey": "variables"
+          }
+        }
+      },
+      "primary90": {
+        "type": "color",
+        "value": "#ccfffaff",
+        "blendMode": "normal",
+        "extensions": {
+          "org.lukasoppermann.figmaDesignTokens": {
+            "collection": "PRIMITIVE COLLECTION",
+            "scopes": [
+              "ALL_SCOPES"
+            ],
+            "variableId": "VariableID:108:11",
+            "exportKey": "variables"
+          }
+        }
+      },
+      "primary95": {
+        "type": "color",
+        "value": "#e5fffcff",
+        "blendMode": "normal",
+        "extensions": {
+          "org.lukasoppermann.figmaDesignTokens": {
+            "collection": "PRIMITIVE COLLECTION",
+            "scopes": [
+              "ALL_SCOPES"
+            ],
+            "variableId": "VariableID:108:12",
+            "exportKey": "variables"
+          }
+        }
+      },
+      "primary98": {
+        "type": "color",
+        "value": "#f5fffeff",
+        "blendMode": "normal",
+        "extensions": {
+          "org.lukasoppermann.figmaDesignTokens": {
+            "collection": "PRIMITIVE COLLECTION",
+            "scopes": [
+              "ALL_SCOPES"
+            ],
+            "variableId": "VariableID:108:13",
+            "exportKey": "variables"
+          }
+        }
+      },
+      "primary99": {
+        "type": "color",
+        "value": "#fafffeff",
+        "blendMode": "normal",
+        "extensions": {
+          "org.lukasoppermann.figmaDesignTokens": {
+            "collection": "PRIMITIVE COLLECTION",
+            "scopes": [
+              "ALL_SCOPES"
+            ],
+            "variableId": "VariableID:108:14",
+            "exportKey": "variables"
+          }
+        }
+      },
+      "primary100": {
+        "type": "color",
+        "value": "#ffffffff",
+        "blendMode": "normal",
+        "extensions": {
+          "org.lukasoppermann.figmaDesignTokens": {
+            "collection": "PRIMITIVE COLLECTION",
+            "scopes": [
+              "ALL_SCOPES"
+            ],
+            "variableId": "VariableID:108:15",
+            "exportKey": "variables"
+          }
+        }
+      }
+    },
+    "secondary color palette": {
+      "secondary 0": {
+        "type": "color",
+        "value": "#000000ff",
+        "blendMode": "normal",
+        "extensions": {
+          "org.lukasoppermann.figmaDesignTokens": {
+            "collection": "PRIMITIVE COLLECTION",
+            "scopes": [
+              "ALL_SCOPES"
+            ],
+            "variableId": "VariableID:108:16",
+            "exportKey": "variables"
+          }
+        }
+      },
+      "secondary 10": {
+        "type": "color",
+        "value": "#171c1cff",
+        "blendMode": "normal",
+        "extensions": {
+          "org.lukasoppermann.figmaDesignTokens": {
+            "collection": "PRIMITIVE COLLECTION",
+            "scopes": [
+              "ALL_SCOPES"
+            ],
+            "variableId": "VariableID:108:20",
+            "exportKey": "variables"
+          }
+        }
+      },
+      "secondary 20": {
+        "type": "color",
+        "value": "#2d3738ff",
+        "blendMode": "normal",
+        "extensions": {
+          "org.lukasoppermann.figmaDesignTokens": {
+            "collection": "PRIMITIVE COLLECTION",
+            "scopes": [
+              "ALL_SCOPES"
+            ],
+            "variableId": "VariableID:108:21",
+            "exportKey": "variables"
+          }
+        }
+      },
+      "secondary 30": {
+        "type": "color",
+        "value": "#445355ff",
+        "blendMode": "normal",
+        "extensions": {
+          "org.lukasoppermann.figmaDesignTokens": {
+            "collection": "PRIMITIVE COLLECTION",
+            "scopes": [
+              "ALL_SCOPES"
+            ],
+            "variableId": "VariableID:108:22",
+            "exportKey": "variables"
+          }
+        }
+      },
+      "secondary 40": {
+        "type": "color",
+        "value": "#5b6f71ff",
+        "blendMode": "normal",
+        "extensions": {
+          "org.lukasoppermann.figmaDesignTokens": {
+            "collection": "PRIMITIVE COLLECTION",
+            "scopes": [
+              "ALL_SCOPES"
+            ],
+            "variableId": "VariableID:108:23",
+            "exportKey": "variables"
+          }
+        }
+      },
+      "secondary 50": {
+        "type": "color",
+        "value": "#728b8dff",
+        "blendMode": "normal",
+        "extensions": {
+          "org.lukasoppermann.figmaDesignTokens": {
+            "collection": "PRIMITIVE COLLECTION",
+            "scopes": [
+              "ALL_SCOPES"
+            ],
+            "variableId": "VariableID:108:24",
+            "exportKey": "variables"
+          }
+        }
+      },
+      "secondary 60": {
+        "type": "color",
+        "value": "#8ea2a4ff",
+        "blendMode": "normal",
+        "extensions": {
+          "org.lukasoppermann.figmaDesignTokens": {
+            "collection": "PRIMITIVE COLLECTION",
+            "scopes": [
+              "ALL_SCOPES"
+            ],
+            "variableId": "VariableID:108:25",
+            "exportKey": "variables"
+          }
+        }
+      },
+      "secondary 70": {
+        "type": "color",
+        "value": "#aab9bbff",
+        "blendMode": "normal",
+        "extensions": {
+          "org.lukasoppermann.figmaDesignTokens": {
+            "collection": "PRIMITIVE COLLECTION",
+            "scopes": [
+              "ALL_SCOPES"
+            ],
+            "variableId": "VariableID:108:26",
+            "exportKey": "variables"
+          }
+        }
+      },
+      "secondary 80": {
+        "type": "color",
+        "value": "#c6d0d1ff",
+        "blendMode": "normal",
+        "extensions": {
+          "org.lukasoppermann.figmaDesignTokens": {
+            "collection": "PRIMITIVE COLLECTION",
+            "scopes": [
+              "ALL_SCOPES"
+            ],
+            "variableId": "VariableID:108:27",
+            "exportKey": "variables"
+          }
+        }
+      },
+      "secondary 90": {
+        "type": "color",
+        "value": "#e3e8e8ff",
+        "blendMode": "normal",
+        "extensions": {
+          "org.lukasoppermann.figmaDesignTokens": {
+            "collection": "PRIMITIVE COLLECTION",
+            "scopes": [
+              "ALL_SCOPES"
+            ],
+            "variableId": "VariableID:108:28",
+            "exportKey": "variables"
+          }
+        }
+      },
+      "secondary 95": {
+        "type": "color",
+        "value": "#f1f3f4ff",
+        "blendMode": "normal",
+        "extensions": {
+          "org.lukasoppermann.figmaDesignTokens": {
+            "collection": "PRIMITIVE COLLECTION",
+            "scopes": [
+              "ALL_SCOPES"
+            ],
+            "variableId": "VariableID:108:29",
+            "exportKey": "variables"
+          }
+        }
+      },
+      "secondary 98": {
+        "type": "color",
+        "value": "#f9fafaff",
+        "blendMode": "normal",
+        "extensions": {
+          "org.lukasoppermann.figmaDesignTokens": {
+            "collection": "PRIMITIVE COLLECTION",
+            "scopes": [
+              "ALL_SCOPES"
+            ],
+            "variableId": "VariableID:108:30",
+            "exportKey": "variables"
+          }
+        }
+      },
+      "secondary 99": {
+        "type": "color",
+        "value": "#fcfdfdff",
+        "blendMode": "normal",
+        "extensions": {
+          "org.lukasoppermann.figmaDesignTokens": {
+            "collection": "PRIMITIVE COLLECTION",
+            "scopes": [
+              "ALL_SCOPES"
+            ],
+            "variableId": "VariableID:108:31",
+            "exportKey": "variables"
+          }
+        }
+      },
+      "secondary 100": {
+        "type": "color",
+        "value": "#ffffffff",
+        "blendMode": "normal",
+        "extensions": {
+          "org.lukasoppermann.figmaDesignTokens": {
+            "collection": "PRIMITIVE COLLECTION",
+            "scopes": [
+              "ALL_SCOPES"
+            ],
+            "variableId": "VariableID:108:32",
+            "exportKey": "variables"
+          }
+        }
+      }
+    },
+    "tertiary color palette": {
+      "tertiary 0": {
+        "type": "color",
+        "value": "#000000ff",
+        "blendMode": "normal",
+        "extensions": {
+          "org.lukasoppermann.figmaDesignTokens": {
+            "collection": "PRIMITIVE COLLECTION",
+            "scopes": [
+              "ALL_SCOPES"
+            ],
+            "variableId": "VariableID:108:33",
+            "exportKey": "variables"
+          }
+        }
+      },
+      "tertiary 10": {
+        "type": "color",
+        "value": "#181221ff",
+        "blendMode": "normal",
+        "extensions": {
+          "org.lukasoppermann.figmaDesignTokens": {
+            "collection": "PRIMITIVE COLLECTION",
+            "scopes": [
+              "ALL_SCOPES"
+            ],
+            "variableId": "VariableID:108:34",
+            "exportKey": "variables"
+          }
+        }
+      },
+      "tertiary 20": {
+        "type": "color",
+        "value": "#2f2442ff",
+        "blendMode": "normal",
+        "extensions": {
+          "org.lukasoppermann.figmaDesignTokens": {
+            "collection": "PRIMITIVE COLLECTION",
+            "scopes": [
+              "ALL_SCOPES"
+            ],
+            "variableId": "VariableID:108:35",
+            "exportKey": "variables"
+          }
+        }
+      },
+      "tertiary 30": {
+        "type": "color",
+        "value": "#473663ff",
+        "blendMode": "normal",
+        "extensions": {
+          "org.lukasoppermann.figmaDesignTokens": {
+            "collection": "PRIMITIVE COLLECTION",
+            "scopes": [
+              "ALL_SCOPES"
+            ],
+            "variableId": "VariableID:108:36",
+            "exportKey": "variables"
+          }
+        }
+      },
+      "tertiary 40": {
+        "type": "color",
+        "value": "#5f4884ff",
+        "blendMode": "normal",
+        "extensions": {
+          "org.lukasoppermann.figmaDesignTokens": {
+            "collection": "PRIMITIVE COLLECTION",
+            "scopes": [
+              "ALL_SCOPES"
+            ],
+            "variableId": "VariableID:108:37",
+            "exportKey": "variables"
+          }
+        }
+      },
+      "tertiary 50": {
+        "type": "color",
+        "value": "#775aa5ff",
+        "blendMode": "normal",
+        "extensions": {
+          "org.lukasoppermann.figmaDesignTokens": {
+            "collection": "PRIMITIVE COLLECTION",
+            "scopes": [
+              "ALL_SCOPES"
+            ],
+            "variableId": "VariableID:108:38",
+            "exportKey": "variables"
+          }
+        }
+      },
+      "tertiary 60": {
+        "type": "color",
+        "value": "#927bb7ff",
+        "blendMode": "normal",
+        "extensions": {
+          "org.lukasoppermann.figmaDesignTokens": {
+            "collection": "PRIMITIVE COLLECTION",
+            "scopes": [
+              "ALL_SCOPES"
+            ],
+            "variableId": "VariableID:108:39",
+            "exportKey": "variables"
+          }
+        }
+      },
+      "tertiary 70": {
+        "type": "color",
+        "value": "#ad9cc9ff",
+        "blendMode": "normal",
+        "extensions": {
+          "org.lukasoppermann.figmaDesignTokens": {
+            "collection": "PRIMITIVE COLLECTION",
+            "scopes": [
+              "ALL_SCOPES"
+            ],
+            "variableId": "VariableID:108:40",
+            "exportKey": "variables"
+          }
+        }
+      },
+      "tertiary 80": {
+        "type": "color",
+        "value": "#c8bddbff",
+        "blendMode": "normal",
+        "extensions": {
+          "org.lukasoppermann.figmaDesignTokens": {
+            "collection": "PRIMITIVE COLLECTION",
+            "scopes": [
+              "ALL_SCOPES"
+            ],
+            "variableId": "VariableID:108:41",
+            "exportKey": "variables"
+          }
+        }
+      },
+      "tertiary 90": {
+        "type": "color",
+        "value": "#e4deedff",
+        "blendMode": "normal",
+        "extensions": {
+          "org.lukasoppermann.figmaDesignTokens": {
+            "collection": "PRIMITIVE COLLECTION",
+            "scopes": [
+              "ALL_SCOPES"
+            ],
+            "variableId": "VariableID:108:42",
+            "exportKey": "variables"
+          }
+        }
+      },
+      "tertiary 95": {
+        "type": "color",
+        "value": "#f1eef6ff",
+        "blendMode": "normal",
+        "extensions": {
+          "org.lukasoppermann.figmaDesignTokens": {
+            "collection": "PRIMITIVE COLLECTION",
+            "scopes": [
+              "ALL_SCOPES"
+            ],
+            "variableId": "VariableID:108:43",
+            "exportKey": "variables"
+          }
+        }
+      },
+      "tertiary 98": {
+        "type": "color",
+        "value": "#faf8fbff",
+        "blendMode": "normal",
+        "extensions": {
+          "org.lukasoppermann.figmaDesignTokens": {
+            "collection": "PRIMITIVE COLLECTION",
+            "scopes": [
+              "ALL_SCOPES"
+            ],
+            "variableId": "VariableID:108:44",
+            "exportKey": "variables"
+          }
+        }
+      },
+      "tertiary 99": {
+        "type": "color",
+        "value": "#fcfcfdff",
+        "blendMode": "normal",
+        "extensions": {
+          "org.lukasoppermann.figmaDesignTokens": {
+            "collection": "PRIMITIVE COLLECTION",
+            "scopes": [
+              "ALL_SCOPES"
+            ],
+            "variableId": "VariableID:108:45",
+            "exportKey": "variables"
+          }
+        }
+      },
+      "tertiary 100": {
+        "type": "color",
+        "value": "#ffffffff",
+        "blendMode": "normal",
+        "extensions": {
+          "org.lukasoppermann.figmaDesignTokens": {
+            "collection": "PRIMITIVE COLLECTION",
+            "scopes": [
+              "ALL_SCOPES"
+            ],
+            "variableId": "VariableID:108:46",
+            "exportKey": "variables"
+          }
+        }
+      }
+    },
+    "neutral color palette": {
+      "neutral 0": {
+        "type": "color",
+        "value": "#000000ff",
+        "blendMode": "normal",
+        "extensions": {
+          "org.lukasoppermann.figmaDesignTokens": {
+            "collection": "PRIMITIVE COLLECTION",
+            "scopes": [
+              "ALL_SCOPES"
+            ],
+            "variableId": "VariableID:108:47",
+            "exportKey": "variables"
+          }
+        }
+      },
+      "neutral 10": {
+        "type": "color",
+        "value": "#191a1aff",
+        "blendMode": "normal",
+        "extensions": {
+          "org.lukasoppermann.figmaDesignTokens": {
+            "collection": "PRIMITIVE COLLECTION",
+            "scopes": [
+              "ALL_SCOPES"
+            ],
+            "variableId": "VariableID:108:48",
+            "exportKey": "variables"
+          }
+        }
+      },
+      "neutral 20": {
+        "type": "color",
+        "value": "#333333ff",
+        "blendMode": "normal",
+        "extensions": {
+          "org.lukasoppermann.figmaDesignTokens": {
+            "collection": "PRIMITIVE COLLECTION",
+            "scopes": [
+              "ALL_SCOPES"
+            ],
+            "variableId": "VariableID:108:49",
+            "exportKey": "variables"
+          }
+        }
+      },
+      "neutral 30": {
+        "type": "color",
+        "value": "#4c4d4dff",
+        "blendMode": "normal",
+        "extensions": {
+          "org.lukasoppermann.figmaDesignTokens": {
+            "collection": "PRIMITIVE COLLECTION",
+            "scopes": [
+              "ALL_SCOPES"
+            ],
+            "variableId": "VariableID:108:50",
+            "exportKey": "variables"
+          }
+        }
+      },
+      "neutral 40": {
+        "type": "color",
+        "value": "#666666ff",
+        "blendMode": "normal",
+        "extensions": {
+          "org.lukasoppermann.figmaDesignTokens": {
+            "collection": "PRIMITIVE COLLECTION",
+            "scopes": [
+              "ALL_SCOPES"
+            ],
+            "variableId": "VariableID:108:51",
+            "exportKey": "variables"
+          }
+        }
+      },
+      "neutral 50": {
+        "type": "color",
+        "value": "#7f8080ff",
+        "blendMode": "normal",
+        "extensions": {
+          "org.lukasoppermann.figmaDesignTokens": {
+            "collection": "PRIMITIVE COLLECTION",
+            "scopes": [
+              "ALL_SCOPES"
+            ],
+            "variableId": "VariableID:108:52",
+            "exportKey": "variables"
+          }
+        }
+      },
+      "neutral 60": {
+        "type": "color",
+        "value": "#999999ff",
+        "blendMode": "normal",
+        "extensions": {
+          "org.lukasoppermann.figmaDesignTokens": {
+            "collection": "PRIMITIVE COLLECTION",
+            "scopes": [
+              "ALL_SCOPES"
+            ],
+            "variableId": "VariableID:108:53",
+            "exportKey": "variables"
+          }
+        }
+      },
+      "neutral 70": {
+        "type": "color",
+        "value": "#b2b3b3ff",
+        "blendMode": "normal",
+        "extensions": {
+          "org.lukasoppermann.figmaDesignTokens": {
+            "collection": "PRIMITIVE COLLECTION",
+            "scopes": [
+              "ALL_SCOPES"
+            ],
+            "variableId": "VariableID:108:54",
+            "exportKey": "variables"
+          }
+        }
+      },
+      "neutral 80": {
+        "type": "color",
+        "value": "#ccccccff",
+        "blendMode": "normal",
+        "extensions": {
+          "org.lukasoppermann.figmaDesignTokens": {
+            "collection": "PRIMITIVE COLLECTION",
+            "scopes": [
+              "ALL_SCOPES"
+            ],
+            "variableId": "VariableID:108:55",
+            "exportKey": "variables"
+          }
+        }
+      },
+      "neutral 90": {
+        "type": "color",
+        "value": "#e5e6e6ff",
+        "blendMode": "normal",
+        "extensions": {
+          "org.lukasoppermann.figmaDesignTokens": {
+            "collection": "PRIMITIVE COLLECTION",
+            "scopes": [
+              "ALL_SCOPES"
+            ],
+            "variableId": "VariableID:108:56",
+            "exportKey": "variables"
+          }
+        }
+      },
+      "neutral 95": {
+        "type": "color",
+        "value": "#f2f2f2ff",
+        "blendMode": "normal",
+        "extensions": {
+          "org.lukasoppermann.figmaDesignTokens": {
+            "collection": "PRIMITIVE COLLECTION",
+            "scopes": [
+              "ALL_SCOPES"
+            ],
+            "variableId": "VariableID:108:57",
+            "exportKey": "variables"
+          }
+        }
+      },
+      "neutral 98": {
+        "type": "color",
+        "value": "#fafafaff",
+        "blendMode": "normal",
+        "extensions": {
+          "org.lukasoppermann.figmaDesignTokens": {
+            "collection": "PRIMITIVE COLLECTION",
+            "scopes": [
+              "ALL_SCOPES"
+            ],
+            "variableId": "VariableID:108:58",
+            "exportKey": "variables"
+          }
+        }
+      },
+      "neutral 99": {
+        "type": "color",
+        "value": "#fcfcfcff",
+        "blendMode": "normal",
+        "extensions": {
+          "org.lukasoppermann.figmaDesignTokens": {
+            "collection": "PRIMITIVE COLLECTION",
+            "scopes": [
+              "ALL_SCOPES"
+            ],
+            "variableId": "VariableID:108:59",
+            "exportKey": "variables"
+          }
+        }
+      },
+      "neutral 100": {
+        "type": "color",
+        "value": "#ffffffff",
+        "blendMode": "normal",
+        "extensions": {
+          "org.lukasoppermann.figmaDesignTokens": {
+            "collection": "PRIMITIVE COLLECTION",
+            "scopes": [
+              "ALL_SCOPES"
+            ],
+            "variableId": "VariableID:108:60",
+            "exportKey": "variables"
+          }
+        }
+      }
+    },
+    "neutral variant color palette": {
+      "neutral variant 0": {
+        "type": "color",
+        "value": "#000000ff",
+        "blendMode": "normal",
+        "extensions": {
+          "org.lukasoppermann.figmaDesignTokens": {
+            "collection": "PRIMITIVE COLLECTION",
+            "scopes": [
+              "ALL_SCOPES"
+            ],
+            "variableId": "VariableID:108:61",
+            "exportKey": "variables"
+          }
+        }
+      },
+      "neutral variant 10": {
+        "type": "color",
+        "value": "#181b1bff",
+        "blendMode": "normal",
+        "extensions": {
+          "org.lukasoppermann.figmaDesignTokens": {
+            "collection": "PRIMITIVE COLLECTION",
+            "scopes": [
+              "ALL_SCOPES"
+            ],
+            "variableId": "VariableID:108:62",
+            "exportKey": "variables"
+          }
+        }
+      },
+      "neutral variant 20": {
+        "type": "color",
+        "value": "#303636ff",
+        "blendMode": "normal",
+        "extensions": {
+          "org.lukasoppermann.figmaDesignTokens": {
+            "collection": "PRIMITIVE COLLECTION",
+            "scopes": [
+              "ALL_SCOPES"
+            ],
+            "variableId": "VariableID:108:63",
+            "exportKey": "variables"
+          }
+        }
+      },
+      "neutral variant 30": {
+        "type": "color",
+        "value": "#485150ff",
+        "blendMode": "normal",
+        "extensions": {
+          "org.lukasoppermann.figmaDesignTokens": {
+            "collection": "PRIMITIVE COLLECTION",
+            "scopes": [
+              "ALL_SCOPES"
+            ],
+            "variableId": "VariableID:108:64",
+            "exportKey": "variables"
+          }
+        }
+      },
+      "neutral variant 40": {
+        "type": "color",
+        "value": "#606c6bff",
+        "blendMode": "normal",
+        "extensions": {
+          "org.lukasoppermann.figmaDesignTokens": {
+            "collection": "PRIMITIVE COLLECTION",
+            "scopes": [
+              "ALL_SCOPES"
+            ],
+            "variableId": "VariableID:108:65",
+            "exportKey": "variables"
+          }
+        }
+      },
+      "neutral variant 50": {
+        "type": "color",
+        "value": "#788786ff",
+        "blendMode": "normal",
+        "extensions": {
+          "org.lukasoppermann.figmaDesignTokens": {
+            "collection": "PRIMITIVE COLLECTION",
+            "scopes": [
+              "ALL_SCOPES"
+            ],
+            "variableId": "VariableID:108:66",
+            "exportKey": "variables"
+          }
+        }
+      },
+      "neutral variant 60": {
+        "type": "color",
+        "value": "#939f9eff",
+        "blendMode": "normal",
+        "extensions": {
+          "org.lukasoppermann.figmaDesignTokens": {
+            "collection": "PRIMITIVE COLLECTION",
+            "scopes": [
+              "ALL_SCOPES"
+            ],
+            "variableId": "VariableID:108:67",
+            "exportKey": "variables"
+          }
+        }
+      },
+      "neutral variant 70": {
+        "type": "color",
+        "value": "#aeb7b6ff",
+        "blendMode": "normal",
+        "extensions": {
+          "org.lukasoppermann.figmaDesignTokens": {
+            "collection": "PRIMITIVE COLLECTION",
+            "scopes": [
+              "ALL_SCOPES"
+            ],
+            "variableId": "VariableID:108:68",
+            "exportKey": "variables"
+          }
+        }
+      },
+      "neutral variant 80": {
+        "type": "color",
+        "value": "#c9cfcfff",
+        "blendMode": "normal",
+        "extensions": {
+          "org.lukasoppermann.figmaDesignTokens": {
+            "collection": "PRIMITIVE COLLECTION",
+            "scopes": [
+              "ALL_SCOPES"
+            ],
+            "variableId": "VariableID:108:69",
+            "exportKey": "variables"
+          }
+        }
+      },
+      "neutral variant 90": {
+        "type": "color",
+        "value": "#e4e7e7ff",
+        "blendMode": "normal",
+        "extensions": {
+          "org.lukasoppermann.figmaDesignTokens": {
+            "collection": "PRIMITIVE COLLECTION",
+            "scopes": [
+              "ALL_SCOPES"
+            ],
+            "variableId": "VariableID:108:70",
+            "exportKey": "variables"
+          }
+        }
+      },
+      "neutral variant 95": {
+        "type": "color",
+        "value": "#f1f3f3ff",
+        "blendMode": "normal",
+        "extensions": {
+          "org.lukasoppermann.figmaDesignTokens": {
+            "collection": "PRIMITIVE COLLECTION",
+            "scopes": [
+              "ALL_SCOPES"
+            ],
+            "variableId": "VariableID:108:71",
+            "exportKey": "variables"
+          }
+        }
+      },
+      "neutral variant 98": {
+        "type": "color",
+        "value": "#fafafaff",
+        "blendMode": "normal",
+        "extensions": {
+          "org.lukasoppermann.figmaDesignTokens": {
+            "collection": "PRIMITIVE COLLECTION",
+            "scopes": [
+              "ALL_SCOPES"
+            ],
+            "variableId": "VariableID:108:72",
+            "exportKey": "variables"
+          }
+        }
+      },
+      "neutral variant 99": {
+        "type": "color",
+        "value": "#fcfdfdff",
+        "blendMode": "normal",
+        "extensions": {
+          "org.lukasoppermann.figmaDesignTokens": {
+            "collection": "PRIMITIVE COLLECTION",
+            "scopes": [
+              "ALL_SCOPES"
+            ],
+            "variableId": "VariableID:108:73",
+            "exportKey": "variables"
+          }
+        }
+      },
+      "neutral variant 100": {
+        "type": "color",
+        "value": "#ffffffff",
+        "blendMode": "normal",
+        "extensions": {
+          "org.lukasoppermann.figmaDesignTokens": {
+            "collection": "PRIMITIVE COLLECTION",
+            "scopes": [
+              "ALL_SCOPES"
+            ],
+            "variableId": "VariableID:108:74",
+            "exportKey": "variables"
+          }
+        }
+      }
+    },
+    "error color palette": {
+      "error 0": {
+        "type": "color",
+        "value": "#000000ff",
+        "blendMode": "normal",
+        "extensions": {
+          "org.lukasoppermann.figmaDesignTokens": {
+            "collection": "PRIMITIVE COLLECTION",
+            "scopes": [
+              "ALL_SCOPES"
+            ],
+            "variableId": "VariableID:108:75",
+            "exportKey": "variables"
+          }
+        }
+      },
+      "error 10": {
+        "type": "color",
+        "value": "#2d0606ff",
+        "blendMode": "normal",
+        "extensions": {
+          "org.lukasoppermann.figmaDesignTokens": {
+            "collection": "PRIMITIVE COLLECTION",
+            "scopes": [
+              "ALL_SCOPES"
+            ],
+            "variableId": "VariableID:108:76",
+            "exportKey": "variables"
+          }
+        }
+      },
+      "error 20": {
+        "type": "color",
+        "value": "#590d0dff",
+        "blendMode": "normal",
+        "extensions": {
+          "org.lukasoppermann.figmaDesignTokens": {
+            "collection": "PRIMITIVE COLLECTION",
+            "scopes": [
+              "ALL_SCOPES"
+            ],
+            "variableId": "VariableID:108:77",
+            "exportKey": "variables"
+          }
+        }
+      },
+      "error 30": {
+        "type": "color",
+        "value": "#861313ff",
+        "blendMode": "normal",
+        "extensions": {
+          "org.lukasoppermann.figmaDesignTokens": {
+            "collection": "PRIMITIVE COLLECTION",
+            "scopes": [
+              "ALL_SCOPES"
+            ],
+            "variableId": "VariableID:108:78",
+            "exportKey": "variables"
+          }
+        }
+      },
+      "error 40": {
+        "type": "color",
+        "value": "#b31919ff",
+        "blendMode": "normal",
+        "extensions": {
+          "org.lukasoppermann.figmaDesignTokens": {
+            "collection": "PRIMITIVE COLLECTION",
+            "scopes": [
+              "ALL_SCOPES"
+            ],
+            "variableId": "VariableID:108:79",
+            "exportKey": "variables"
+          }
+        }
+      },
+      "error 50": {
+        "type": "color",
+        "value": "#e01f1fff",
+        "blendMode": "normal",
+        "extensions": {
+          "org.lukasoppermann.figmaDesignTokens": {
+            "collection": "PRIMITIVE COLLECTION",
+            "scopes": [
+              "ALL_SCOPES"
+            ],
+            "variableId": "VariableID:108:80",
+            "exportKey": "variables"
+          }
+        }
+      },
+      "error 60": {
+        "type": "color",
+        "value": "#e64c4cff",
+        "blendMode": "normal",
+        "extensions": {
+          "org.lukasoppermann.figmaDesignTokens": {
+            "collection": "PRIMITIVE COLLECTION",
+            "scopes": [
+              "ALL_SCOPES"
+            ],
+            "variableId": "VariableID:108:81",
+            "exportKey": "variables"
+          }
+        }
+      },
+      "error 70": {
+        "type": "color",
+        "value": "#ec7979ff",
+        "blendMode": "normal",
+        "extensions": {
+          "org.lukasoppermann.figmaDesignTokens": {
+            "collection": "PRIMITIVE COLLECTION",
+            "scopes": [
+              "ALL_SCOPES"
+            ],
+            "variableId": "VariableID:108:82",
+            "exportKey": "variables"
+          }
+        }
+      },
+      "error 80": {
+        "type": "color",
+        "value": "#f2a5a5ff",
+        "blendMode": "normal",
+        "extensions": {
+          "org.lukasoppermann.figmaDesignTokens": {
+            "collection": "PRIMITIVE COLLECTION",
+            "scopes": [
+              "ALL_SCOPES"
+            ],
+            "variableId": "VariableID:108:83",
+            "exportKey": "variables"
+          }
+        }
+      },
+      "error 90": {
+        "type": "color",
+        "value": "#f9d2d2ff",
+        "blendMode": "normal",
+        "extensions": {
+          "org.lukasoppermann.figmaDesignTokens": {
+            "collection": "PRIMITIVE COLLECTION",
+            "scopes": [
+              "ALL_SCOPES"
+            ],
+            "variableId": "VariableID:108:84",
+            "exportKey": "variables"
+          }
+        }
+      },
+      "error 95": {
+        "type": "color",
+        "value": "#fce9e9ff",
+        "blendMode": "normal",
+        "extensions": {
+          "org.lukasoppermann.figmaDesignTokens": {
+            "collection": "PRIMITIVE COLLECTION",
+            "scopes": [
+              "ALL_SCOPES"
+            ],
+            "variableId": "VariableID:108:85",
+            "exportKey": "variables"
+          }
+        }
+      },
+      "error 98": {
+        "type": "color",
+        "value": "#fef6f6ff",
+        "blendMode": "normal",
+        "extensions": {
+          "org.lukasoppermann.figmaDesignTokens": {
+            "collection": "PRIMITIVE COLLECTION",
+            "scopes": [
+              "ALL_SCOPES"
+            ],
+            "variableId": "VariableID:108:86",
+            "exportKey": "variables"
+          }
+        }
+      },
+      "error 99": {
+        "type": "color",
+        "value": "#fefbfbff",
+        "blendMode": "normal",
+        "extensions": {
+          "org.lukasoppermann.figmaDesignTokens": {
+            "collection": "PRIMITIVE COLLECTION",
+            "scopes": [
+              "ALL_SCOPES"
+            ],
+            "variableId": "VariableID:108:87",
+            "exportKey": "variables"
+          }
+        }
+      },
+      "error 100": {
+        "type": "color",
+        "value": "#ffffffff",
+        "blendMode": "normal",
+        "extensions": {
+          "org.lukasoppermann.figmaDesignTokens": {
+            "collection": "PRIMITIVE COLLECTION",
+            "scopes": [
+              "ALL_SCOPES"
+            ],
+            "variableId": "VariableID:108:88",
+            "exportKey": "variables"
+          }
+        }
+      }
+    }
+  },
+  "color roles": {
+    "primary": {
+      "description": "",
+      "type": "color",
+      "value": "{primitive collection.key color group.primary key color}",
+      "extensions": {
+        "org.lukasoppermann.figmaDesignTokens": {
+          "collection": "COLOR ROLES",
+          "scopes": [
+            "ALL_SCOPES"
+          ],
+          "variableId": "VariableID:108:90",
+          "exportKey": "variables"
+        }
+      }
+    },
+    "on primary": {
+      "description": "",
+      "type": "color",
+      "value": "{primitive collection.primary color palette.primary100}",
+      "extensions": {
+        "org.lukasoppermann.figmaDesignTokens": {
+          "collection": "COLOR ROLES",
+          "scopes": [
+            "ALL_SCOPES"
+          ],
+          "variableId": "VariableID:108:94",
+          "exportKey": "variables"
+        }
+      }
+    },
+    "primary container": {
+      "description": "",
+      "type": "color",
+      "value": "{primitive collection.primary color palette.primary90}",
+      "extensions": {
+        "org.lukasoppermann.figmaDesignTokens": {
+          "collection": "COLOR ROLES",
+          "scopes": [
+            "ALL_SCOPES"
+          ],
+          "variableId": "VariableID:108:95",
+          "exportKey": "variables"
+        }
+      }
+    },
+    "on primary container": {
+      "description": "",
+      "type": "color",
+      "value": "{primitive collection.primary color palette.primary30}",
+      "extensions": {
+        "org.lukasoppermann.figmaDesignTokens": {
+          "collection": "COLOR ROLES",
+          "scopes": [
+            "ALL_SCOPES"
+          ],
+          "variableId": "VariableID:108:96",
+          "exportKey": "variables"
+        }
+      }
+    },
+    "secondary": {
+      "description": "",
+      "type": "color",
+      "value": "{primitive collection.secondary color palette.secondary 40}",
+      "extensions": {
+        "org.lukasoppermann.figmaDesignTokens": {
+          "collection": "COLOR ROLES",
+          "scopes": [
+            "ALL_SCOPES"
+          ],
+          "variableId": "VariableID:108:97",
+          "exportKey": "variables"
+        }
+      }
+    },
+    "on secondary": {
+      "description": "",
+      "type": "color",
+      "value": "{primitive collection.secondary color palette.secondary 100}",
+      "extensions": {
+        "org.lukasoppermann.figmaDesignTokens": {
+          "collection": "COLOR ROLES",
+          "scopes": [
+            "ALL_SCOPES"
+          ],
+          "variableId": "VariableID:108:98",
+          "exportKey": "variables"
+        }
+      }
+    },
+    "secondary container": {
+      "description": "",
+      "type": "color",
+      "value": "{primitive collection.secondary color palette.secondary 90}",
+      "extensions": {
+        "org.lukasoppermann.figmaDesignTokens": {
+          "collection": "COLOR ROLES",
+          "scopes": [
+            "ALL_SCOPES"
+          ],
+          "variableId": "VariableID:108:99",
+          "exportKey": "variables"
+        }
+      }
+    },
+    "on secondary container": {
+      "description": "",
+      "type": "color",
+      "value": "{primitive collection.secondary color palette.secondary 30}",
+      "extensions": {
+        "org.lukasoppermann.figmaDesignTokens": {
+          "collection": "COLOR ROLES",
+          "scopes": [
+            "ALL_SCOPES"
+          ],
+          "variableId": "VariableID:108:100",
+          "exportKey": "variables"
+        }
+      }
+    },
+    "tertiary": {
+      "description": "",
+      "type": "color",
+      "value": "{primitive collection.tertiary color palette.tertiary 40}",
+      "extensions": {
+        "org.lukasoppermann.figmaDesignTokens": {
+          "collection": "COLOR ROLES",
+          "scopes": [
+            "ALL_SCOPES"
+          ],
+          "variableId": "VariableID:108:101",
+          "exportKey": "variables"
+        }
+      }
+    },
+    "on tertiary": {
+      "description": "",
+      "type": "color",
+      "value": "{primitive collection.tertiary color palette.tertiary 100}",
+      "extensions": {
+        "org.lukasoppermann.figmaDesignTokens": {
+          "collection": "COLOR ROLES",
+          "scopes": [
+            "ALL_SCOPES"
+          ],
+          "variableId": "VariableID:108:102",
+          "exportKey": "variables"
+        }
+      }
+    },
+    "tertiary container": {
+      "description": "",
+      "type": "color",
+      "value": "{primitive collection.tertiary color palette.tertiary 90}",
+      "extensions": {
+        "org.lukasoppermann.figmaDesignTokens": {
+          "collection": "COLOR ROLES",
+          "scopes": [
+            "ALL_SCOPES"
+          ],
+          "variableId": "VariableID:108:103",
+          "exportKey": "variables"
+        }
+      }
+    },
+    "on tertiary container": {
+      "description": "",
+      "type": "color",
+      "value": "{primitive collection.tertiary color palette.tertiary 30}",
+      "extensions": {
+        "org.lukasoppermann.figmaDesignTokens": {
+          "collection": "COLOR ROLES",
+          "scopes": [
+            "ALL_SCOPES"
+          ],
+          "variableId": "VariableID:108:104",
+          "exportKey": "variables"
+        }
+      }
+    },
+    "neutral": {
+      "description": "",
+      "type": "color",
+      "value": "{primitive collection.neutral color palette.neutral 40}",
+      "extensions": {
+        "org.lukasoppermann.figmaDesignTokens": {
+          "collection": "COLOR ROLES",
+          "scopes": [
+            "ALL_SCOPES"
+          ],
+          "variableId": "VariableID:108:105",
+          "exportKey": "variables"
+        }
+      }
+    },
+    "on neutral": {
+      "description": "",
+      "type": "color",
+      "value": "{primitive collection.neutral color palette.neutral 100}",
+      "extensions": {
+        "org.lukasoppermann.figmaDesignTokens": {
+          "collection": "COLOR ROLES",
+          "scopes": [
+            "ALL_SCOPES"
+          ],
+          "variableId": "VariableID:108:106",
+          "exportKey": "variables"
+        }
+      }
+    },
+    "neutral container": {
+      "description": "",
+      "type": "color",
+      "value": "{primitive collection.neutral color palette.neutral 90}",
+      "extensions": {
+        "org.lukasoppermann.figmaDesignTokens": {
+          "collection": "COLOR ROLES",
+          "scopes": [
+            "ALL_SCOPES"
+          ],
+          "variableId": "VariableID:108:107",
+          "exportKey": "variables"
+        }
+      }
+    },
+    "on neutral container": {
+      "description": "",
+      "type": "color",
+      "value": "{primitive collection.neutral color palette.neutral 30}",
+      "extensions": {
+        "org.lukasoppermann.figmaDesignTokens": {
+          "collection": "COLOR ROLES",
+          "scopes": [
+            "ALL_SCOPES"
+          ],
+          "variableId": "VariableID:108:108",
+          "exportKey": "variables"
+        }
+      }
+    },
+    "neutral variant": {
+      "description": "",
+      "type": "color",
+      "value": "{primitive collection.neutral variant color palette.neutral variant 40}",
+      "extensions": {
+        "org.lukasoppermann.figmaDesignTokens": {
+          "collection": "COLOR ROLES",
+          "scopes": [
+            "ALL_SCOPES"
+          ],
+          "variableId": "VariableID:108:109",
+          "exportKey": "variables"
+        }
+      }
+    },
+    "on neutral variant": {
+      "description": "",
+      "type": "color",
+      "value": "{primitive collection.neutral variant color palette.neutral variant 100}",
+      "extensions": {
+        "org.lukasoppermann.figmaDesignTokens": {
+          "collection": "COLOR ROLES",
+          "scopes": [
+            "ALL_SCOPES"
+          ],
+          "variableId": "VariableID:108:110",
+          "exportKey": "variables"
+        }
+      }
+    },
+    "neutral variant container": {
+      "description": "",
+      "type": "color",
+      "value": "{primitive collection.neutral variant color palette.neutral variant 90}",
+      "extensions": {
+        "org.lukasoppermann.figmaDesignTokens": {
+          "collection": "COLOR ROLES",
+          "scopes": [
+            "ALL_SCOPES"
+          ],
+          "variableId": "VariableID:108:111",
+          "exportKey": "variables"
+        }
+      }
+    },
+    "on neutral variant container": {
+      "description": "",
+      "type": "color",
+      "value": "{primitive collection.neutral variant color palette.neutral variant 30}",
+      "extensions": {
+        "org.lukasoppermann.figmaDesignTokens": {
+          "collection": "COLOR ROLES",
+          "scopes": [
+            "ALL_SCOPES"
+          ],
+          "variableId": "VariableID:108:112",
+          "exportKey": "variables"
+        }
+      }
+    },
+    "error": {
+      "description": "",
+      "type": "color",
+      "value": "{primitive collection.error color palette.error 40}",
+      "extensions": {
+        "org.lukasoppermann.figmaDesignTokens": {
+          "collection": "COLOR ROLES",
+          "scopes": [
+            "ALL_SCOPES"
+          ],
+          "variableId": "VariableID:108:113",
+          "exportKey": "variables"
+        }
+      }
+    },
+    "on error": {
+      "description": "",
+      "type": "color",
+      "value": "{primitive collection.error color palette.error 100}",
+      "extensions": {
+        "org.lukasoppermann.figmaDesignTokens": {
+          "collection": "COLOR ROLES",
+          "scopes": [
+            "ALL_SCOPES"
+          ],
+          "variableId": "VariableID:108:114",
+          "exportKey": "variables"
+        }
+      }
+    },
+    "error container": {
+      "description": "",
+      "type": "color",
+      "value": "{primitive collection.error color palette.error 90}",
+      "extensions": {
+        "org.lukasoppermann.figmaDesignTokens": {
+          "collection": "COLOR ROLES",
+          "scopes": [
+            "ALL_SCOPES"
+          ],
+          "variableId": "VariableID:108:115",
+          "exportKey": "variables"
+        }
+      }
+    },
+    "on error container": {
+      "description": "",
+      "type": "color",
+      "value": "{primitive collection.error color palette.error 30}",
+      "extensions": {
+        "org.lukasoppermann.figmaDesignTokens": {
+          "collection": "COLOR ROLES",
+          "scopes": [
+            "ALL_SCOPES"
+          ],
+          "variableId": "VariableID:108:116",
+          "exportKey": "variables"
+        }
+      }
+    },
+    "surface": {
+      "type": "color",
+      "value": "#ffffffff",
+      "blendMode": "normal",
+      "extensions": {
+        "org.lukasoppermann.figmaDesignTokens": {
+          "collection": "COLOR ROLES",
+          "scopes": [
+            "ALL_SCOPES"
+          ],
+          "variableId": "VariableID:108:117",
+          "exportKey": "variables"
+        }
+      }
+    },
+    "on surface": {
+      "type": "color",
+      "value": "{primitive collection.neutral color palette.neutral 10}",
+      "blendMode": "normal",
+      "extensions": {
+        "org.lukasoppermann.figmaDesignTokens": {
+          "collection": "COLOR ROLES",
+          "scopes": [
+            "ALL_SCOPES"
+          ],
+          "variableId": "VariableID:108:118",
+          "exportKey": "variables"
+        }
+      }
+    },
+    "surface variant": {
+      "type": "color",
+      "value": "{primitive collection.neutral variant color palette.neutral variant 95}",
+      "blendMode": "normal",
+      "extensions": {
+        "org.lukasoppermann.figmaDesignTokens": {
+          "collection": "COLOR ROLES",
+          "scopes": [
+            "ALL_SCOPES"
+          ],
+          "variableId": "VariableID:108:119",
+          "exportKey": "variables"
+        }
+      }
+    },
+    "on surface variant": {
+      "type": "color",
+      "value": "{primitive collection.neutral variant color palette.neutral variant 30}",
+      "blendMode": "normal",
+      "extensions": {
+        "org.lukasoppermann.figmaDesignTokens": {
+          "collection": "COLOR ROLES",
+          "scopes": [
+            "ALL_SCOPES"
+          ],
+          "variableId": "VariableID:108:120",
+          "exportKey": "variables"
+        }
+      }
+    },
+    "surface container highest": {
+      "type": "color",
+      "value": "{primitive collection.neutral color palette.neutral 90}",
+      "blendMode": "normal",
+      "extensions": {
+        "org.lukasoppermann.figmaDesignTokens": {
+          "collection": "COLOR ROLES",
+          "scopes": [
+            "ALL_SCOPES"
+          ],
+          "variableId": "VariableID:108:121",
+          "exportKey": "variables"
+        }
+      }
+    },
+    "surface container high": {
+      "type": "color",
+      "value": "{primitive collection.neutral color palette.neutral 95}",
+      "blendMode": "normal",
+      "extensions": {
+        "org.lukasoppermann.figmaDesignTokens": {
+          "collection": "COLOR ROLES",
+          "scopes": [
+            "ALL_SCOPES"
+          ],
+          "variableId": "VariableID:108:122",
+          "exportKey": "variables"
+        }
+      }
+    },
+    "surface container": {
+      "type": "color",
+      "value": "{primitive collection.neutral color palette.neutral 98}",
+      "blendMode": "normal",
+      "extensions": {
+        "org.lukasoppermann.figmaDesignTokens": {
+          "collection": "COLOR ROLES",
+          "scopes": [
+            "ALL_SCOPES"
+          ],
+          "variableId": "VariableID:108:123",
+          "exportKey": "variables"
+        }
+      }
+    },
+    "surface container low": {
+      "type": "color",
+      "value": "{primitive collection.neutral color palette.neutral 99}",
+      "blendMode": "normal",
+      "extensions": {
+        "org.lukasoppermann.figmaDesignTokens": {
+          "collection": "COLOR ROLES",
+          "scopes": [
+            "ALL_SCOPES"
+          ],
+          "variableId": "VariableID:108:124",
+          "exportKey": "variables"
+        }
+      }
+    }
+  },
+  "spacing collection": {
+    "no spacing": {
+      "type": "dimension",
+      "value": 0,
+      "extensions": {
+        "org.lukasoppermann.figmaDesignTokens": {
+          "collection": "SPACING COLLECTION",
+          "scopes": [
+            "ALL_SCOPES"
+          ],
+          "variableId": "VariableID:115:147",
+          "exportKey": "variables"
+        }
+      }
+    },
+    "extra small spacing": {
+      "type": "dimension",
+      "value": 4,
+      "extensions": {
+        "org.lukasoppermann.figmaDesignTokens": {
+          "collection": "SPACING COLLECTION",
+          "scopes": [
+            "ALL_SCOPES"
+          ],
+          "variableId": "VariableID:115:148",
+          "exportKey": "variables"
+        }
+      }
+    },
+    "extra extra small spacing 2": {
+      "type": "dimension",
+      "value": 2,
+      "extensions": {
+        "org.lukasoppermann.figmaDesignTokens": {
+          "collection": "SPACING COLLECTION",
+          "scopes": [
+            "ALL_SCOPES"
+          ],
+          "variableId": "VariableID:115:149",
+          "exportKey": "variables"
+        }
+      }
+    },
+    "small spacing": {
+      "type": "dimension",
+      "value": 8,
+      "extensions": {
+        "org.lukasoppermann.figmaDesignTokens": {
+          "collection": "SPACING COLLECTION",
+          "scopes": [
+            "ALL_SCOPES"
+          ],
+          "variableId": "VariableID:115:150",
+          "exportKey": "variables"
+        }
+      }
+    },
+    "medium spacing": {
+      "type": "dimension",
+      "value": 12,
+      "extensions": {
+        "org.lukasoppermann.figmaDesignTokens": {
+          "collection": "SPACING COLLECTION",
+          "scopes": [
+            "ALL_SCOPES"
+          ],
+          "variableId": "VariableID:115:151",
+          "exportKey": "variables"
+        }
+      }
+    },
+    "base spacing 2": {
+      "type": "dimension",
+      "value": 16,
+      "extensions": {
+        "org.lukasoppermann.figmaDesignTokens": {
+          "collection": "SPACING COLLECTION",
+          "scopes": [
+            "ALL_SCOPES"
+          ],
+          "variableId": "VariableID:115:152",
+          "exportKey": "variables"
+        }
+      }
+    },
+    "large spacing": {
+      "type": "dimension",
+      "value": 20,
+      "extensions": {
+        "org.lukasoppermann.figmaDesignTokens": {
+          "collection": "SPACING COLLECTION",
+          "scopes": [
+            "ALL_SCOPES"
+          ],
+          "variableId": "VariableID:115:153",
+          "exportKey": "variables"
+        }
+      }
+    },
+    "extra large spacing": {
+      "type": "dimension",
+      "value": 24,
+      "extensions": {
+        "org.lukasoppermann.figmaDesignTokens": {
+          "collection": "SPACING COLLECTION",
+          "scopes": [
+            "ALL_SCOPES"
+          ],
+          "variableId": "VariableID:115:154",
+          "exportKey": "variables"
+        }
+      }
+    },
+    "very large spacing": {
+      "type": "dimension",
+      "value": 32,
+      "extensions": {
+        "org.lukasoppermann.figmaDesignTokens": {
+          "collection": "SPACING COLLECTION",
+          "scopes": [
+            "ALL_SCOPES"
+          ],
+          "variableId": "VariableID:115:155",
+          "exportKey": "variables"
+        }
+      }
+    }
+  },
+  "typography": {
+    "display large": {
+      "fontSize": {
+        "type": "dimension",
+        "value": 64
+      },
+      "textDecoration": {
+        "type": "string",
+        "value": "none"
+      },
+      "fontFamily": {
+        "type": "string",
+        "value": "DM Sans"
+      },
+      "fontWeight": {
+        "type": "number",
+        "value": 500
+      },
+      "fontStyle": {
+        "type": "string",
+        "value": "normal"
+      },
+      "fontStretch": {
+        "type": "string",
+        "value": "normal"
+      },
+      "letterSpacing": {
+        "type": "dimension",
+        "value": -2.56
+      },
+      "lineHeight": {
+        "type": "dimension",
+        "value": 96
+      },
+      "paragraphIndent": {
+        "type": "dimension",
+        "value": 0
+      },
+      "paragraphSpacing": {
+        "type": "dimension",
+        "value": 0
+      },
+      "textCase": {
+        "type": "string",
+        "value": "none"
+      }
+    },
+    "display medium": {
+      "fontSize": {
+        "type": "dimension",
+        "value": 50
+      },
+      "textDecoration": {
+        "type": "string",
+        "value": "none"
+      },
+      "fontFamily": {
+        "type": "string",
+        "value": "DM Sans"
+      },
+      "fontWeight": {
+        "type": "number",
+        "value": 500
+      },
+      "fontStyle": {
+        "type": "string",
+        "value": "normal"
+      },
+      "fontStretch": {
+        "type": "string",
+        "value": "normal"
+      },
+      "letterSpacing": {
+        "type": "dimension",
+        "value": -1.5
+      },
+      "lineHeight": {
+        "type": "dimension",
+        "value": 75
+      },
+      "paragraphIndent": {
+        "type": "dimension",
+        "value": 0
+      },
+      "paragraphSpacing": {
+        "type": "dimension",
+        "value": 0
+      },
+      "textCase": {
+        "type": "string",
+        "value": "none"
+      }
+    },
+    "display small": {
+      "fontSize": {
+        "type": "dimension",
+        "value": 40
+      },
+      "textDecoration": {
+        "type": "string",
+        "value": "none"
+      },
+      "fontFamily": {
+        "type": "string",
+        "value": "DM Sans"
+      },
+      "fontWeight": {
+        "type": "number",
+        "value": 500
+      },
+      "fontStyle": {
+        "type": "string",
+        "value": "normal"
+      },
+      "fontStretch": {
+        "type": "string",
+        "value": "normal"
+      },
+      "letterSpacing": {
+        "type": "dimension",
+        "value": -0.92
+      },
+      "lineHeight": {
+        "type": "dimension",
+        "value": 60
+      },
+      "paragraphIndent": {
+        "type": "dimension",
+        "value": 0
+      },
+      "paragraphSpacing": {
+        "type": "dimension",
+        "value": 0
+      },
+      "textCase": {
+        "type": "string",
+        "value": "none"
+      }
+    },
+    "headline large": {
+      "fontSize": {
+        "type": "dimension",
+        "value": 32
+      },
+      "textDecoration": {
+        "type": "string",
+        "value": "none"
+      },
+      "fontFamily": {
+        "type": "string",
+        "value": "DM Sans"
+      },
+      "fontWeight": {
+        "type": "number",
+        "value": 500
+      },
+      "fontStyle": {
+        "type": "string",
+        "value": "normal"
+      },
+      "fontStretch": {
+        "type": "string",
+        "value": "normal"
+      },
+      "letterSpacing": {
+        "type": "dimension",
+        "value": -0.496
+      },
+      "lineHeight": {
+        "type": "dimension",
+        "value": 48
+      },
+      "paragraphIndent": {
+        "type": "dimension",
+        "value": 0
+      },
+      "paragraphSpacing": {
+        "type": "dimension",
+        "value": 0
+      },
+      "textCase": {
+        "type": "string",
+        "value": "none"
+      }
+    },
+    "headline medium": {
+      "fontSize": {
+        "type": "dimension",
+        "value": 28
+      },
+      "textDecoration": {
+        "type": "string",
+        "value": "none"
+      },
+      "fontFamily": {
+        "type": "string",
+        "value": "DM Sans"
+      },
+      "fontWeight": {
+        "type": "number",
+        "value": 500
+      },
+      "fontStyle": {
+        "type": "string",
+        "value": "normal"
+      },
+      "fontStretch": {
+        "type": "string",
+        "value": "normal"
+      },
+      "letterSpacing": {
+        "type": "dimension",
+        "value": -0.378
+      },
+      "lineHeight": {
+        "type": "dimension",
+        "value": 42
+      },
+      "paragraphIndent": {
+        "type": "dimension",
+        "value": 0
+      },
+      "paragraphSpacing": {
+        "type": "dimension",
+        "value": 0
+      },
+      "textCase": {
+        "type": "string",
+        "value": "none"
+      }
+    },
+    "headline small": {
+      "fontSize": {
+        "type": "dimension",
+        "value": 24
+      },
+      "textDecoration": {
+        "type": "string",
+        "value": "none"
+      },
+      "fontFamily": {
+        "type": "string",
+        "value": "DM Sans"
+      },
+      "fontWeight": {
+        "type": "number",
+        "value": 500
+      },
+      "fontStyle": {
+        "type": "string",
+        "value": "normal"
+      },
+      "fontStretch": {
+        "type": "string",
+        "value": "normal"
+      },
+      "letterSpacing": {
+        "type": "dimension",
+        "value": -0.24
+      },
+      "lineHeight": {
+        "type": "dimension",
+        "value": 36
+      },
+      "paragraphIndent": {
+        "type": "dimension",
+        "value": 0
+      },
+      "paragraphSpacing": {
+        "type": "dimension",
+        "value": 0
+      },
+      "textCase": {
+        "type": "string",
+        "value": "none"
+      }
+    },
+    "title large": {
+      "fontSize": {
+        "type": "dimension",
+        "value": 22
+      },
+      "textDecoration": {
+        "type": "string",
+        "value": "none"
+      },
+      "fontFamily": {
+        "type": "string",
+        "value": "DM Sans"
+      },
+      "fontWeight": {
+        "type": "number",
+        "value": 500
+      },
+      "fontStyle": {
+        "type": "string",
+        "value": "normal"
+      },
+      "fontStretch": {
+        "type": "string",
+        "value": "normal"
+      },
+      "letterSpacing": {
+        "type": "dimension",
+        "value": -0.22
+      },
+      "lineHeight": {
+        "type": "dimension",
+        "value": 33
+      },
+      "paragraphIndent": {
+        "type": "dimension",
+        "value": 0
+      },
+      "paragraphSpacing": {
+        "type": "dimension",
+        "value": 0
+      },
+      "textCase": {
+        "type": "string",
+        "value": "none"
+      }
+    },
+    "title medium": {
+      "fontSize": {
+        "type": "dimension",
+        "value": 16
+      },
+      "textDecoration": {
+        "type": "string",
+        "value": "none"
+      },
+      "fontFamily": {
+        "type": "string",
+        "value": "DM Sans"
+      },
+      "fontWeight": {
+        "type": "number",
+        "value": 600
+      },
+      "fontStyle": {
+        "type": "string",
+        "value": "normal"
+      },
+      "fontStretch": {
+        "type": "string",
+        "value": "normal"
+      },
+      "letterSpacing": {
+        "type": "dimension",
+        "value": -0.136
+      },
+      "lineHeight": {
+        "type": "dimension",
+        "value": 24
+      },
+      "paragraphIndent": {
+        "type": "dimension",
+        "value": 0
+      },
+      "paragraphSpacing": {
+        "type": "dimension",
+        "value": 0
+      },
+      "textCase": {
+        "type": "string",
+        "value": "none"
+      }
+    },
+    "title small": {
+      "fontSize": {
+        "type": "dimension",
+        "value": 14
+      },
+      "textDecoration": {
+        "type": "string",
+        "value": "none"
+      },
+      "fontFamily": {
+        "type": "string",
+        "value": "DM Sans"
+      },
+      "fontWeight": {
+        "type": "number",
+        "value": 600
+      },
+      "fontStyle": {
+        "type": "string",
+        "value": "normal"
+      },
+      "fontStretch": {
+        "type": "string",
+        "value": "normal"
+      },
+      "letterSpacing": {
+        "type": "dimension",
+        "value": -0.105
+      },
+      "lineHeight": {
+        "type": "dimension",
+        "value": 31.5
+      },
+      "paragraphIndent": {
+        "type": "dimension",
+        "value": 0
+      },
+      "paragraphSpacing": {
+        "type": "dimension",
+        "value": 0
+      },
+      "textCase": {
+        "type": "string",
+        "value": "none"
+      }
+    },
+    "body large": {
+      "fontSize": {
+        "type": "dimension",
+        "value": 16
+      },
+      "textDecoration": {
+        "type": "string",
+        "value": "none"
+      },
+      "fontFamily": {
+        "type": "string",
+        "value": "DM Sans"
+      },
+      "fontWeight": {
+        "type": "number",
+        "value": 500
+      },
+      "fontStyle": {
+        "type": "string",
+        "value": "normal"
+      },
+      "fontStretch": {
+        "type": "string",
+        "value": "normal"
+      },
+      "letterSpacing": {
+        "type": "dimension",
+        "value": -0.128
+      },
+      "lineHeight": {
+        "type": "dimension",
+        "value": 24
+      },
+      "paragraphIndent": {
+        "type": "dimension",
+        "value": 0
+      },
+      "paragraphSpacing": {
+        "type": "dimension",
+        "value": 0
+      },
+      "textCase": {
+        "type": "string",
+        "value": "none"
+      }
+    },
+    "body medium": {
+      "fontSize": {
+        "type": "dimension",
+        "value": 14
+      },
+      "textDecoration": {
+        "type": "string",
+        "value": "none"
+      },
+      "fontFamily": {
+        "type": "string",
+        "value": "DM Sans"
+      },
+      "fontWeight": {
+        "type": "number",
+        "value": 500
+      },
+      "fontStyle": {
+        "type": "string",
+        "value": "normal"
+      },
+      "fontStretch": {
+        "type": "string",
+        "value": "normal"
+      },
+      "letterSpacing": {
+        "type": "dimension",
+        "value": 0.105
+      },
+      "lineHeight": {
+        "type": "dimension",
+        "value": 21
+      },
+      "paragraphIndent": {
+        "type": "dimension",
+        "value": 0
+      },
+      "paragraphSpacing": {
+        "type": "dimension",
+        "value": 0
+      },
+      "textCase": {
+        "type": "string",
+        "value": "none"
+      }
+    },
+    "body small": {
+      "fontSize": {
+        "type": "dimension",
+        "value": 12
+      },
+      "textDecoration": {
+        "type": "string",
+        "value": "none"
+      },
+      "fontFamily": {
+        "type": "string",
+        "value": "DM Sans"
+      },
+      "fontWeight": {
+        "type": "number",
+        "value": 500
+      },
+      "fontStyle": {
+        "type": "string",
+        "value": "normal"
+      },
+      "fontStretch": {
+        "type": "string",
+        "value": "normal"
+      },
+      "letterSpacing": {
+        "type": "dimension",
+        "value": -0.09
+      },
+      "lineHeight": {
+        "type": "dimension",
+        "value": 18
+      },
+      "paragraphIndent": {
+        "type": "dimension",
+        "value": 0
+      },
+      "paragraphSpacing": {
+        "type": "dimension",
+        "value": 0
+      },
+      "textCase": {
+        "type": "string",
+        "value": "none"
+      }
+    },
+    "label large": {
+      "fontSize": {
+        "type": "dimension",
+        "value": 14
+      },
+      "textDecoration": {
+        "type": "string",
+        "value": "none"
+      },
+      "fontFamily": {
+        "type": "string",
+        "value": "DM Sans"
+      },
+      "fontWeight": {
+        "type": "number",
+        "value": 500
+      },
+      "fontStyle": {
+        "type": "string",
+        "value": "normal"
+      },
+      "fontStretch": {
+        "type": "string",
+        "value": "normal"
+      },
+      "letterSpacing": {
+        "type": "dimension",
+        "value": -0.14
+      },
+      "lineHeight": {
+        "type": "dimension",
+        "value": 21
+      },
+      "paragraphIndent": {
+        "type": "dimension",
+        "value": 0
+      },
+      "paragraphSpacing": {
+        "type": "dimension",
+        "value": 0
+      },
+      "textCase": {
+        "type": "string",
+        "value": "none"
+      }
+    },
+    "label medium": {
+      "fontSize": {
+        "type": "dimension",
+        "value": 12
+      },
+      "textDecoration": {
+        "type": "string",
+        "value": "none"
+      },
+      "fontFamily": {
+        "type": "string",
+        "value": "DM Sans"
+      },
+      "fontWeight": {
+        "type": "number",
+        "value": 500
+      },
+      "fontStyle": {
+        "type": "string",
+        "value": "normal"
+      },
+      "fontStretch": {
+        "type": "string",
+        "value": "normal"
+      },
+      "letterSpacing": {
+        "type": "dimension",
+        "value": -0.108
+      },
+      "lineHeight": {
+        "type": "dimension",
+        "value": 18
+      },
+      "paragraphIndent": {
+        "type": "dimension",
+        "value": 0
+      },
+      "paragraphSpacing": {
+        "type": "dimension",
+        "value": 0
+      },
+      "textCase": {
+        "type": "string",
+        "value": "none"
+      }
+    },
+    "label small": {
+      "fontSize": {
+        "type": "dimension",
+        "value": 11
+      },
+      "textDecoration": {
+        "type": "string",
+        "value": "none"
+      },
+      "fontFamily": {
+        "type": "string",
+        "value": "DM Sans"
+      },
+      "fontWeight": {
+        "type": "number",
+        "value": 500
+      },
+      "fontStyle": {
+        "type": "string",
+        "value": "normal"
+      },
+      "fontStretch": {
+        "type": "string",
+        "value": "normal"
+      },
+      "letterSpacing": {
+        "type": "dimension",
+        "value": -0.088
+      },
+      "lineHeight": {
+        "type": "dimension",
+        "value": 16.5
+      },
+      "paragraphIndent": {
+        "type": "dimension",
+        "value": 0
+      },
+      "paragraphSpacing": {
+        "type": "dimension",
+        "value": 0
+      },
+      "textCase": {
+        "type": "string",
+        "value": "none"
+      }
+    }
+  }
+}

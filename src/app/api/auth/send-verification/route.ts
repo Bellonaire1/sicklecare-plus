@@ -1,0 +1,51 @@
+import { NextResponse } from 'next/server';
+import { getSession } from '@/lib/auth/session';
+import { prisma } from '@/lib/db';
+import { generateSecureVerificationCode } from '@/lib/auth/tokens';
+import { sendVerificationEmail } from '@/lib/notifications/email';
+
+export async function POST() {
+  try {
+    const session = await getSession();
+    if (!session) {
+      return NextResponse.json({ code: 'UNAUTHENTICATED', message: 'Not authenticated' }, { status: 401 });
+    }
+
+    const user = await prisma.user.findUnique({
+      where: { id: session.userId },
+    });
+
+    if (!user) {
+      return NextResponse.json({ code: 'NOT_FOUND', message: 'User not found' }, { status: 404 });
+    }
+
+    if (user.emailVerified) {
+      return NextResponse.json({ message: 'Email is already verified', emailVerified: true });
+    }
+
+    const verificationCode = generateSecureVerificationCode();
+    const verificationCodeExpiresAt = new Date(Date.now() + 15 * 60 * 1000);
+
+    await prisma.user.update({
+      where: { id: user.id },
+      data: {
+        verificationCode,
+        verificationCodeExpiresAt,
+      },
+    });
+
+    // Await the send so a real failure surfaces instead of a false "sent" message
+    const sent = await sendVerificationEmail(user.email, verificationCode);
+    if (!sent) {
+      return NextResponse.json(
+        { code: 'EMAIL_SEND_FAILED', message: 'We could not send the verification email right now. Please try again in a moment.' },
+        { status: 502 }
+      );
+    }
+
+    return NextResponse.json({ message: 'Verification code sent to your email address' });
+  } catch (error) {
+    console.error(error);
+    return NextResponse.json({ code: 'INTERNAL_ERROR', message: 'An internal error occurred' }, { status: 500 });
+  }
+}

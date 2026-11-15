@@ -1,0 +1,413 @@
+/* ==========================================
+   SICKLE+ Component Library
+   Strictly utilizing theme.css tokens.
+   No hardcoded dimensions or colors.
+   ========================================== */
+
+/* --- Typography Helpers --- */
+.text-display {
+    font-size: var(--typography-display-medium-fontsize);
+    font-weight: var(--typography-display-medium-fontweight);
+    letter-spacing: var(--typography-display-medium-letterspacing);
+    margin: 0;
+}
+.text-headline {
+    font-size: var(--typography-headline-medium-fontsize);
+    font-weight: var(--typography-headline-medium-fontweight);
+    letter-spacing: var(--typography-headline-medium-letterspacing);
+    margin: 0;
+}
+.text-title {
+    font-size: var(--typography-title-medium-fontsize);
+    font-weight: var(--typography-title-medium-fontweight);
+    letter-spacing: var(--typography-title-medium-letterspacing);
+    margin: 0;
+}
+.text-body {
+    font-size: var(--typography-body-large-fontsize);
+    font-weight: var(--typography-body-large-fontweight);
+    margin: 0;
+}
+.text-label {
+    font-size: var(--typography-label-large-fontsize);
+    font-weight: var(--typography-label-large-fontweight);
+    letter-spacing: var(--typography-label-large-letterspacing);
+    margin: 0;
+}
+
+/* ================== BUTTONS ================== */
+.sc-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--spacing-collection-small-spacing);
+    padding: var(--spacing-collection-small-spacing) var(--spacing-collection-large-spacing);
+    font-size: var(--typography-label-large-fontsize);
+    font-weight: var(--typography-label-large-fontweight);
+    letter-spacing: var(--typography-label-large-letterspacing);
+    border: none;
+    cursor: pointer;
+    transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+    box-shadow: var(--effect-medium-shadow);
+    text-transform: uppercase;
+}
+.sc-btn:active {
+    transform: scale(0.96);
+}
+.sc-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    box-shadow: none;
+}
+
+.sc-btn--primary {
+    background-color: var(--color-roles-primary);
+    color: var(--color-roles-on-primary);
+}
+.sc-btn--primary:hover {
+    background-color: var(--color-roles-primary-container);
+    color: var(--color-roles-on-primary-container);
+    box-shadow: var(--effect-hard-shadow);
+}
+
+.sc-btn--outline {
+    background-color: transparent;
+    border: var(--spacing-collection-extra-extra-small-spacing-2) solid var(--color-roles-primary);
+    color: var(--color-roles-primary);
+    box-shadow: none;
+}
+.sc-btn--outline:hover {
+    background-color: var(--color-roles-primary-container);
+    color: var(--color-roles-on-primary-container);
+    border-color: var(--color-roles-primary-container);
+}
+
+.sc-btn--text {
+    background-color: transparent;
+    color: var(--color-roles-primary);
+    box-shadow: none;
+}
+.sc-btn--text:hover {
+    background-color: var(--primitive-collection-neutral-color-palette-neutral-95);
+}
+
+/* ================== TEXT FIELDS ================== */
+.sc-input-group {
+    display: flex;
+    flex-direction: column;
+    margin-bottom: var(--spacing-collection-base-spacing-2);
+}
+.sc-label {
+    font-size: var(--typography-label-medium-fontsize);
+    font-weight: var(--typography-label-medium-fontweight);
+    color: var(--color-roles-neutral);
+    margin-bottom: var(--spacing-collection-extra-small-spacing);
+}
+.required-mark {
+    color: var(--color-roles-error);
+    margin-left: var(--spacing-collection-extra-extra-small-spacing);
+}
+.btn-spinner {
+    display: inline-block;
+    width: 14px;
+    height: 14px;
+    margin-right: var(--spacing-collection-extra-small-spacing);
+    border: 2px solid currentColor;
+    border-top-color: transparent;
+    border-radius: 50%;
+    vertical-align: -2px;
+    animation: btn-spin 0.7s linear infinite;
+}
+@keyframes btn-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+.sc-input {
+    padding: var(--spacing-collection-small-spacing) var(--spacing-collection-base-spacing-2);
+    border-radius: var(--spacing-collection-small-spacing);
+    border: var(--spacing-collection-extra-extra-small-spacing-2) solid var(--color-roles-neutral-variant-container);
+    background-color: var(--primitive-collection-neutral-color-palette-neutral-100);
+    font-size: var(--typography-body-large-fontsize);
+    color: var(--primitive-collection-neutral-color-palette-neutral-20);
+    transition: all 0.3s ease;
+    width: 100%;
+    box-sizing: border-box;
+}
+.sc-input::placeholder {
+    color: var(--primitive-collection-neutral-variant-color-palette-neutral-variant-60);
+}
+.sc-input:focus {
+    outline: none;
+    border-color: var(--color-roles-primary);
+    box-shadow: var(--effect-soft-shadow);
+}
+.sc-input.is-error {
+    border-color: var(--color-roles-error);
+}
+.sc-input-error-text {
+    font-size: var(--typography-label-small-fontsize);
+    color: var(--color-roles-error);
+    margin-top: var(--spacing-collection-extra-small-spacing);
+    display: none;
+}
+.sc-input-group.has-error .sc-input-error-text {
+    display: block;
+}
+
+/* ================== PASSWORD FIELD WITH TOGGLE ================== */
+.sc-password-wrapper {
+    position: relative;
+    display: flex;
+    align-items: center;
+    width: 100%;
+}
+.sc-input.sc-input--password {
+    padding-right: var(--spacing-collection-huge-spacing, 48px);
+}
+.sc-password-toggle-btn {
+    position: absolute;
+    right: var(--spacing-collection-small-spacing, 12px);
+    top: 50%;
+    transform: translateY(-50%);
+    background: transparent;
+    border: none;
+    padding: var(--spacing-collection-extra-small-spacing, 4px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--color-roles-neutral);
+    cursor: pointer;
+    border-radius: var(--spacing-collection-extra-small-spacing);
+    transition: color 0.2s ease, background-color 0.2s ease;
+    z-index: 2;
+}
+.sc-password-toggle-btn:hover {
+    color: var(--color-roles-primary);
+    background-color: var(--primitive-collection-neutral-color-palette-neutral-95);
+}
+.sc-password-toggle-btn:focus-visible {
+    outline: 2px solid var(--color-roles-primary);
+    outline-offset: 2px;
+}
+
+/* ================== DROPDOWNS (SELECT) ================== */
+.sc-select-wrapper {
+    position: relative;
+    display: inline-block;
+    width: 100%;
+}
+.sc-select {
+    appearance: none;
+    cursor: pointer;
+}
+.sc-select-wrapper::after {
+    content: "";
+    position: absolute;
+    right: var(--spacing-collection-base-spacing-2);
+    top: 50%;
+    transform: translateY(-50%);
+    width: 0;
+    height: 0;
+    border-left: var(--spacing-collection-extra-small-spacing) solid transparent;
+    border-right: var(--spacing-collection-extra-small-spacing) solid transparent;
+    border-top: 6px solid var(--color-roles-neutral);
+    pointer-events: none;
+}
+.sc-select:focus {
+    border-color: var(--color-roles-primary);
+}
+
+/* ================== CHECKBOXES & RADIOS ================== */
+.sc-control-wrapper {
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    margin-bottom: var(--spacing-collection-small-spacing);
+}
+.sc-control-wrapper input {
+    position: absolute;
+    opacity: 0;
+    cursor: pointer;
+    height: 0;
+    width: 0;
+}
+.sc-control-mark {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: var(--spacing-collection-extra-large-spacing);
+    width: var(--spacing-collection-extra-large-spacing);
+    background-color: var(--primitive-collection-neutral-color-palette-neutral-98);
+    border: var(--spacing-collection-extra-extra-small-spacing-2) solid var(--color-roles-neutral-variant-container);
+    margin-right: var(--spacing-collection-small-spacing);
+    transition: all 0.2s;
+    position: relative;
+}
+.sc-checkbox .sc-control-mark {
+    border-radius: var(--spacing-collection-extra-small-spacing);
+}
+.sc-radio .sc-control-mark {
+    /* 50% is a structural CSS standard for circles, no hardcoded design token applies here */
+    border-radius: 50%;
+}
+
+/* Checked states */
+.sc-control-wrapper input:checked ~ .sc-control-mark {
+    background-color: var(--color-roles-primary);
+    border-color: var(--color-roles-primary);
+}
+
+/* Inner marks (Tick & Dot) */
+.sc-control-mark::after {
+    content: "";
+    position: absolute;
+    display: none;
+}
+.sc-control-wrapper input:checked ~ .sc-control-mark::after {
+    display: block;
+}
+
+/* Checkbox tick */
+.sc-checkbox .sc-control-mark::after {
+    left: 6px;
+    top: 3px;
+    width: 6px;
+    height: 10px;
+    border: solid var(--color-roles-on-primary);
+    border-width: 0 var(--spacing-collection-extra-extra-small-spacing-2) var(--spacing-collection-extra-extra-small-spacing-2) 0;
+    transform: rotate(45deg);
+}
+/* Radio dot */
+.sc-radio .sc-control-mark::after {
+    width: var(--spacing-collection-medium-spacing);
+    height: var(--spacing-collection-medium-spacing);
+    border-radius: 50%;
+    background: var(--color-roles-on-primary);
+}
+
+.sc-control-label {
+    font-size: var(--typography-body-large-fontsize);
+    color: var(--primitive-collection-neutral-color-palette-neutral-20);
+}
+
+/* ================== CARDS ================== */
+.sc-card {
+    background-color: var(--color-roles-surface);
+    border-radius: var(--spacing-collection-medium-spacing);
+    box-shadow: var(--effect-soft-shadow);
+    padding: var(--spacing-collection-very-large-spacing);
+    color: var(--primitive-collection-neutral-color-palette-neutral-20);
+    transition: box-shadow 0.3s ease;
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-collection-medium-spacing);
+}
+.sc-card:hover {
+    box-shadow: var(--effect-medium-shadow);
+}
+.sc-card-title {
+    font-size: var(--typography-title-large-fontsize);
+    font-weight: var(--typography-title-large-fontweight);
+    color: var(--color-roles-primary);
+    margin: 0;
+}
+
+/* ================== ALERTS ================== */
+.sc-alert {
+    display: flex;
+    align-items: center;
+    padding: var(--spacing-collection-medium-spacing) var(--spacing-collection-large-spacing);
+    border-radius: var(--spacing-collection-small-spacing);
+    margin-bottom: var(--spacing-collection-base-spacing-2);
+    border-left: var(--spacing-collection-small-spacing) solid transparent;
+    font-size: var(--typography-body-large-fontsize);
+}
+.sc-alert--error {
+    background-color: var(--color-roles-error-container);
+    color: var(--color-roles-on-error-container);
+    border-left-color: var(--color-roles-error);
+}
+.sc-alert--success {
+    background-color: var(--primitive-collection-primary-color-palette-primary95);
+    color: var(--primitive-collection-primary-color-palette-primary20);
+    border-left-color: var(--primitive-collection-primary-color-palette-primary40);
+}
+.sc-alert--info {
+    background-color: var(--primitive-collection-secondary-color-palette-secondary-95);
+    color: var(--primitive-collection-secondary-color-palette-secondary-30);
+    border-left-color: var(--primitive-collection-secondary-color-palette-secondary-50);
+}
+
+/* ================== CARD CLOSE (DISMISS) ================== */
+.sc-card-close {
+    position: absolute;
+    top: var(--spacing-collection-medium-spacing);
+    right: var(--spacing-collection-medium-spacing);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border: none;
+    border-radius: 50%;
+    background-color: transparent;
+    color: var(--color-roles-on-surface-variant);
+    cursor: pointer;
+}
+.sc-card-close:hover {
+    background-color: var(--color-roles-surface-container-highest);
+}
+.sc-card-close:focus-visible {
+    outline: 2px solid var(--color-roles-primary);
+    outline-offset: 2px;
+}
+
+/* ================== SNACKBAR ================== */
+.sc-snackbar {
+    position: fixed;
+    bottom: 84px;
+    left: 50%;
+    transform: translateX(-50%);
+    max-width: calc(100vw - var(--spacing-collection-very-large-spacing));
+    background-color: var(--color-roles-on-surface);
+    color: var(--color-roles-surface);
+    padding: var(--spacing-collection-medium-spacing) var(--spacing-collection-large-spacing);
+    border-radius: var(--spacing-collection-medium-spacing);
+    box-shadow: var(--effect-medium-shadow);
+    font-size: var(--typography-body-medium-fontsize);
+    font-weight: var(--typography-body-medium-fontweight);
+    text-align: center;
+    z-index: 50;
+}
+
+/* ================== NAVIGATION ================== */
+.sc-nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--spacing-collection-large-spacing) var(--spacing-collection-very-large-spacing);
+    background-color: var(--color-roles-surface);
+    box-shadow: var(--effect-soft-shadow);
+    border-bottom: var(--spacing-collection-extra-extra-small-spacing-2) solid var(--color-roles-neutral-variant-container);
+}
+.sc-nav-brand {
+    font-size: var(--typography-title-large-fontsize);
+    font-weight: var(--typography-title-large-fontweight);
+    color: var(--color-roles-primary);
+    text-decoration: none;
+}
+.sc-nav-links {
+    display: flex;
+    gap: var(--spacing-collection-extra-large-spacing);
+}
+.sc-nav-link {
+    text-decoration: none;
+    color: var(--color-roles-neutral);
+    font-size: var(--typography-label-large-fontsize);
+    font-weight: var(--typography-label-large-fontweight);
+    transition: color 0.2s;
+}
+.sc-nav-link:hover, .sc-nav-link.is-active {
+    color: var(--color-roles-primary);
+}

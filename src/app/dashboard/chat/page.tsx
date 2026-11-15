@@ -1,0 +1,170 @@
+'use client';
+
+import { useEffect, useRef, useState } from 'react';
+import { useRouter } from 'next/navigation';
+import ButtonSpinner from '@/components/ButtonSpinner';
+import '../screens.css';
+
+interface ChatMessage {
+  id: string;
+  role: 'user' | 'assistant';
+  text: string;
+  branch?: 'EMERGENCY' | 'AMBIGUOUS' | 'EDUCATIONAL';
+  disclaimer?: string;
+}
+
+const WELCOME_MESSAGE: ChatMessage = {
+  id: 'welcome',
+  role: 'assistant',
+  text: 'Hi! I can answer educational questions about sickle cell disease — for example, what a lab value means or how hydration relates to crises. I am not a doctor and I do not give medical advice.',
+  branch: 'EDUCATIONAL',
+  disclaimer: 'This is educational information, not medical advice. Contact your care team for guidance specific to you.',
+};
+
+function triggerSosPlaceholder() {
+  alert('SOS triggered. This feature is under development.');
+}
+
+export default function ChatPage() {
+  const router = useRouter();
+  const [messages, setMessages] = useState<ChatMessage[]>([WELCOME_MESSAGE]);
+  const [input, setInput] = useState('');
+  const [isSending, setIsSending] = useState(false);
+  const scrollRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    fetch('/api/auth/me')
+      .then((res) => {
+        if (!res.ok) throw new Error('Not authenticated');
+      })
+      .catch(() => router.push('/auth?mode=login'));
+  }, [router]);
+
+  useEffect(() => {
+    scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: 'smooth' });
+  }, [messages]);
+
+  const sendMessage = async () => {
+    const text = input.trim();
+    if (!text || isSending) return;
+
+    const userMessage: ChatMessage = { id: `u-${Date.now()}`, role: 'user', text };
+    setMessages((prev) => [...prev, userMessage]);
+    setInput('');
+    setIsSending(true);
+
+    try {
+      const res = await fetch('/api/ai/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ message: text }),
+      });
+
+      const data = await res.json();
+
+      if (res.ok) {
+        const assistantMessage: ChatMessage = {
+          id: `a-${Date.now()}`,
+          role: 'assistant',
+          text: data.message,
+          branch: data.branch,
+          disclaimer: data.disclaimer,
+        };
+        setMessages((prev) => [...prev, assistantMessage]);
+      } else {
+        setMessages((prev) => [
+          ...prev,
+          {
+            id: `a-${Date.now()}`,
+            role: 'assistant',
+            text: data.message || 'Something went wrong. Please try again.',
+            branch: 'EDUCATIONAL',
+          },
+        ]);
+      }
+    } catch {
+      setMessages((prev) => [
+        ...prev,
+        {
+          id: `a-${Date.now()}`,
+          role: 'assistant',
+          text: 'Network error. Please try again.',
+          branch: 'EDUCATIONAL',
+        },
+      ]);
+    } finally {
+      setIsSending(false);
+    }
+  };
+
+  const clearChat = () => setMessages([WELCOME_MESSAGE]);
+
+  return (
+    <div className="chat-shell">
+      <div className="screen-header">
+        <h1 className="screen-title">AI Assistant</h1>
+        <p className="screen-subtitle">Educational guidance only — never medical advice. Chat history is kept only in this browser session and can be cleared anytime.</p>
+      </div>
+
+      <div className="chat-messages" ref={scrollRef} role="log" aria-live="polite" aria-label="Chat messages">
+        {messages.map((msg) => {
+          const bubbleClass =
+            msg.branch === 'EMERGENCY'
+              ? 'chat-bubble chat-bubble--emergency'
+              : msg.branch === 'AMBIGUOUS'
+                ? 'chat-bubble chat-bubble--ambiguous'
+                : msg.role === 'user'
+                  ? 'chat-bubble chat-bubble--user'
+                  : 'chat-bubble chat-bubble--assistant';
+
+          return (
+            <div key={msg.id} className={bubbleClass}>
+              {msg.text}
+              {msg.disclaimer && <div className="chat-disclaimer">{msg.disclaimer}</div>}
+              {msg.role === 'assistant' && msg.branch === 'EMERGENCY' && (
+                <div className="chat-actions">
+                  <button type="button" className="sc-btn sc-btn--primary" onClick={triggerSosPlaceholder}>
+                    Open Emergency Options
+                  </button>
+                </div>
+              )}
+              {msg.role === 'assistant' && msg.branch === 'AMBIGUOUS' && (
+                <div className="chat-actions">
+                  <button type="button" className="sc-btn sc-btn--primary" onClick={triggerSosPlaceholder}>
+                    Yes — show emergency options
+                  </button>
+                  <button type="button" className="sc-btn sc-btn--outline" onClick={() => setMessages((prev) => prev.filter((m) => m.id !== msg.id))}>
+                    I&apos;m okay
+                  </button>
+                </div>
+              )}
+            </div>
+          );
+        })}
+        {isSending && <div className="chat-bubble chat-bubble--assistant">Typing…</div>}
+      </div>
+
+      <div className="chat-input-row">
+        <input
+          className="sc-input"
+          type="text"
+          value={input}
+          onChange={(e) => setInput(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter') sendMessage();
+          }}
+          placeholder="Ask a question about sickle cell…"
+          aria-label="Message"
+          disabled={isSending}
+        />
+        <button type="button" className="sc-btn sc-btn--primary" onClick={sendMessage} disabled={isSending}>
+          {isSending && <ButtonSpinner />}
+          {isSending ? 'Sending…' : 'Send'}
+        </button>
+      </div>
+      <button type="button" className="sc-btn sc-btn--text" onClick={clearChat} style={{ marginTop: '8px' }}>
+        Clear chat history
+      </button>
+    </div>
+  );
+}
