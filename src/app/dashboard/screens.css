@@ -317,6 +317,11 @@
   padding: 16px;
 }
 
+.medical-id-editor-form {
+  display: flex;
+  flex-direction: column;
+}
+
 .medical-id-missing {
   color: var(--color-roles-on-surface-variant);
   font-size: 14px;

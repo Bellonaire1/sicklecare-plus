@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import ButtonSpinner from '@/components/ButtonSpinner';
+import MedicalIdEditor from '@/components/MedicalIdEditor';
 import '../screens.css';
 
 interface EmergencyContact {
@@ -43,6 +44,7 @@ export default function ProfilePage() {
   const [notice, setNotice] = useState<{ kind: string; text: string } | null>(null);
   const [isExporting, setIsExporting] = useState(false);
   const [isErasing, setIsErasing] = useState(false);
+  const [isEditingMedicalId, setIsEditingMedicalId] = useState(false);
 
   useEffect(() => {
     fetch('/api/users/me')
@@ -146,9 +148,40 @@ export default function ProfilePage() {
 
       {isWarrior && (
         <>
-          <h2 className="profile-section-title">Emergency Medical ID</h2>
+          <div
+            style={{
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              margin: 'var(--spacing-collection-large-spacing) 0 var(--spacing-collection-small-spacing) 0',
+            }}
+          >
+            <h2 className="profile-section-title" style={{ margin: 0 }}>Emergency Medical ID</h2>
+            {!isEditingMedicalId && (
+              <button
+                type="button"
+                className="sc-btn sc-btn--outline"
+                style={{ fontSize: '12px', padding: '6px 12px' }}
+                onClick={() => setIsEditingMedicalId(true)}
+                aria-label={profile.medicalId ? 'Edit Medical ID' : 'Set up Medical ID'}
+              >
+                {profile.medicalId ? 'Edit' : 'Set Up'}
+              </button>
+            )}
+          </div>
+
           <div className="medical-id-card">
-            {profile.medicalId ? (
+            {isEditingMedicalId ? (
+              <MedicalIdEditor
+                initialData={profile.medicalId}
+                onSaveSuccess={(updated) => {
+                  setProfile((prev) => (prev ? { ...prev, medicalId: updated } : null));
+                  setIsEditingMedicalId(false);
+                  showNotice('success', 'Emergency Medical ID saved successfully.');
+                }}
+                onCancel={() => setIsEditingMedicalId(false)}
+              />
+            ) : profile.medicalId ? (
               <>
                 <div className="profile-row">
                   <span className="profile-row-label">Blood type</span>
@@ -171,9 +204,20 @@ export default function ProfilePage() {
                 </div>
               </>
             ) : (
-              <p className="medical-id-missing">
-                You have not set up an Emergency Medical ID yet. First responders can use it during an emergency, even offline.
-              </p>
+              <div>
+                <p className="medical-id-missing" style={{ marginBottom: '12px' }}>
+                  You have not set up an Emergency Medical ID yet. Add your critical health details to make them accessible on your profile during an emergency.
+                </p>
+                <button
+                  type="button"
+                  className="sc-btn sc-btn--primary"
+                  style={{ fontSize: '13px', padding: '8px 14px' }}
+                  onClick={() => setIsEditingMedicalId(true)}
+                  aria-label="Set up Medical ID"
+                >
+                  Set Up Medical ID
+                </button>
+              </div>
             )}
           </div>
 

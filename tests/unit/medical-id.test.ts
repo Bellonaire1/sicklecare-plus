@@ -271,6 +271,50 @@ describe('POST /api/medical-id (compatibility unit tests)', () => {
     expect(data.code).toBe('INVALID_INPUT');
   });
 
+  it('rejects POST with 400 when baselineHb is below 1.0 g/dL', async () => {
+    vi.mocked(getSession).mockResolvedValueOnce({
+      userId: 'warrior-101',
+      role: 'WARRIOR',
+      expires: Date.now() + 3600_000,
+    });
+
+    const req = new Request('http://localhost:3000/api/medical-id', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        allergies: 'None known',
+        baselineHb: 0.5, // below 1.0
+      }),
+    });
+
+    const res = await POST(req);
+    expect(res.status).toBe(400);
+    const data = await res.json();
+    expect(data.code).toBe('INVALID_INPUT');
+  });
+
+  it('rejects POST with 400 when baselineHb is above 25.0 g/dL', async () => {
+    vi.mocked(getSession).mockResolvedValueOnce({
+      userId: 'warrior-101',
+      role: 'WARRIOR',
+      expires: Date.now() + 3600_000,
+    });
+
+    const req = new Request('http://localhost:3000/api/medical-id', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        allergies: 'None known',
+        baselineHb: 28.0, // above 25.0
+      }),
+    });
+
+    const res = await POST(req);
+    expect(res.status).toBe(400);
+    const data = await res.json();
+    expect(data.code).toBe('INVALID_INPUT');
+  });
+
   it('upserts and returns MedicalId on valid authenticated POST', async () => {
     vi.mocked(getSession).mockResolvedValueOnce({
       userId: 'warrior-101',

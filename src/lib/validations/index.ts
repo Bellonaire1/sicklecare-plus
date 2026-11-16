@@ -97,7 +97,12 @@ export const medicalIdSchema = z.object({
     .string()
     .trim()
     .min(1, 'Allergies field is required'),
-  baselineHb: z.number().nullable().optional(),
+  baselineHb: z
+    .number()
+    .min(1.0, 'Baseline hemoglobin must be between 1.0 and 25.0 g/dL')
+    .max(25.0, 'Baseline hemoglobin must be between 1.0 and 25.0 g/dL')
+    .nullable()
+    .optional(),
   physicianName: z.string().nullable().optional(),
   physicianPhone: z.string().nullable().optional(),
 });
