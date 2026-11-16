@@ -5,6 +5,7 @@ export interface SyncResult {
   failed: number;
   offline: boolean;
   unauthorized: boolean;
+  skippedUnowned?: number;
 }
 
 export const SYNC_RESULT_EVENT = 'sicklecare:pending-sync-changed';
@@ -38,23 +39,65 @@ function isOnline() {
 }
 
 /**
- * Flushes every pending health log to its API endpoint, oldest first. One
- * background sync at a time: concurrent callers share the running pass rather
- * than double-POSTing. A failed entry stays in the queue for a later retry.
+ * Flushes pending health logs owned by the authenticated warrior to their API endpoint, oldest first.
+ * Authoritatively verifies session identity via /api/auth/me before uploading ANY queued record.
+ * Never uploads legacy unowned records or records belonging to another warrior.
  */
-export function syncPendingLogs(): Promise<SyncResult> {
+export function syncPendingLogs(targetUserId?: string): Promise<SyncResult> {
   if (inFlight) return inFlight;
-  inFlight = doSync().finally(() => {
+  inFlight = doSync(targetUserId).finally(() => {
     inFlight = null;
   });
   return inFlight;
 }
 
-async function doSync(): Promise<SyncResult> {
-  const result: SyncResult = { synced: 0, failed: 0, offline: false, unauthorized: false };
+async function doSync(targetUserId?: string): Promise<SyncResult> {
+  const result: SyncResult = { synced: 0, failed: 0, offline: false, unauthorized: false, skippedUnowned: 0 };
 
   if (!isOnline()) {
     result.offline = true;
+    return result;
+  }
+
+  // Authoritatively establish the current authenticated user from the server
+  let authenticatedUserId: string | null = null;
+  let authRes: Response;
+  try {
+    authRes = await fetch('/api/auth/me');
+  } catch {
+    result.offline = true;
+    return result;
+  }
+
+  if (!authRes.ok) {
+    if (authRes.status === 401) {
+      result.unauthorized = true;
+    } else {
+      result.failed += 1;
+    }
+    return result;
+  }
+
+  try {
+    const authUser = await authRes.json();
+    if (typeof authUser?.id === 'string' && authUser.id.trim().length > 0) {
+      authenticatedUserId = authUser.id.trim();
+    }
+  } catch {
+    // Malformed JSON response
+    result.failed += 1;
+    return result;
+  }
+
+  // Fail closed if session cannot be authoritatively verified
+  if (!authenticatedUserId) {
+    result.unauthorized = true;
+    return result;
+  }
+
+  // If a targetUserId was explicitly passed, verify it matches the active session
+  if (targetUserId && targetUserId !== authenticatedUserId) {
+    result.unauthorized = true;
     return result;
   }
 
@@ -67,6 +110,18 @@ async function doSync(): Promise<SyncResult> {
   for (const entry of entries) {
     if (claimedIds.has(entry.id)) {
       // The log form is POSTing this entry right now — never duplicate it.
+      continue;
+    }
+
+    // Safety Guard 1: Legacy records with no owner must NEVER be uploaded automatically
+    if (!entry.ownerId) {
+      result.skippedUnowned = (result.skippedUnowned || 0) + 1;
+      continue;
+    }
+
+    // Safety Guard 2: Never submit Warrior A's records using Warrior B's session
+    if (entry.ownerId !== authenticatedUserId) {
+      result.skippedUnowned = (result.skippedUnowned || 0) + 1;
       continue;
     }
 
@@ -90,8 +145,7 @@ async function doSync(): Promise<SyncResult> {
       }
 
       if (res.status === 401) {
-        // Session expired — the rest of the batch would fail too. Keep the
-        // queue intact and stop rather than hammering the API pointlessly.
+        // Session expired mid-batch — stop immediately.
         result.unauthorized = true;
         result.failed += 1;
         break;
@@ -99,8 +153,7 @@ async function doSync(): Promise<SyncResult> {
 
       result.failed += 1;
     } catch {
-      // Network dropped mid-batch. Stop; the next online/timer/visibility
-      // trigger will retry the remaining entries.
+      // Network dropped mid-batch. Stop; the next trigger will retry.
       result.offline = true;
       break;
     }
@@ -115,25 +168,18 @@ async function doSync(): Promise<SyncResult> {
 export interface BackgroundSyncOptions {
   intervalMs?: number;
   onResult?: (result: SyncResult) => void;
+  userId?: string;
 }
 
 /**
- * Registers the automatic background sync triggers and returns a cleanup
- * function. Called once from SyncManager (mounted only inside the authed
- * dashboard layout, so sync never runs while logged out).
- *
- * Triggers:
- *  - `online`: the main path — connectivity returns, flush immediately.
- *  - `visibilitychange` (becomes visible): catches a reconnect that happened
- *    while the tab was hidden and the `online` event was never observed.
- *  - `pageshow`: returning from the bfcache after a background tab swap.
- *  - periodic timer: last-resort retry for entries rejected by the API.
+ * Registers the automatic background sync triggers and returns a cleanup function.
+ * Called once from SyncManager (mounted inside the authed dashboard layout).
  */
 export function startBackgroundSync(options: BackgroundSyncOptions = {}): () => void {
-  const { intervalMs = 30000, onResult } = options;
+  const { intervalMs = 30000, onResult, userId } = options;
 
   const run = () => {
-    syncPendingLogs()
+    syncPendingLogs(userId)
       .then((result) => onResult?.(result))
       .catch(() => {
         // Sync is best-effort; failures are surfaced via the SyncResult event.

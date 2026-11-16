@@ -2,6 +2,8 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { clearLocalMedicalId } from '@/lib/offline/medicalId';
+import { setActiveUserId } from '@/lib/offline/healthLogs';
 
 /**
  * Clean top bar header for onboarding screens: shows brand title and sign out option.
@@ -15,6 +17,11 @@ export default function OnboardingHeader() {
     if (isSigningOut) return;
     setIsSigningOut(true);
     try {
+      setActiveUserId(null);
+      const clearRes = await clearLocalMedicalId();
+      if (!clearRes.success) {
+        console.error('Failed to clear offline medical ID cache on logout:', clearRes.error);
+      }
       await fetch('/api/auth/logout', { method: 'POST' });
     } catch {
       // Session cookie may already be gone; redirect to login

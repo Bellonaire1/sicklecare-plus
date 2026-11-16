@@ -5,8 +5,40 @@ export type HealthLogType = 'CRISIS_LOG' | 'SYMPTOM_LOG' | 'HYDRATION_LOG';
 export interface PendingHealthLog {
   id: string;
   type: HealthLogType;
+  ownerId?: string;
   payload: Record<string, unknown>;
   timestamp: number;
+}
+
+export const ACTIVE_USER_ID_KEY = 'sc_active_user_id';
+
+/**
+ * Returns the currently active authenticated warrior ID from local storage.
+ * Used as a client-side offline context when logging while disconnected.
+ */
+export function getActiveUserId(): string | null {
+  if (typeof window === 'undefined') return null;
+  try {
+    return localStorage.getItem(ACTIVE_USER_ID_KEY);
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Sets or clears the active warrior ID upon login, profile fetch, or sign-out.
+ */
+export function setActiveUserId(userId: string | null): void {
+  if (typeof window === 'undefined') return;
+  try {
+    if (userId) {
+      localStorage.setItem(ACTIVE_USER_ID_KEY, userId);
+    } else {
+      localStorage.removeItem(ACTIVE_USER_ID_KEY);
+    }
+  } catch {
+    // ignore storage access issues
+  }
 }
 
 function isHealthLogType(type: string): type is HealthLogType {
@@ -34,13 +66,23 @@ function nextTimestamp(): number {
 /**
  * Offline-first write: the entry is stored locally before any network call,
  * so a crisis/symptom/hydration log can be recorded without connectivity.
- * The caller then attempts to POST it and removes it on success.
+ * Attaches the authenticated ownerId to prevent cross-account replay attacks.
  */
-export async function savePendingHealthLog(type: HealthLogType, payload: Record<string, unknown>): Promise<PendingHealthLog> {
+export async function savePendingHealthLog(
+  type: HealthLogType,
+  payload: Record<string, unknown>,
+  ownerId?: string
+): Promise<PendingHealthLog> {
+  const resolvedOwnerId = ownerId?.trim() || getActiveUserId()?.trim() || undefined;
+  if (!resolvedOwnerId) {
+    throw new Error('Authenticated warrior identity is required to save an offline health log');
+  }
+
   const timestamp = nextTimestamp();
   const entry: PendingHealthLog = {
     id: `${type.toLowerCase()}_${timestamp}_${Math.random().toString(36).slice(2, 8)}`,
     type,
+    ownerId: resolvedOwnerId,
     payload,
     timestamp,
   };
@@ -59,9 +101,28 @@ export async function removePendingHealthLog(id: string) {
   }
 }
 
-export async function getPendingHealthLogs(): Promise<PendingHealthLog[]> {
+/**
+ * Retrieves all pending health logs in the queue.
+ * If ownerId is provided, filters strictly for logs owned by that warrior.
+ */
+export async function getPendingHealthLogs(ownerId?: string): Promise<PendingHealthLog[]> {
   const db = await getDB();
   if (!db) return [];
   const all = await db.getAll('syncQueue');
-  return all.filter((entry) => isHealthLogType(entry.type)) as PendingHealthLog[];
+  const valid = all.filter((entry) => isHealthLogType(entry.type)) as PendingHealthLog[];
+  if (ownerId) {
+    return valid.filter((entry) => entry.ownerId === ownerId);
+  }
+  return valid;
+}
+
+/**
+ * Returns any legacy records that were enqueued without an ownerId.
+ * Preserves them for inspection/recovery without automatic upload.
+ */
+export async function getLegacyUnownedHealthLogs(): Promise<PendingHealthLog[]> {
+  const db = await getDB();
+  if (!db) return [];
+  const all = await db.getAll('syncQueue');
+  return all.filter((entry) => isHealthLogType(entry.type) && !entry.ownerId) as PendingHealthLog[];
 }

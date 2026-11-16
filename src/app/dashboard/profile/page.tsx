@@ -5,6 +5,13 @@ import { useRouter } from 'next/navigation';
 import ButtonSpinner from '@/components/ButtonSpinner';
 import MedicalIdEditor from '@/components/MedicalIdEditor';
 import EmergencyContactsManager from '@/components/EmergencyContactsManager';
+import {
+  isOfflineMedicalIdOptedIn,
+  setOfflineMedicalIdOptIn,
+  saveLocalMedicalId,
+  clearLocalMedicalId,
+} from '@/lib/offline/medicalId';
+import { setActiveUserId } from '@/lib/offline/healthLogs';
 import '../screens.css';
 
 interface EmergencyContact {
@@ -46,6 +53,9 @@ export default function ProfilePage() {
   const [isExporting, setIsExporting] = useState(false);
   const [isErasing, setIsErasing] = useState(false);
   const [isEditingMedicalId, setIsEditingMedicalId] = useState(false);
+  const [isOfflineOptedIn, setIsOfflineOptedIn] = useState(false);
+  const [clearError, setClearError] = useState<string | null>(null);
+  const [isClearing, setIsClearing] = useState(false);
 
   useEffect(() => {
     fetch('/api/users/me')
@@ -56,6 +66,22 @@ export default function ProfilePage() {
           return;
         }
         setProfile(data);
+        setActiveUserId(data.id);
+        if (data.role === 'WARRIOR') {
+          const optedIn = isOfflineMedicalIdOptedIn(data.id);
+          setIsOfflineOptedIn(optedIn);
+          if (optedIn && data.medicalId) {
+            saveLocalMedicalId({
+              warriorId: data.id,
+              bloodType: data.medicalId.bloodType,
+              allergies: data.medicalId.allergies || 'Not provided',
+              baselineHb: data.medicalId.baselineHb,
+              physicianName: data.medicalId.physicianName,
+              physicianPhone: data.medicalId.physicianPhone,
+              emergencyContacts: data.emergencyContacts || [],
+            }).catch(() => undefined);
+          }
+        }
       })
       .catch(() => router.push('/auth?mode=login'));
   }, [router]);
@@ -63,6 +89,66 @@ export default function ProfilePage() {
   const showNotice = (kind: string, text: string) => {
     setNotice({ kind, text });
     window.setTimeout(() => setNotice(null), 6000);
+  };
+
+  const handleToggleOfflineOptIn = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const nextVal = e.target.checked;
+    if (!profile) return;
+
+    if (nextVal) {
+      setClearError(null);
+      const optInSuccess = setOfflineMedicalIdOptIn(profile.id, true);
+      if (!optInSuccess) {
+        showNotice('error', 'Could not enable offline storage on this device.');
+        return;
+      }
+      setIsOfflineOptedIn(true);
+      if (profile.medicalId) {
+        const saveRes = await saveLocalMedicalId({
+          warriorId: profile.id,
+          bloodType: profile.medicalId.bloodType,
+          allergies: profile.medicalId.allergies || 'Not provided',
+          baselineHb: profile.medicalId.baselineHb,
+          physicianName: profile.medicalId.physicianName,
+          physicianPhone: profile.medicalId.physicianPhone,
+          emergencyContacts: profile.emergencyContacts || [],
+        });
+        if (!saveRes.success) {
+          showNotice('error', `Offline storage enabled, but caching failed: ${saveRes.error}`);
+          return;
+        }
+      }
+      showNotice('success', 'Offline Medical ID storage enabled on this device.');
+    } else {
+      setIsClearing(true);
+      const clearRes = await clearLocalMedicalId(profile.id);
+      setIsClearing(false);
+      if (!clearRes.success) {
+        setClearError(clearRes.error || 'Failed to remove offline records');
+        // Do not falsely report success; keep box checked so user can retry
+        setIsOfflineOptedIn(true);
+        showNotice('error', `Could not completely remove cached data: ${clearRes.error}. Please retry.`);
+        return;
+      }
+      setClearError(null);
+      setIsOfflineOptedIn(false);
+      showNotice('info', 'Offline Medical ID removed from this device.');
+    }
+  };
+
+  const handleRetryClear = async () => {
+    if (!profile) return;
+    setIsClearing(true);
+    const clearRes = await clearLocalMedicalId(profile.id);
+    setIsClearing(false);
+    if (!clearRes.success) {
+      setClearError(clearRes.error || 'Failed to remove offline records');
+      showNotice('error', `Retry failed: ${clearRes.error}. Please try again.`);
+      return;
+    }
+    setClearError(null);
+    setIsOfflineOptedIn(false);
+    showNotice('info', 'Offline Medical ID removed from this device.');
   };
 
   const handleExport = async () => {
@@ -97,6 +183,11 @@ export default function ProfilePage() {
     try {
       const res = await fetch('/api/users/me', { method: 'DELETE' });
       if (res.ok) {
+        setActiveUserId(null);
+        const clearResult = await clearLocalMedicalId(profile?.id);
+        if (!clearResult.success) {
+          console.error('Failed to clear offline medical ID cache on account deletion:', clearResult.error);
+        }
         router.push('/auth?mode=register');
       } else {
         const data = await res.json();
@@ -110,6 +201,11 @@ export default function ProfilePage() {
   };
 
   const handleLogout = async () => {
+    setActiveUserId(null);
+    const clearResult = await clearLocalMedicalId(profile?.id);
+    if (!clearResult.success) {
+      console.error('Failed to clear offline medical ID cache on logout:', clearResult.error);
+    }
     await fetch('/api/auth/logout', { method: 'POST' }).catch(() => undefined);
     router.push('/auth?mode=login');
   };
@@ -176,7 +272,22 @@ export default function ProfilePage() {
               <MedicalIdEditor
                 initialData={profile.medicalId}
                 onSaveSuccess={(updated) => {
-                  setProfile((prev) => (prev ? { ...prev, medicalId: updated } : null));
+                  setProfile((prev) => {
+                    if (!prev) return null;
+                    const newProfile = { ...prev, medicalId: updated };
+                    if (isOfflineOptedIn) {
+                      saveLocalMedicalId({
+                        warriorId: prev.id,
+                        bloodType: updated.bloodType,
+                        allergies: updated.allergies || 'Not provided',
+                        baselineHb: updated.baselineHb,
+                        physicianName: updated.physicianName,
+                        physicianPhone: updated.physicianPhone,
+                        emergencyContacts: prev.emergencyContacts || [],
+                      }).catch(() => undefined);
+                    }
+                    return newProfile;
+                  });
                   setIsEditingMedicalId(false);
                   showNotice('success', 'Emergency Medical ID saved successfully.');
                 }}
@@ -225,10 +336,101 @@ export default function ProfilePage() {
           <EmergencyContactsManager
             contacts={profile.emergencyContacts || []}
             onContactsChange={(updated) => {
-              setProfile((prev) => (prev ? { ...prev, emergencyContacts: updated } : null));
+              setProfile((prev) => {
+                if (!prev) return null;
+                const newProfile = { ...prev, emergencyContacts: updated };
+                if (isOfflineOptedIn && prev.medicalId) {
+                  saveLocalMedicalId({
+                    warriorId: prev.id,
+                    bloodType: prev.medicalId.bloodType,
+                    allergies: prev.medicalId.allergies || 'Not provided',
+                    baselineHb: prev.medicalId.baselineHb,
+                    physicianName: prev.medicalId.physicianName,
+                    physicianPhone: prev.medicalId.physicianPhone,
+                    emergencyContacts: updated,
+                  }).catch(() => undefined);
+                }
+                return newProfile;
+              });
             }}
             showNotice={showNotice}
           />
+
+          <div className="sc-card" style={{ marginTop: 'var(--spacing-collection-large-spacing)' }}>
+            <h2 className="profile-section-title" style={{ margin: '0 0 4px 0' }}>Offline Emergency Access</h2>
+            <p className="screen-subtitle" style={{ margin: '0 0 12px 0', fontSize: '0.875rem' }}>
+              Keep a local copy of your Emergency Medical ID on this device so it can be viewed during a network outage.
+            </p>
+
+            <label
+              htmlFor="offlineMedicalIdOptIn"
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: '10px',
+                cursor: 'pointer',
+                padding: '8px 0',
+              }}
+            >
+              <input
+                id="offlineMedicalIdOptIn"
+                type="checkbox"
+                checked={isOfflineOptedIn}
+                onChange={handleToggleOfflineOptIn}
+                style={{
+                  width: '18px',
+                  height: '18px',
+                  accentColor: 'var(--color-roles-primary)',
+                  cursor: 'pointer',
+                }}
+              />
+              <span style={{ fontSize: '0.9rem', fontWeight: 600 }}>
+                Save Medical ID offline on this device
+              </span>
+            </label>
+
+            <div
+              style={{
+                marginTop: '10px',
+                padding: '10px 12px',
+                borderRadius: '8px',
+                backgroundColor: 'var(--color-roles-surface-variant, #f0f4f4)',
+                fontSize: '0.8rem',
+                color: 'var(--color-roles-on-surface-variant, #49454F)',
+                lineHeight: 1.4,
+              }}
+            >
+              <strong style={{ display: 'block', marginBottom: '2px' }}>Device Privacy Disclosure</strong>
+              Saved locally in this browser. Anyone with physical access to this unlocked device can view your blood group, allergies, baseline hemoglobin, and emergency contacts. Do not enable on shared or public computers. Offline cache is supplementary and not guaranteed emergency access.
+            </div>
+
+            {clearError && (
+              <div
+                style={{
+                  marginTop: '10px',
+                  padding: '10px 12px',
+                  borderRadius: '8px',
+                  backgroundColor: 'var(--color-roles-error-container, #FFEDEA)',
+                  color: 'var(--color-roles-on-error-container, #410002)',
+                  fontSize: '0.85rem',
+                }}
+              >
+                <p style={{ margin: '0 0 6px 0' }}>
+                  <strong>Removal Failed:</strong> Cached medical data could not be fully deleted ({clearError}).
+                </p>
+                <button
+                  type="button"
+                  className="sc-btn sc-btn--outline"
+                  style={{ fontSize: '12px', padding: '4px 10px', borderColor: 'currentColor', color: 'inherit' }}
+                  disabled={isClearing}
+                  onClick={handleRetryClear}
+                  aria-label="Retry removing offline data"
+                >
+                  {isClearing ? 'Retrying…' : 'Retry Removal'}
+                </button>
+              </div>
+            )}
+          </div>
         </>
       )}
 

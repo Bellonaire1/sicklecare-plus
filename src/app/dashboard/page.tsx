@@ -6,6 +6,8 @@ import { useRouter } from 'next/navigation';
 import { EmailVerificationCard } from '@/components/EmailVerificationCard';
 import CelebrationConfetti from '@/components/CelebrationConfetti';
 import Avatar from '@/components/Avatar';
+import { clearLocalMedicalId } from '@/lib/offline/medicalId';
+import { setActiveUserId } from '@/lib/offline/healthLogs';
 import './screens.css';
 
 interface UserData {
@@ -84,6 +86,11 @@ function DashboardTopBar({ user }: { user: UserData }) {
 
   const handleSignOut = async () => {
     try {
+      setActiveUserId(null);
+      const clearRes = await clearLocalMedicalId(user?.id);
+      if (!clearRes.success) {
+        console.error('Failed to clear offline medical ID cache on logout:', clearRes.error);
+      }
       await fetch('/api/auth/logout', { method: 'POST' });
     } catch {
       // ignore
@@ -275,6 +282,7 @@ export default function DashboardPage() {
       .then((data) => {
         if (isMounted && data) {
           setUser(data);
+          setActiveUserId(data.id);
         }
       })
       .catch((err) => console.error('Failed to fetch user in dashboard:', err));

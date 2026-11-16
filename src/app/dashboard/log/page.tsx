@@ -6,6 +6,7 @@ import {
   savePendingHealthLog,
   removePendingHealthLog,
   getPendingHealthLogs,
+  setActiveUserId,
   HealthLogType,
   PendingHealthLog,
 } from '@/lib/offline/healthLogs';
@@ -61,6 +62,7 @@ export default function LogPage() {
   const router = useRouter();
   const [tab, setTab] = useState<LogTab>('crisis');
   const [role, setRole] = useState<string | null>(null);
+  const [userId, setUserId] = useState<string | null>(null);
   const [notice, setNotice] = useState<{ kind: string; text: string } | null>(null);
   const [entries, setEntries] = useState<LogItem[]>([]);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -143,6 +145,8 @@ export default function LogPage() {
         }
         if (requestedTab) setTab(requestedTab);
         setRole(data.role);
+        setUserId(data.id);
+        setActiveUserId(data.id);
       })
       .catch(() => router.push('/auth?mode=login'));
 
@@ -179,7 +183,14 @@ export default function LogPage() {
   };
 
   const trySync = async (type: HealthLogType, url: string, payload: Record<string, unknown>) => {
-    const pending = await savePendingHealthLog(type, payload);
+    let pending: PendingHealthLog;
+    try {
+      pending = await savePendingHealthLog(type, payload, userId || undefined);
+    } catch {
+      showNotice('error', 'Cannot record offline log: your user identity is not verified. Please sign in while online.');
+      return false;
+    }
+
     appendEntry({
       id: pending.id,
       type,

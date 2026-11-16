@@ -1,29 +1,35 @@
 import { openDB, DBSchema, IDBPDatabase } from 'idb';
 
+export interface CachedEmergencyContact {
+  id?: string;
+  name: string;
+  phone: string;
+  relation: string;
+}
+
+export interface CachedMedicalIdRecord {
+  warriorId: string;
+  bloodType?: string | null;
+  allergies: string;
+  baselineHb?: number | null;
+  physicianName?: string | null;
+  physicianPhone?: string | null;
+  emergencyContacts: CachedEmergencyContact[];
+  cachedAt: number;
+  schemaVersion: number;
+}
+
 interface SickleCareDB extends DBSchema {
   medicalId: {
     key: string;
-    value: {
-      warriorId: string;
-      bloodType?: string;
-      allergies: string;
-      baselineHb?: number;
-      physicianName?: string;
-      physicianPhone?: string;
-      emergencyContacts: Array<{
-        name: string;
-        phone: string;
-        relation: string;
-      }>;
-      updatedAt: number;
-      synced: boolean;
-    };
+    value: CachedMedicalIdRecord;
   };
   syncQueue: {
     key: string;
     value: {
       id: string;
-      type: 'MEDICAL_ID' | 'CRISIS_LOG' | 'SYMPTOM_LOG' | 'HYDRATION_LOG' | 'MEDICATION_LOG';
+      type: 'CRISIS_LOG' | 'SYMPTOM_LOG' | 'HYDRATION_LOG' | 'MEDICATION_LOG';
+      ownerId?: string;
       payload: any;
       timestamp: number;
     };
@@ -36,10 +42,18 @@ export function getDB() {
   if (!dbPromise && typeof window !== 'undefined') {
     dbPromise = openDB<SickleCareDB>('sickle-care-plus-db', 1, {
       upgrade(db) {
-        db.createObjectStore('medicalId', { keyPath: 'warriorId' });
-        db.createObjectStore('syncQueue', { keyPath: 'id' });
+        if (!db.objectStoreNames.contains('medicalId')) {
+          db.createObjectStore('medicalId', { keyPath: 'warriorId' });
+        }
+        if (!db.objectStoreNames.contains('syncQueue')) {
+          db.createObjectStore('syncQueue', { keyPath: 'id' });
+        }
       },
     });
   }
   return dbPromise;
+}
+
+export function resetDBPromiseForTests() {
+  dbPromise = null;
 }
