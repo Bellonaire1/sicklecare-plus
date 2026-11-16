@@ -6,103 +6,102 @@ import OnboardingHeader from '@/components/OnboardingHeader';
 import ButtonSpinner from '@/components/ButtonSpinner';
 import '../../../styles/onboarding.css';
 
-const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const PHONE_REGEX = /^\+?[\d\s\-().]{7,20}$/;
 
 export default function OnboardingStep3() {
   const router = useRouter();
   const [userRole, setUserRole] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [caregiverEmail, setCaregiverEmail] = useState('');
   const [emergencyPhone, setEmergencyPhone] = useState('');
-  const [caregiverEmailError, setCaregiverEmailError] = useState('');
   const [emergencyPhoneError, setEmergencyPhoneError] = useState('');
-  /** Non-blocking notice shown if API calls fail — does not block navigation */
-  const [apiNotice, setApiNotice] = useState('');
+  const [apiError, setApiError] = useState('');
+  const [sessionExpired, setSessionExpired] = useState(false);
 
   useEffect(() => {
     fetch('/api/auth/me')
-      .then(res => {
+      .then((res) => {
         if (!res.ok) throw new Error('Not authenticated');
         return res.json();
       })
-      .then(data => {
+      .then((data) => {
         setUserRole(data.role);
       })
       .catch(() => router.push('/auth?mode=login'));
   }, [router]);
 
-  /** Client-side validation before submitting optional fields */
+  /** Client-side validation before submitting optional emergency phone */
   const validate = (): boolean => {
-    let valid = true;
-
-    if (caregiverEmail.trim() && !EMAIL_REGEX.test(caregiverEmail.trim())) {
-      setCaregiverEmailError('Enter a valid email address for the caregiver');
-      valid = false;
-    } else {
-      setCaregiverEmailError('');
-    }
-
     const phone = emergencyPhone.trim();
-    if (phone && !/^\+?[\d\s\-().]{7,20}$/.test(phone)) {
+    if (phone && !PHONE_REGEX.test(phone)) {
       setEmergencyPhoneError('Enter a valid phone number (e.g. +234 801 234 5678)');
-      valid = false;
-    } else {
-      setEmergencyPhoneError('');
+      return false;
     }
-
-    return valid;
+    setEmergencyPhoneError('');
+    return true;
   };
 
   const handleFinish = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isSubmitting) return;
     if (!validate()) return;
 
-    setIsSubmitting(true);
-    setApiNotice('');
+    const phone = emergencyPhone.trim();
 
-    let hadError = false;
+    // If no emergency phone was provided, skip API call and proceed to dashboard
+    if (!phone) {
+      if (typeof window !== 'undefined') {
+        localStorage.setItem('sc_show_celebration', 'true');
+      }
+      router.push('/dashboard');
+      return;
+    }
+
+    setIsSubmitting(true);
+    setApiError('');
+    setSessionExpired(false);
 
     try {
-      if (caregiverEmail.trim()) {
-        const res = await fetch('/api/caregiver-links', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ caregiverEmail: caregiverEmail.trim() }),
-        });
-        if (!res.ok) hadError = true;
-      }
+      const res = await fetch('/api/emergency-contacts', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: 'Primary Emergency Contact',
+          phone,
+          relation: 'Emergency Contact',
+        }),
+      });
 
-      if (emergencyPhone.trim()) {
-        const res = await fetch('/api/emergency-contacts', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            name: 'Primary Emergency Contact',
-            phone: emergencyPhone.trim(),
-            relation: 'Emergency Contact',
-          }),
-        });
-        if (!res.ok) hadError = true;
+      if (!res.ok) {
+        if (res.status === 401) {
+          setSessionExpired(true);
+          setApiError('Your session has expired. Please sign in again to continue.');
+        } else if (res.status === 400) {
+          setApiError('Please enter a valid emergency contact phone number.');
+        } else if (res.status >= 500) {
+          setApiError('Unable to save emergency contact due to a server error. Please try again, or skip for now.');
+        } else {
+          setApiError('Could not save emergency contact. Please try again, or skip for now.');
+        }
+        return;
       }
-    } catch {
-      hadError = true;
-    } finally {
-      setIsSubmitting(false);
 
       if (typeof window !== 'undefined') {
         localStorage.setItem('sc_show_celebration', 'true');
       }
-
-      if (hadError) {
-        /* Non-blocking: inform the user their data was not saved, but still proceed */
-        setApiNotice(
-          'Some of your care network details could not be saved right now. You can add them later from your dashboard.'
-        );
-        setTimeout(() => router.push('/dashboard'), 3500);
-      } else {
-        router.push('/dashboard');
-      }
+      router.push('/dashboard');
+    } catch {
+      setApiError('Network connection error. Please check your internet connection and try again, or skip for now.');
+    } finally {
+      setIsSubmitting(false);
     }
+  };
+
+  const handleSkip = () => {
+    if (isSubmitting) return;
+    if (typeof window !== 'undefined') {
+      localStorage.setItem('sc_show_celebration', 'true');
+    }
+    router.push('/dashboard');
   };
 
   const handleBack = () => {
@@ -128,7 +127,7 @@ export default function OnboardingStep3() {
       <div className="onboarding-card">
         {/* Card Top Bar */}
         <div className="onboarding-top-bar">
-          <span className="onboarding-badge onboarding-badge--accent">Ecosystem</span>
+          <span className="onboarding-badge onboarding-badge--accent">Emergency Contact</span>
           <div className="onboarding-steps" aria-label="Step 3 of 3">
             <span className="onboarding-step-dot onboarding-step-dot--complete" />
             <span className="onboarding-step-dot onboarding-step-dot--complete" />
@@ -137,96 +136,102 @@ export default function OnboardingStep3() {
           <span className="onboarding-step-counter" aria-live="polite">Step 3 of 3</span>
         </div>
 
-        <h1 className="onboarding-title">Stay Protected & Connected</h1>
+        <h1 className="onboarding-title">Emergency Contact Setup</h1>
         <p className="onboarding-subtitle">
-          Link caregivers and emergency contacts for automated SOS notifications.
+          Save a trusted phone number to your profile so it&apos;s readily accessible in an emergency.
         </p>
 
-        {/* Non-blocking API error notice */}
-        {apiNotice && (
+        {/* Actionable Error Notice if saving failed */}
+        {apiError && (
           <div
             className="onboarding-api-notice"
-            role="status"
-            aria-live="polite"
-            aria-label="Notice: some data could not be saved"
+            role="alert"
+            aria-live="assertive"
+            style={{
+              borderColor: 'var(--color-roles-error)',
+              backgroundColor: 'var(--color-roles-error-container, #FFEDEA)',
+              color: 'var(--color-roles-on-error-container, #410002)',
+              marginBottom: '16px',
+            }}
           >
-            {apiNotice}
+            <div>{apiError}</div>
+            {sessionExpired && (
+              <div style={{ marginTop: '8px' }}>
+                <a
+                  href="/auth?mode=login"
+                  style={{
+                    color: 'var(--color-roles-error, #BA1A1A)',
+                    fontWeight: 600,
+                    textDecoration: 'underline',
+                  }}
+                >
+                  Go to Sign In &rarr;
+                </a>
+              </div>
+            )}
           </div>
         )}
 
-        {/* Short, Punchy Sales & Value Highlights */}
-        <div className="onboarding-pillars" aria-label="Care network features">
+        {/* Accurate, Modest Future-Feature Note */}
+        <div
+          className="onboarding-future-note"
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: '8px',
+            padding: '10px 14px',
+            borderRadius: '8px',
+            backgroundColor: 'var(--color-roles-surface-variant, #EEF0F8)',
+            color: 'var(--color-roles-on-surface-variant, #44474E)',
+            fontSize: '0.85rem',
+            lineHeight: '1.4',
+            marginBottom: '16px',
+            border: '1px solid var(--color-roles-outline-variant, #C4C7D0)',
+          }}
+        >
+          <span aria-hidden="true" style={{ fontSize: '1.1rem' }}>ℹ️</span>
+          <span>Caregiver linking will be available in a future update.</span>
+        </div>
+
+        {/* Feature Highlights */}
+        <div className="onboarding-pillars" aria-label="Key features">
           <div className="onboarding-pillar-card">
-            <div className="onboarding-pillar-icon onboarding-pillar-icon--secondary" aria-hidden="true">🚀</div>
+            <div className="onboarding-pillar-icon onboarding-pillar-icon--secondary" aria-hidden="true">📞</div>
             <div className="onboarding-pillar-content">
-              <h2 className="onboarding-pillar-title">Caregiver & Doctor Sync</h2>
+              <h2 className="onboarding-pillar-title">Emergency Contact</h2>
               <p className="onboarding-pillar-desc">
-                Automatic emergency alerts sent to loved ones during crisis.
+                A trusted phone number stored securely on your account profile.
               </p>
             </div>
           </div>
 
           <div className="onboarding-pillar-card">
-            <div className="onboarding-pillar-icon" aria-hidden="true">📊</div>
+            <div className="onboarding-pillar-icon" aria-hidden="true">📝</div>
             <div className="onboarding-pillar-content">
-              <h2 className="onboarding-pillar-title">AI Correlation Trends</h2>
+              <h2 className="onboarding-pillar-title">Health Logging</h2>
               <p className="onboarding-pillar-desc">
-                Discover hidden weather, stress, and hydration trigger patterns.
+                Track pain crises, symptoms, and hydration to spot trends over time.
               </p>
             </div>
           </div>
 
           <div className="onboarding-pillar-card">
-            <div className="onboarding-pillar-icon onboarding-pillar-icon--tertiary" aria-hidden="true">🔒</div>
+            <div className="onboarding-pillar-icon onboarding-pillar-icon--tertiary" aria-hidden="true">🤖</div>
             <div className="onboarding-pillar-content">
-              <h2 className="onboarding-pillar-title">Encrypted Health Vault</h2>
+              <h2 className="onboarding-pillar-title">AI Educational Guide</h2>
               <p className="onboarding-pillar-desc">
-                Field-encrypted storage for lab reports and prescriptions.
+                Non-diagnostic answers to learn your body and recognize early crisis signs.
               </p>
             </div>
           </div>
         </div>
 
-        {/* Quick Optional Setup Form */}
-        <form onSubmit={handleFinish} className="onboarding-form" aria-label="Optional care network setup">
+        {/* Emergency Contact Setup Form */}
+        <form onSubmit={handleFinish} className="onboarding-form" aria-label="Emergency contact setup">
           <fieldset className="onboarding-interactive-section" style={{ marginBottom: 0, border: 'none', padding: 0 }}>
-            <legend className="onboarding-interactive-label" style={{ padding: 0 }}>Quick Care Network Setup (Optional)</legend>
-            
-            <div className="onboarding-field" style={{ marginBottom: '12px' }}>
-              <label className="onboarding-label" htmlFor="caregiver-email">
-                Caregiver Email
-              </label>
-              <input
-                id="caregiver-email"
-                type="email"
-                className={`onboarding-input${caregiverEmailError ? ' is-error' : ''}`}
-                placeholder="caregiver@example.com"
-                value={caregiverEmail}
-                aria-describedby={
-                  caregiverEmailError
-                    ? 'caregiver-email-error'
-                    : 'caregiver-email-hint'
-                }
-                aria-invalid={Boolean(caregiverEmailError)}
-                onChange={(e) => {
-                  setCaregiverEmail(e.target.value);
-                  if (caregiverEmailError) setCaregiverEmailError('');
-                }}
-              />
-              {caregiverEmailError ? (
-                <span
-                  id="caregiver-email-error"
-                  className="onboarding-field-hint onboarding-field-hint--error"
-                  role="alert"
-                >
-                  {caregiverEmailError}
-                </span>
-              ) : (
-                <span id="caregiver-email-hint" className="onboarding-field-hint">
-                  They will receive an invite to view your health updates
-                </span>
-              )}
-            </div>
+            <legend className="onboarding-interactive-label" style={{ padding: 0 }}>
+              Primary Emergency Contact (Optional)
+            </legend>
 
             <div className="onboarding-field">
               <label className="onboarding-label" htmlFor="emergency-phone">
@@ -236,7 +241,7 @@ export default function OnboardingStep3() {
                 id="emergency-phone"
                 type="tel"
                 className={`onboarding-input${emergencyPhoneError ? ' is-error' : ''}`}
-                placeholder="+1 555 000 0000"
+                placeholder="+234 801 234 5678"
                 value={emergencyPhone}
                 aria-describedby={
                   emergencyPhoneError
@@ -247,6 +252,8 @@ export default function OnboardingStep3() {
                 onChange={(e) => {
                   setEmergencyPhone(e.target.value);
                   if (emergencyPhoneError) setEmergencyPhoneError('');
+                  if (apiError) setApiError('');
+                  if (sessionExpired) setSessionExpired(false);
                 }}
               />
               {emergencyPhoneError ? (
@@ -259,7 +266,7 @@ export default function OnboardingStep3() {
                 </span>
               ) : (
                 <span id="emergency-phone-hint" className="onboarding-field-hint">
-                  This number will be contacted automatically during an SOS alert
+                  This phone number will be saved to your profile for emergency reference.
                 </span>
               )}
             </div>
@@ -271,20 +278,44 @@ export default function OnboardingStep3() {
               type="submit"
               className="onboarding-btn onboarding-btn--primary"
               disabled={isSubmitting}
-              aria-label={isSubmitting ? 'Finalizing your setup, please wait' : 'Finish setup and launch your dashboard'}
+              aria-label={
+                isSubmitting
+                  ? 'Saving emergency contact, please wait'
+                  : emergencyPhone.trim()
+                  ? 'Save emergency contact and launch dashboard'
+                  : 'Finish setup and launch dashboard'
+              }
             >
               {isSubmitting && <ButtonSpinner />}
-              {isSubmitting ? 'Finalizing Setup…' : 'Finish & Launch Dashboard 🎉'}
+              {isSubmitting
+                ? 'Saving Contact…'
+                : emergencyPhone.trim()
+                ? 'Save & Launch Dashboard 🎉'
+                : 'Finish & Launch Dashboard 🎉'}
             </button>
-            <button
-              type="button"
-              onClick={handleBack}
-              className="onboarding-btn onboarding-btn--secondary"
-              disabled={isSubmitting}
-              aria-label="Go back to step 2 of 3"
-            >
-              &larr; Back
-            </button>
+
+            <div style={{ display: 'flex', gap: '8px', width: '100%' }}>
+              <button
+                type="button"
+                onClick={handleBack}
+                className="onboarding-btn onboarding-btn--secondary"
+                disabled={isSubmitting}
+                aria-label="Go back to step 2"
+                style={{ flex: 1 }}
+              >
+                &larr; Back
+              </button>
+              <button
+                type="button"
+                onClick={handleSkip}
+                className="onboarding-btn onboarding-btn--secondary"
+                disabled={isSubmitting}
+                aria-label="Skip emergency contact setup and launch dashboard"
+                style={{ flex: 1 }}
+              >
+                Skip For Now &rarr;
+              </button>
+            </div>
           </div>
         </form>
       </div>
