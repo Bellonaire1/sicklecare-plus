@@ -84,7 +84,8 @@ export const emergencyContactSchema = z.object({
   phone: z
     .string()
     .trim()
-    .min(1, 'Missing required fields'),
+    .min(1, 'Missing required fields')
+    .regex(/^\+?[\d\s\-().]{7,20}$/, 'Invalid phone number format'),
   relation: z
     .string()
     .trim()

@@ -4,6 +4,20 @@ import { prisma } from '@/lib/db';
 
 import { emergencyContactSchema, formatZodError } from '@/lib/validations';
 
+export async function GET() {
+  const session = await getSession();
+  if (!session) {
+    return NextResponse.json({ code: 'UNAUTHENTICATED', message: 'Not authenticated' }, { status: 401 });
+  }
+
+  const contacts = await prisma.emergencyContact.findMany({
+    where: { warriorId: session.userId },
+    orderBy: { id: 'asc' },
+  });
+
+  return NextResponse.json(contacts);
+}
+
 export async function POST(req: Request) {
   const session = await getSession();
   if (!session) {

@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import ButtonSpinner from '@/components/ButtonSpinner';
 import MedicalIdEditor from '@/components/MedicalIdEditor';
+import EmergencyContactsManager from '@/components/EmergencyContactsManager';
 import '../screens.css';
 
 interface EmergencyContact {
@@ -221,19 +222,13 @@ export default function ProfilePage() {
             )}
           </div>
 
-          <h2 className="profile-section-title">Emergency Contacts</h2>
-          <div className="sc-card">
-            {profile.emergencyContacts && profile.emergencyContacts.length > 0 ? (
-              profile.emergencyContacts.map((contact) => (
-                <div className="profile-row" key={contact.id}>
-                  <span className="profile-row-label">{contact.name} — {contact.relation}</span>
-                  <span className="profile-row-value">{contact.phone}</span>
-                </div>
-              ))
-            ) : (
-              <p className="medical-id-missing">No emergency contacts saved yet.</p>
-            )}
-          </div>
+          <EmergencyContactsManager
+            contacts={profile.emergencyContacts || []}
+            onContactsChange={(updated) => {
+              setProfile((prev) => (prev ? { ...prev, emergencyContacts: updated } : null));
+            }}
+            showNotice={showNotice}
+          />
         </>
       )}
 
