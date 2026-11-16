@@ -10,12 +10,48 @@ export async function GET() {
     return NextResponse.json({ code: 'UNAUTHENTICATED', message: 'Not authenticated' }, { status: 401 });
   }
 
-  const medicalId = await prisma.medicalId.findUnique({
-    where: { warriorId: session.userId },
-    include: { warrior: { select: { emergencyContacts: true } } },
-  });
+  const [user, medicalId] = await Promise.all([
+    prisma.user.findUnique({
+      where: { id: session.userId },
+      select: {
+        id: true,
+        name: true,
+        emergencyContacts: {
+          select: {
+            id: true,
+            name: true,
+            phone: true,
+            relation: true,
+          },
+        },
+      },
+    }),
+    prisma.medicalId.findUnique({
+      where: { warriorId: session.userId },
+    }),
+  ]);
 
-  return NextResponse.json(medicalId ?? { warriorId: session.userId });
+  if (!user) {
+    return NextResponse.json({ code: 'NOT_FOUND', message: 'User not found' }, { status: 404 });
+  }
+
+  const emergencyContacts = user.emergencyContacts ?? [];
+
+  return NextResponse.json({
+    id: medicalId?.id ?? null,
+    warriorId: session.userId,
+    name: user.name,
+    bloodType: medicalId?.bloodType ?? null,
+    allergies: medicalId?.allergies ?? null,
+    baselineHb: medicalId?.baselineHb ?? null,
+    physicianName: medicalId?.physicianName ?? null,
+    physicianPhone: medicalId?.physicianPhone ?? null,
+    emergencyContacts,
+    warrior: {
+      name: user.name,
+      emergencyContacts,
+    },
+  });
 }
 
 export async function POST(req: Request) {
