@@ -5,6 +5,7 @@ import '../styles/responsive.css';
 import './globals.css';
 import type { Metadata, Viewport } from 'next';
 import { DM_Sans } from 'next/font/google';
+import ServiceWorkerRegister from '@/components/ServiceWorkerRegister';
 
 const dmSans = DM_Sans({
   subsets: ['latin'],
@@ -16,6 +17,7 @@ export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
   maximumScale: 5,
+  themeColor: '#004D40',
 };
 
 export const metadata: Metadata = {
@@ -24,6 +26,12 @@ export const metadata: Metadata = {
     default: 'Sickle Care+ | AI-Assisted Sickle Cell Management',
   },
   description: 'An AI-assisted digital health platform for managing sickle cell disease, including crisis prevention, care coordination, and emergency response.',
+  manifest: '/manifest.webmanifest',
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: 'default',
+    title: 'Sickle Care+',
+  },
   openGraph: {
     title: 'Sickle Care+',
     description: 'An AI-assisted digital health platform for managing sickle cell disease.',
@@ -47,7 +55,10 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en" className={dmSans.variable}>
-      <body>{children}</body>
+      <body>
+        <ServiceWorkerRegister />
+        {children}
+      </body>
     </html>
   );
 }

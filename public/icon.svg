@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+  <rect width="120" height="120" rx="28" fill="#004D40" />
+  <!-- Medical Cross in Soft Lavender Purple -->
+  <path d="M60 25 V95 M25 60 H95" stroke="#B39DDB" stroke-width="16" stroke-linecap="round" />
+  <!-- S shape in Warm Amber Gold -->
+  <path d="M80 40 C 80 25, 40 25, 40 45 C 40 60, 80 60, 80 75 C 80 95, 40 95, 40 80" fill="none" stroke="#FFC107" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" />
+</svg>
