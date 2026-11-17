@@ -2,11 +2,12 @@ import { describe, expect, it, vi, beforeEach, afterEach } from 'vitest';
 import React, { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import 'fake-indexeddb/auto';
-import EmergencyMedicalIdPage, {
+import EmergencyMedicalIdCard, {
   formatAllergies,
   formatCachedDate,
   EmergencyMedicalIdCardProps,
-} from '@/app/emergency/medical-id/page';
+} from '@/components/EmergencyMedicalIdCard';
+import EmergencyMedicalIdPage from '@/app/emergency/medical-id/page';
 import { getDB, resetDBPromiseForTests } from '@/lib/offline/db';
 import {
   setOfflineMedicalIdOptIn,
@@ -96,7 +97,7 @@ describe('Emergency Medical ID Card (Unit & Integration Tests)', () => {
 
       const root = createRoot(container);
       await act(async () => {
-        root.render(React.createElement(EmergencyMedicalIdPage));
+        root.render(React.createElement(EmergencyMedicalIdCard));
       });
 
       // Verify Live Badge & Name
@@ -169,7 +170,7 @@ describe('Emergency Medical ID Card (Unit & Integration Tests)', () => {
 
       const root = createRoot(container);
       await act(async () => {
-        root.render(React.createElement(EmergencyMedicalIdPage));
+        root.render(React.createElement(EmergencyMedicalIdCard));
       });
 
       // Verify record was saved in IndexedDB
@@ -212,7 +213,7 @@ describe('Emergency Medical ID Card (Unit & Integration Tests)', () => {
 
       const root = createRoot(container);
       await act(async () => {
-        root.render(React.createElement(EmergencyMedicalIdPage));
+        root.render(React.createElement(EmergencyMedicalIdCard));
       });
 
       expect(container.querySelector('[data-testid="warrior-name"]')?.textContent).toBe(
@@ -250,7 +251,7 @@ describe('Emergency Medical ID Card (Unit & Integration Tests)', () => {
 
       const root = createRoot(container);
       await act(async () => {
-        root.render(React.createElement(EmergencyMedicalIdPage));
+        root.render(React.createElement(EmergencyMedicalIdCard));
       });
 
       expect(container.querySelector('[data-testid="allergies"]')?.textContent).toBe('No known allergies');
@@ -275,7 +276,7 @@ describe('Emergency Medical ID Card (Unit & Integration Tests)', () => {
 
       const root = createRoot(container);
       await act(async () => {
-        root.render(React.createElement(EmergencyMedicalIdPage));
+        root.render(React.createElement(EmergencyMedicalIdCard));
       });
 
       const unauthCard = container.querySelector('[data-testid="unauthenticated-state"]');
@@ -303,7 +304,7 @@ describe('Emergency Medical ID Card (Unit & Integration Tests)', () => {
 
       const root = createRoot(container);
       await act(async () => {
-        root.render(React.createElement(EmergencyMedicalIdPage));
+        root.render(React.createElement(EmergencyMedicalIdCard));
       });
 
       const errorCard = container.querySelector('[data-testid="error-state"]');
@@ -327,7 +328,7 @@ describe('Emergency Medical ID Card (Unit & Integration Tests)', () => {
       const root = createRoot(container);
       await act(async () => {
         // No verified warriorId is passed or known
-        root.render(React.createElement(EmergencyMedicalIdPage));
+        root.render(React.createElement(EmergencyMedicalIdCard));
       });
 
       // Must show offline-locked state, NOT the cached medical record
@@ -362,7 +363,7 @@ describe('Emergency Medical ID Card (Unit & Integration Tests)', () => {
       await act(async () => {
         // Authenticated warrior identity is verified
         root.render(
-          React.createElement<EmergencyMedicalIdCardProps>(EmergencyMedicalIdPage, {
+          React.createElement<EmergencyMedicalIdCardProps>(EmergencyMedicalIdCard, {
             initialVerifiedWarriorId: 'warrior-101',
           }),
         );
@@ -394,7 +395,7 @@ describe('Emergency Medical ID Card (Unit & Integration Tests)', () => {
       const root = createRoot(container);
       await act(async () => {
         root.render(
-          React.createElement<EmergencyMedicalIdCardProps>(EmergencyMedicalIdPage, {
+          React.createElement<EmergencyMedicalIdCardProps>(EmergencyMedicalIdCard, {
             initialVerifiedWarriorId: 'warrior-101',
           }),
         );
@@ -426,7 +427,7 @@ describe('Emergency Medical ID Card (Unit & Integration Tests)', () => {
       const root = createRoot(container);
       await act(async () => {
         root.render(
-          React.createElement<EmergencyMedicalIdCardProps>(EmergencyMedicalIdPage, {
+          React.createElement<EmergencyMedicalIdCardProps>(EmergencyMedicalIdCard, {
             initialVerifiedWarriorId: 'warrior-101',
           }),
         );
@@ -455,7 +456,7 @@ describe('Emergency Medical ID Card (Unit & Integration Tests)', () => {
 
       const root = createRoot(container);
       await act(async () => {
-        root.render(React.createElement(EmergencyMedicalIdPage));
+        root.render(React.createElement(EmergencyMedicalIdCard));
       });
 
       // Verify card was mounted and showing live data
@@ -496,7 +497,7 @@ describe('Emergency Medical ID Card (Unit & Integration Tests)', () => {
 
       const root = createRoot(container);
       await act(async () => {
-        root.render(React.createElement(EmergencyMedicalIdPage));
+        root.render(React.createElement(EmergencyMedicalIdCard));
       });
 
       expect(container.querySelector('[data-testid="warrior-name"]')?.textContent).toBe('Amara Kanu');
@@ -538,7 +539,7 @@ describe('Emergency Medical ID Card (Unit & Integration Tests)', () => {
 
       const root = createRoot(container);
       await act(async () => {
-        root.render(React.createElement(EmergencyMedicalIdPage));
+        root.render(React.createElement(EmergencyMedicalIdCard));
       });
 
       // While fetch is pending, user revokes opt-in
@@ -557,6 +558,16 @@ describe('Emergency Medical ID Card (Unit & Integration Tests)', () => {
       const db = await getDB();
       const cached = await db?.get('medicalId', 'warrior-101');
       expect(cached).toBeUndefined();
+    });
+  });
+
+  describe('Page Entry Point (src/app/emergency/medical-id/page.tsx)', () => {
+    it('renders the EmergencyMedicalIdCard component from the App Router page wrapper', () => {
+      const root = createRoot(container);
+      act(() => {
+        root.render(React.createElement(EmergencyMedicalIdPage));
+      });
+      expect(container.querySelector('[data-testid="loading-state"]')).not.toBeNull();
     });
   });
 });

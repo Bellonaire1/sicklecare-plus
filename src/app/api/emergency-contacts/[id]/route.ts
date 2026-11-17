@@ -4,7 +4,7 @@ import { prisma } from '@/lib/db';
 import { emergencyContactSchema, formatZodError } from '@/lib/validations';
 
 interface RouteContext {
-  params: Promise<{ id: string }> | { id: string };
+  params: Promise<{ id: string }>;
 }
 
 export async function PUT(req: Request, context: RouteContext) {
@@ -13,7 +13,7 @@ export async function PUT(req: Request, context: RouteContext) {
     return NextResponse.json({ code: 'UNAUTHENTICATED', message: 'Not authenticated' }, { status: 401 });
   }
 
-  const { id } = await Promise.resolve(context.params);
+  const { id } = await context.params;
 
   const body = await req.json().catch(() => null);
   if (!body) {
@@ -70,7 +70,7 @@ export async function DELETE(req: Request, context: RouteContext) {
     return NextResponse.json({ code: 'UNAUTHENTICATED', message: 'Not authenticated' }, { status: 401 });
   }
 
-  const { id } = await Promise.resolve(context.params);
+  const { id } = await context.params;
 
   try {
     // Atomically scoped by both contact ID and authenticated warriorId
