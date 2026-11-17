@@ -56,10 +56,12 @@ export default function ForgotPasswordForm({ onBackToSignIn, csrfToken: initialC
 
     if (!email.trim()) {
       setEmailError('Email cannot be empty');
+      document.getElementById('forgot-email')?.focus();
       return;
     }
     if (!EMAIL_REGEX.test(email.trim())) {
       setEmailError('Enter a valid email address');
+      document.getElementById('forgot-email')?.focus();
       return;
     }
 
@@ -123,14 +125,17 @@ export default function ForgotPasswordForm({ onBackToSignIn, csrfToken: initialC
     const codeDigits = code.replace(/\D/g, '');
     if (codeDigits.length !== 6) {
       setCodeError('Enter the 6-digit code from your email');
+      document.getElementById('forgot-code')?.focus();
       return;
     }
     if (!isPasswordComplete) {
       setPasswordError('Password does not meet the requirements below');
+      document.getElementById('forgot-password')?.focus();
       return;
     }
     if (password !== confirmPassword) {
       setConfirmError('Passwords do not match');
+      document.getElementById('forgot-confirm')?.focus();
       return;
     }
 
@@ -173,7 +178,7 @@ export default function ForgotPasswordForm({ onBackToSignIn, csrfToken: initialC
   }
 
   return (
-    <form className="auth-form" onSubmit={step === 'email' ? sendCode : resetPassword}>
+    <form className="auth-form" onSubmit={step === 'email' ? sendCode : resetPassword} noValidate>
       {serverError && (
         <div className="auth-error" role="alert">
           {serverError}
@@ -192,11 +197,16 @@ export default function ForgotPasswordForm({ onBackToSignIn, csrfToken: initialC
               placeholder="you@example.com"
               required
               autoComplete="email"
-              autoFocus
               value={email}
               aria-describedby={emailError ? 'forgot-email-error' : undefined}
               aria-invalid={Boolean(emailError)}
-              onChange={(e) => setEmail(e.target.value)}
+              onChange={(e) => {
+                const val = e.target.value;
+                setEmail(val);
+                if (emailError && EMAIL_REGEX.test(val.trim())) {
+                  setEmailError('');
+                }
+              }}
             />
             {emailError && (
               <span id="forgot-email-error" className="auth-input-hint" style={{ color: 'var(--color-roles-error)' }} role="alert">
