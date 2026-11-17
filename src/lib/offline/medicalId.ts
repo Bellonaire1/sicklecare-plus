@@ -4,6 +4,7 @@ export type { CachedEmergencyContact, CachedMedicalIdRecord };
 
 export interface MedicalIdDataInput {
   warriorId: string;
+  name?: string | null;
   bloodType?: string | null;
   allergies?: string | null;
   baselineHb?: number | null;
@@ -103,6 +104,7 @@ export async function saveLocalMedicalId(
 
     const record: CachedMedicalIdRecord = {
       warriorId: data.warriorId,
+      name: data.name || null,
       bloodType: data.bloodType || null,
       allergies: data.allergies?.trim() || 'Not provided',
       baselineHb: data.baselineHb != null ? data.baselineHb : null,

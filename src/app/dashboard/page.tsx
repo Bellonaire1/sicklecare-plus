@@ -180,9 +180,14 @@ function WarriorHome({ user, onVerified }: { user: UserData; onVerified: () => v
         </div>
         <div className="sc-card" style={{ padding: 'var(--spacing-collection-medium-spacing)' }}>
           <h3 style={{ fontSize: 'var(--typography-label-small-fontsize)', textTransform: 'uppercase', color: 'var(--color-roles-on-surface-variant)', margin: '0 0 8px 0' }}>Tools</h3>
-          <Link href="/dashboard/genotype" style={{ color: 'var(--color-roles-primary)', fontWeight: 500, display: 'inline-flex', alignItems: 'center', gap: '4px', marginTop: '4px' }}>
-            Genotype Calculator &rarr;
-          </Link>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginTop: '4px' }}>
+            <Link href="/dashboard/genotype" style={{ color: 'var(--color-roles-primary)', fontWeight: 500, display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+              Genotype Calculator &rarr;
+            </Link>
+            <Link href="/emergency/medical-id" style={{ color: 'var(--color-roles-primary)', fontWeight: 500, display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+              Emergency Medical ID &rarr;
+            </Link>
+          </div>
         </div>
       </div>
 

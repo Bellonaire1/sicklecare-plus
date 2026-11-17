@@ -1,0 +1,378 @@
+/* Emergency Medical ID Card Styles — Material Design 3 / WCAG 2.2 AA compliant */
+
+.emergency-card-page {
+  min-height: 100vh;
+  background-color: var(--color-roles-surface-container-low, #fcfcfc);
+  color: var(--color-roles-on-surface, #191a1a);
+  font-family: var(--font-family-base, 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif);
+  padding: var(--spacing-collection-base-spacing-2, 16px);
+  display: flex;
+  justify-content: center;
+}
+
+.emergency-card-container {
+  width: 100%;
+  max-width: 560px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-collection-base-spacing-2, 16px);
+}
+
+.emergency-card-nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: var(--spacing-collection-small-spacing, 8px);
+}
+
+.emergency-card-back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--typography-body-medium-fontsize, 14px);
+  font-weight: 500;
+  color: var(--color-roles-primary, #00897b);
+  text-decoration: none;
+  min-height: 44px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: transparent;
+  border: 1px solid transparent;
+  transition: background 0.15s ease-in-out;
+}
+
+.emergency-card-back-link:hover,
+.emergency-card-back-link:focus-visible {
+  background: var(--color-roles-surface-variant, #f1f3f4);
+  outline: 2px solid var(--color-roles-primary, #00897b);
+}
+
+/* Main Card Shell */
+.emergency-card {
+  background: var(--color-roles-surface, #ffffff);
+  border-radius: 16px;
+  border: 2px solid var(--color-roles-outline, #d0d7d7);
+  box-shadow: var(--effect-soft-shadow, 0 4px 16px rgba(0, 0, 0, 0.08));
+  overflow: hidden;
+}
+
+/* Card Header Banner */
+.emergency-card-header {
+  background: linear-gradient(135deg, #004d40 0%, #00897b 100%);
+  color: #ffffff;
+  padding: var(--spacing-collection-large-spacing, 20px);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.emergency-card-title-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.emergency-card-heading {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.emergency-card-warrior-name {
+  margin: 4px 0 0 0;
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #ffffff;
+  word-break: break-word;
+}
+
+.emergency-card-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 9999px;
+  letter-spacing: 0.3px;
+  white-space: nowrap;
+}
+
+.emergency-card-badge--live {
+  background-color: #e0f2f1;
+  color: #004d40;
+}
+
+.emergency-card-badge--cached {
+  background-color: #fff3e0;
+  color: #b78103;
+}
+
+/* Stale Data Warning Banner */
+.emergency-stale-banner {
+  background-color: #fff8e1;
+  border-left: 4px solid #f57f17;
+  color: #5d4037;
+  padding: 12px 16px;
+  margin: 16px 16px 0 16px;
+  border-radius: 6px;
+  font-size: 0.875rem;
+  line-height: 1.4;
+}
+
+.emergency-stale-banner strong {
+  color: #3e2723;
+  display: block;
+  margin-bottom: 4px;
+}
+
+/* Card Body Sections */
+.emergency-card-body {
+  padding: var(--spacing-collection-large-spacing, 20px);
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.emergency-card-section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.emergency-card-section-title {
+  margin: 0;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  color: var(--color-roles-on-surface-variant, #445355);
+  border-bottom: 1px solid var(--color-roles-surface-variant, #e3e8e8);
+  padding-bottom: 6px;
+}
+
+.emergency-data-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 12px;
+}
+
+.emergency-data-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  background: var(--color-roles-surface-variant, #f1f3f4);
+  padding: 10px 12px;
+  border-radius: 8px;
+}
+
+.emergency-data-label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  color: var(--color-roles-on-surface-variant, #5b6f71);
+}
+
+.emergency-data-value {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--color-roles-on-surface, #191a1a);
+}
+
+.emergency-data-value--allergies {
+  font-weight: 500;
+  line-height: 1.35;
+}
+
+/* Emergency Contacts List */
+.emergency-contacts-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.emergency-contact-card {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  background: var(--color-roles-surface-variant, #f1f3f4);
+  border-radius: 10px;
+  border: 1px solid var(--color-roles-surface-variant, #e3e8e8);
+}
+
+.emergency-contact-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.emergency-contact-name {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--color-roles-on-surface, #191a1a);
+}
+
+.emergency-contact-relation {
+  font-size: 0.8125rem;
+  color: var(--color-roles-on-surface-variant, #5b6f71);
+}
+
+/* Phone Action Button / Tel Link */
+.emergency-phone-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 8px 14px;
+  border-radius: 8px;
+  background-color: var(--color-roles-primary, #00897b);
+  color: #ffffff;
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color 0.15s ease-in-out;
+}
+
+.emergency-phone-btn:hover,
+.emergency-phone-btn:focus-visible {
+  background-color: #00665c;
+  outline: 2px solid #00332e;
+}
+
+.emergency-phone-link-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--color-roles-primary, #00897b);
+  font-weight: 600;
+  text-decoration: underline;
+  min-height: 44px;
+  padding: 4px 0;
+}
+
+.emergency-phone-link-inline:hover,
+.emergency-phone-link-inline:focus-visible {
+  color: #004d40;
+}
+
+/* Advisory Notices */
+.emergency-notices-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 8px;
+  padding: 14px;
+  background: #f7f9f9;
+  border-radius: 8px;
+  border-left: 3px solid var(--color-roles-secondary, #5b6f71);
+}
+
+.emergency-notice-text {
+  margin: 0;
+  font-size: 0.78125rem;
+  line-height: 1.4;
+  color: var(--color-roles-on-surface-variant, #445355);
+}
+
+/* Fallback / Error / Locked Cards */
+.emergency-state-card {
+  background: var(--color-roles-surface, #ffffff);
+  border-radius: 16px;
+  border: 1px solid var(--color-roles-surface-variant, #e3e8e8);
+  padding: var(--spacing-collection-very-large-spacing, 32px) var(--spacing-collection-large-spacing, 20px);
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  box-shadow: var(--effect-soft-shadow, 0 4px 16px rgba(0, 0, 0, 0.08));
+}
+
+.emergency-state-icon {
+  font-size: 40px;
+  line-height: 1;
+}
+
+.emergency-state-title {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--color-roles-on-surface, #191a1a);
+}
+
+.emergency-state-desc {
+  margin: 0;
+  font-size: 0.9375rem;
+  color: var(--color-roles-on-surface-variant, #445355);
+  line-height: 1.5;
+  max-width: 440px;
+}
+
+.emergency-state-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+  max-width: 300px;
+  margin-top: 8px;
+}
+
+.emergency-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 10px 18px;
+  border-radius: 8px;
+  background-color: var(--color-roles-primary, #00897b);
+  color: #ffffff;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  text-decoration: none;
+  border: none;
+  cursor: pointer;
+  transition: background-color 0.15s ease-in-out;
+}
+
+.emergency-btn-primary:hover,
+.emergency-btn-primary:focus-visible {
+  background-color: #00665c;
+  outline: 2px solid #00332e;
+}
+
+.emergency-btn-outline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 10px 18px;
+  border-radius: 8px;
+  background-color: transparent;
+  color: var(--color-roles-primary, #00897b);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  text-decoration: none;
+  border: 1px solid var(--color-roles-primary, #00897b);
+  cursor: pointer;
+  transition: background-color 0.15s ease-in-out;
+}
+
+.emergency-btn-outline:hover,
+.emergency-btn-outline:focus-visible {
+  background-color: var(--color-roles-surface-variant, #f1f3f4);
+}

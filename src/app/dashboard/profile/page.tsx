@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import Link from 'next/link';
 import ButtonSpinner from '@/components/ButtonSpinner';
 import MedicalIdEditor from '@/components/MedicalIdEditor';
 import EmergencyContactsManager from '@/components/EmergencyContactsManager';
@@ -73,6 +74,7 @@ export default function ProfilePage() {
           if (optedIn && data.medicalId) {
             saveLocalMedicalId({
               warriorId: data.id,
+              name: data.name,
               bloodType: data.medicalId.bloodType,
               allergies: data.medicalId.allergies || 'Not provided',
               baselineHb: data.medicalId.baselineHb,
@@ -106,6 +108,7 @@ export default function ProfilePage() {
       if (profile.medicalId) {
         const saveRes = await saveLocalMedicalId({
           warriorId: profile.id,
+          name: profile.name,
           bloodType: profile.medicalId.bloodType,
           allergies: profile.medicalId.allergies || 'Not provided',
           baselineHb: profile.medicalId.baselineHb,
@@ -255,15 +258,25 @@ export default function ProfilePage() {
           >
             <h2 className="profile-section-title" style={{ margin: 0 }}>Emergency Medical ID</h2>
             {!isEditingMedicalId && (
-              <button
-                type="button"
-                className="sc-btn sc-btn--outline"
-                style={{ fontSize: '12px', padding: '6px 12px' }}
-                onClick={() => setIsEditingMedicalId(true)}
-                aria-label={profile.medicalId ? 'Edit Medical ID' : 'Set up Medical ID'}
-              >
-                {profile.medicalId ? 'Edit' : 'Set Up'}
-              </button>
+              <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
+                <Link
+                  href="/emergency/medical-id"
+                  className="sc-btn sc-btn--outline"
+                  style={{ fontSize: '12px', padding: '6px 12px', textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: '4px' }}
+                  aria-label="View Emergency Medical ID Card"
+                >
+                  View Card
+                </Link>
+                <button
+                  type="button"
+                  className="sc-btn sc-btn--outline"
+                  style={{ fontSize: '12px', padding: '6px 12px' }}
+                  onClick={() => setIsEditingMedicalId(true)}
+                  aria-label={profile.medicalId ? 'Edit Medical ID' : 'Set up Medical ID'}
+                >
+                  {profile.medicalId ? 'Edit' : 'Set Up'}
+                </button>
+              </div>
             )}
           </div>
 
@@ -278,6 +291,7 @@ export default function ProfilePage() {
                     if (isOfflineOptedIn) {
                       saveLocalMedicalId({
                         warriorId: prev.id,
+                        name: prev.name,
                         bloodType: updated.bloodType,
                         allergies: updated.allergies || 'Not provided',
                         baselineHb: updated.baselineHb,

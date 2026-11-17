@@ -9,6 +9,7 @@ export interface CachedEmergencyContact {
 
 export interface CachedMedicalIdRecord {
   warriorId: string;
+  name?: string | null;
   bloodType?: string | null;
   allergies: string;
   baselineHb?: number | null;
