@@ -25,7 +25,7 @@ export const metadata: Metadata = {
     template: '%s | Sickle Care+',
     default: 'Sickle Care+ | AI-Assisted Sickle Cell Management',
   },
-  description: 'An AI-assisted digital health platform for managing sickle cell disease, including crisis prevention, care coordination, and emergency response.',
+  description: 'A digital health platform for managing sickle cell disease, including symptom and hydration tracking, medication reminders, health education, and emergency medical identification.',
   manifest: '/manifest.webmanifest',
   appleWebApp: {
     capable: true,
@@ -34,7 +34,7 @@ export const metadata: Metadata = {
   },
   openGraph: {
     title: 'Sickle Care+',
-    description: 'An AI-assisted digital health platform for managing sickle cell disease.',
+    description: 'A digital health platform for managing sickle cell disease, including symptom and hydration tracking, medication reminders, and emergency medical identification.',
     url: 'https://sicklecareplus.com',
     siteName: 'Sickle Care+',
     locale: 'en_NG',
@@ -43,7 +43,7 @@ export const metadata: Metadata = {
   twitter: {
     card: 'summary_large_image',
     title: 'Sickle Care+',
-    description: 'An AI-assisted digital health platform for managing sickle cell disease.',
+    description: 'A digital health platform for managing sickle cell disease, including symptom and hydration tracking, medication reminders, and emergency medical identification.',
   },
   keywords: ['Sickle Cell', 'Health Platform', 'Crisis Management', 'Caregiver App', 'Nigeria'],
 };

@@ -107,7 +107,7 @@ export default function MarketingPage() {
           <section className="hero-main" style={{ textAlign: 'center', padding: 'var(--spacing-collection-very-large-spacing) 0' }}>
             <h1 className="hero-title">Empowering Your Sickle Cell Journey</h1>
             <p className="body-text" style={{ maxWidth: '600px', width: '100%', margin: 'var(--spacing-collection-small-spacing) auto', fontSize: 'var(--typography-title-medium-fontsize)', lineHeight: 'var(--typography-title-medium-lineheight)' }}>
-              Take control of your health with AI-assisted insights, crisis prediction, and seamless collaboration with your care team.
+              Take control of your health with daily symptom, pain, and hydration tracking, medication reminders, health education, and emergency medical identification.
             </p>
             <div className="hero-actions">
                <Link href="/auth?mode=register" className="btn-primary">Get Started</Link>
@@ -124,7 +124,7 @@ export default function MarketingPage() {
           <section className="mission">
             <h2 className="title">Mission</h2>
             <p className="body-text">
-              To give every sickle cell warrior the tools to understand their body, anticipate crises before they escalate, and stay connected to the people and professionals who support their care — regardless of geography or access to specialist infrastructure.
+              To give every sickle cell warrior the tools to understand their body, track symptoms and triggers, and stay connected to the people and professionals who support their care — regardless of geography or access to specialist infrastructure.
             </p>
           </section>
 

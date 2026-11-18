@@ -14,6 +14,9 @@ const CACHE_NAME = `sickle-care-static-${CACHE_VERSION}`;
 // Explicit allowlist of exact static public resources that may be cached
 const EXACT_ALLOWLIST = new Set([
   '/icon.svg',
+  '/icon-192.png',
+  '/icon-512.png',
+  '/icon-maskable-512.png',
   '/manifest.webmanifest',
 ]);
 
@@ -41,6 +44,13 @@ function isSafeToCache(response) {
   if (response.redirected) return false;
   // Must NOT set cookies
   if (response.headers && response.headers.has('set-cookie')) return false;
+  // Must NOT be explicitly private or uncacheable
+  if (response.headers && response.headers.has('cache-control')) {
+    const cc = (response.headers.get('cache-control') || '').toLowerCase();
+    if (cc.includes('no-store') || cc.includes('private')) {
+      return false;
+    }
+  }
   return true;
 }
 

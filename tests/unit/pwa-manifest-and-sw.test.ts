@@ -3,9 +3,22 @@ import React, { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import fs from 'fs';
 import path from 'path';
+
+vi.mock('next/font/google', () => ({
+  DM_Sans: () => ({
+    variable: '--font-family-base',
+  }),
+}));
+
+vi.mock('next/image', () => ({
+  default: (props: any) => React.createElement('img', props),
+}));
+
 import manifest from '@/app/manifest';
 import OfflinePage from '@/app/offline/page';
 import ServiceWorkerRegister from '@/components/ServiceWorkerRegister';
+import { metadata } from '@/app/layout';
+import MarketingPage from '@/app/page';
 
 (globalThis as any).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -29,6 +42,7 @@ describe('PWA Foundation, Manifest, and Offline Shell Tests (Prompt 03J / 03J.1 
 
       expect(data.name).toBe('Sickle Care+');
       expect(data.short_name).toBe('SickleCare+');
+      expect(data.id).toBe('/');
       expect(data.start_url).toBe('/');
       expect(data.display).toBe('standalone');
       expect(data.background_color).toBe('#fcfcfc');
@@ -36,26 +50,85 @@ describe('PWA Foundation, Manifest, and Offline Shell Tests (Prompt 03J / 03J.1 
       expect(data.scope).toBe('/');
 
       expect(Array.isArray(data.icons)).toBe(true);
-      expect(data.icons?.length).toBeGreaterThanOrEqual(1);
+      expect(data.icons?.length).toBeGreaterThanOrEqual(3);
 
-      // Verify working icon paths and purposes
-      const standardIcon = data.icons?.find((icon) => icon.purpose === 'any');
-      expect(standardIcon).toBeDefined();
-      expect(standardIcon?.src).toBe('/icon.svg');
-      expect(standardIcon?.type).toBe('image/svg+xml');
+      // Verify working icon paths, MIME types, and purposes
+      const svgIcon = data.icons?.find((icon) => icon.type === 'image/svg+xml');
+      expect(svgIcon).toBeDefined();
+      expect(svgIcon?.src).toBe('/icon.svg');
 
-      const maskableIcon = data.icons?.find((icon) => icon.purpose === 'maskable');
-      expect(maskableIcon).toBeDefined();
-      expect(maskableIcon?.src).toBe('/icon.svg');
-      expect(maskableIcon?.type).toBe('image/svg+xml');
+      const png192 = data.icons?.find((icon) => icon.sizes === '192x192' && icon.type === 'image/png');
+      expect(png192).toBeDefined();
+      expect(png192?.src).toBe('/icon-192.png');
+      expect(png192?.purpose).toBe('any');
+
+      const png512 = data.icons?.find((icon) => icon.sizes === '512x512' && icon.type === 'image/png' && icon.purpose === 'any');
+      expect(png512).toBeDefined();
+      expect(png512?.src).toBe('/icon-512.png');
+
+      const maskable512 = data.icons?.find((icon) => icon.purpose === 'maskable');
+      expect(maskable512).toBeDefined();
+      expect(maskable512?.src).toBe('/icon-maskable-512.png');
+      expect(maskable512?.type).toBe('image/png');
+      expect(maskable512?.sizes).toBe('512x512');
     });
 
-    it('ensures referenced public icons exist on the filesystem and are valid SVG', () => {
+    it('ensures referenced public icons exist on the filesystem and are valid binary PNG/SVG files', () => {
+      // 1. SVG Icon
       const publicIconPath = path.join(process.cwd(), 'public', 'icon.svg');
       expect(fs.existsSync(publicIconPath)).toBe(true);
       const iconContent = fs.readFileSync(publicIconPath, 'utf-8');
       expect(iconContent).toContain('<svg');
       expect(iconContent).toContain('#004D40'); // Deep Teal Blue
+
+      // 2. PNG 192x192
+      const png192Path = path.join(process.cwd(), 'public', 'icon-192.png');
+      expect(fs.existsSync(png192Path)).toBe(true);
+      const png192Buf = fs.readFileSync(png192Path);
+      expect(png192Buf.length).toBeGreaterThan(1000);
+      expect(png192Buf.readUInt32BE(16)).toBe(192); // Width
+      expect(png192Buf.readUInt32BE(20)).toBe(192); // Height
+
+      // 3. PNG 512x512
+      const png512Path = path.join(process.cwd(), 'public', 'icon-512.png');
+      expect(fs.existsSync(png512Path)).toBe(true);
+      const png512Buf = fs.readFileSync(png512Path);
+      expect(png512Buf.length).toBeGreaterThan(2000);
+      expect(png512Buf.readUInt32BE(16)).toBe(512); // Width
+      expect(png512Buf.readUInt32BE(20)).toBe(512); // Height
+
+      // 4. Maskable PNG 512x512
+      const maskablePath = path.join(process.cwd(), 'public', 'icon-maskable-512.png');
+      expect(fs.existsSync(maskablePath)).toBe(true);
+      const maskableBuf = fs.readFileSync(maskablePath);
+      expect(maskableBuf.length).toBeGreaterThan(2000);
+      expect(maskableBuf.readUInt32BE(16)).toBe(512); // Width
+      expect(maskableBuf.readUInt32BE(20)).toBe(512); // Height
+    });
+
+    it('confirms Android/Chrome install readiness with complete raster PNG assets and maskable safe area', () => {
+      const data = manifest();
+
+      // Criteria 1: Name and short_name
+      expect(data.name).toBe('Sickle Care+');
+      expect(data.short_name).toBe('SickleCare+');
+
+      // Criteria 2: Start URL and standalone display
+      expect(data.start_url).toBe('/');
+      expect(data.display).toBe('standalone');
+
+      // Criteria 3: Stable ID
+      expect(data.id).toBe('/');
+
+      // Criteria 4: Presence of 192x192 and 512x512 PNG icons required for WebAPK generation
+      const has192Png = data.icons?.some((icon) => icon.sizes === '192x192' && icon.type === 'image/png');
+      expect(has192Png).toBe(true);
+
+      const has512Png = data.icons?.some((icon) => icon.sizes === '512x512' && icon.type === 'image/png');
+      expect(has512Png).toBe(true);
+
+      const hasMaskablePng = data.icons?.some((icon) => icon.purpose === 'maskable' && icon.type === 'image/png');
+      expect(hasMaskablePng).toBe(true);
     });
   });
 
@@ -73,6 +146,9 @@ describe('PWA Foundation, Manifest, and Offline Shell Tests (Prompt 03J / 03J.1 
       // Must define exact allowlist set
       expect(swContent).toContain('const EXACT_ALLOWLIST = new Set([');
       expect(swContent).toContain("'/icon.svg',");
+      expect(swContent).toContain("'/icon-192.png',");
+      expect(swContent).toContain("'/icon-512.png',");
+      expect(swContent).toContain("'/icon-maskable-512.png',");
       expect(swContent).toContain("'/manifest.webmanifest',");
 
       // Verify isAllowedStaticAsset implementation
@@ -83,12 +159,14 @@ describe('PWA Foundation, Manifest, and Offline Shell Tests (Prompt 03J / 03J.1 
       expect(swContent).toContain('if (!isAllowedStaticAsset(url.pathname)) {');
     });
 
-    it('contains isSafeToCache guard to prevent caching redirects, cookies, or non-200 responses', () => {
+    it('contains isSafeToCache guard to prevent caching redirects, cookies, non-200 responses, or private/no-store assets', () => {
       expect(swContent).toContain('function isSafeToCache(response)');
       expect(swContent).toContain('response.status !== 200');
       expect(swContent).toContain("response.type !== 'basic'");
       expect(swContent).toContain('response.redirected');
       expect(swContent).toContain("response.headers.has('set-cookie')");
+      expect(swContent).toContain("cc.includes('no-store')");
+      expect(swContent).toContain("cc.includes('private')");
     });
 
     it('ensures offline navigation fallback is genuinely self-contained without framework asset dependencies', () => {
@@ -277,6 +355,47 @@ describe('PWA Foundation, Manifest, and Offline Shell Tests (Prompt 03J / 03J.1 
       });
 
       expect(backMock).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe('Product Copy Safety (Global Metadata & Homepage)', () => {
+    it('ensures global layout metadata does not make unsupported medical or emergency claims', () => {
+      const desc = metadata.description || '';
+
+      // Unsupported claims must not be present
+      expect(desc).not.toContain('crisis prediction');
+      expect(desc).not.toContain('crisis prevention');
+      expect(desc).not.toContain('emergency response');
+      expect(desc).not.toContain('dispatch');
+      expect(desc).not.toContain('care coordination');
+      expect(desc).not.toContain('seamless collaboration');
+
+      // Accurately framed copy must be present
+      expect(desc).toContain('symptom and hydration tracking');
+      expect(desc).toContain('medication reminders');
+      expect(desc).toContain('emergency medical identification');
+    });
+
+    it('ensures homepage hero does not claim crisis prediction, automated dispatch, or unbuilt care coordination', () => {
+      const root = createRoot(container);
+      act(() => {
+        root.render(React.createElement(MarketingPage));
+      });
+
+      const text = container.textContent || '';
+
+      // Unsupported claims must not be present
+      expect(text).not.toContain('crisis prediction');
+      expect(text).not.toContain('emergency response');
+      expect(text).not.toContain('dispatch');
+      expect(text).not.toContain('seamless collaboration with your care team');
+      expect(text).not.toContain('anticipate crises before they escalate');
+      expect(text).not.toContain('care coordination');
+
+      // Accurate, restrained claims must be present
+      expect(text).toContain('daily symptom, pain, and hydration tracking');
+      expect(text).toContain('medication reminders');
+      expect(text).toContain('emergency medical identification');
     });
   });
 });
