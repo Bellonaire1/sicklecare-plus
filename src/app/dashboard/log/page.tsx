@@ -66,6 +66,7 @@ export default function LogPage() {
   const [notice, setNotice] = useState<{ kind: string; text: string } | null>(null);
   const [entries, setEntries] = useState<LogItem[]>([]);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [highPainAlert, setHighPainAlert] = useState<{ painScore: number; bodyLocation: string } | null>(null);
 
   // Crisis form state
   const [painScore, setPainScore] = useState(5);
@@ -243,9 +244,11 @@ export default function LogPage() {
       return;
     }
     setIsSubmitting(true);
+    const submittedPainScore = painScore;
+    const submittedLocation = bodyLocation.trim();
     const payload: CrisisPayload = {
       painScore,
-      bodyLocation: bodyLocation.trim(),
+      bodyLocation: submittedLocation,
       trigger: trigger.trim() || undefined,
       medicationTaken,
       loggedAt: new Date().toISOString(),
@@ -255,6 +258,13 @@ export default function LogPage() {
     setTrigger('');
     setMedicationTaken(false);
     setIsSubmitting(false);
+
+    if (submittedPainScore >= 8) {
+      setHighPainAlert({
+        painScore: submittedPainScore,
+        bodyLocation: submittedLocation,
+      });
+    }
   };
 
   const handleSymptomSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
@@ -314,6 +324,40 @@ export default function LogPage() {
       </div>
 
       {notice && <div className={`status-banner status-banner--${notice.kind}`}>{notice.text}</div>}
+
+      {highPainAlert && (
+        <div className="high-pain-alert-box" role="alert" aria-live="assertive">
+          <div className="high-pain-alert-header">
+            <span className="high-pain-alert-icon" aria-hidden="true">⚠️</span>
+            <h2 className="high-pain-alert-title">
+              High Pain Severity Recorded ({highPainAlert.painScore}/10)
+            </h2>
+          </div>
+          <p className="high-pain-alert-body">
+            Your pain crisis log for <strong>{highPainAlert.bodyLocation}</strong> has been saved.
+            A pain score of 8 or higher indicates a severe crisis. Would you like to view emergency assistance options or contact your emergency support?
+          </p>
+          <div className="high-pain-alert-actions">
+            <button
+              type="button"
+              className="high-pain-sos-btn"
+              onClick={() => {
+                setHighPainAlert(null);
+                window.dispatchEvent(new CustomEvent('sicklecare:open-sos'));
+              }}
+            >
+              View Emergency Options (SOS)
+            </button>
+            <button
+              type="button"
+              className="high-pain-dismiss-btn"
+              onClick={() => setHighPainAlert(null)}
+            >
+              Dismiss / I am okay
+            </button>
+          </div>
+        </div>
+      )}
 
       <div className="log-tabs" role="tablist" aria-label="Health log types">
         <button type="button" role="tab" aria-selected={tab === 'crisis'} className={`log-tab-btn ${tab === 'crisis' ? 'log-tab-btn--active' : ''}`} onClick={() => setTab('crisis')}>
