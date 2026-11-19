@@ -7,10 +7,27 @@ export interface SessionPayload {
   expires: number;
 }
 
-const secretKey = process.env.SESSION_SECRET || 'sickle-care-plus-dev-secret-key-12345';
-const key = new TextEncoder().encode(secretKey);
+export const DEV_FALLBACK_SESSION_SECRET = 'sickle-care-plus-dev-secret-key-12345';
+
+/**
+ * Resolves the JWT signing key. Enforces a valid, unique secret in production
+ * and prevents accidental use of the hardcoded development fallback.
+ */
+export function getSessionSecret(): Uint8Array {
+  const secret = process.env.SESSION_SECRET?.trim();
+  if (process.env.NODE_ENV === 'production') {
+    if (!secret || secret === DEV_FALLBACK_SESSION_SECRET) {
+      throw new Error(
+        'SESSION_SECRET environment variable is missing or insecure. A unique, cryptographically strong secret is required in production.'
+      );
+    }
+    return new TextEncoder().encode(secret);
+  }
+  return new TextEncoder().encode(secret || DEV_FALLBACK_SESSION_SECRET);
+}
 
 export async function encrypt(payload: SessionPayload) {
+  const key = getSessionSecret();
   return await new SignJWT(payload as unknown as Record<string, unknown>)
     .setProtectedHeader({ alg: 'HS256' })
     .setIssuedAt()
@@ -20,6 +37,7 @@ export async function encrypt(payload: SessionPayload) {
 
 export async function decrypt(input: string): Promise<SessionPayload | null> {
   try {
+    const key = getSessionSecret();
     const { payload } = await jwtVerify(input, key, {
       algorithms: ['HS256'],
     });

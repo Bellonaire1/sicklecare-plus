@@ -21,8 +21,9 @@ function createPool(): Pool {
     connectionString,
     max: 10,
     // Managed Postgres providers (Neon, Supabase, Vercel Postgres, RDS) require
-    // TLS from the client. Local development uses a plain connection.
-    ssl: process.env.DATABASE_SSL === 'true' ? { rejectUnauthorized: false } : undefined,
+    // TLS from the client. Certificate verification is strictly enforced
+    // to prevent MITM attacks against patient health data.
+    ssl: process.env.DATABASE_SSL === 'true' ? { rejectUnauthorized: true } : undefined,
   });
 }
 
