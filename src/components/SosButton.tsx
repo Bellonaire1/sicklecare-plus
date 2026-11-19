@@ -212,7 +212,7 @@ export default function SosButton(): React.JSX.Element {
                 📄 View Offline Emergency Medical ID
               </Link>
               <p className="sos-medid-hint">
-                Responders can view your blood type, baseline Hb, and allergies even without connectivity.
+                Offline access depends on enabling offline opt-in, saving your Emergency Medical ID on this device, and verifying your identity while online.
               </p>
             </div>
 

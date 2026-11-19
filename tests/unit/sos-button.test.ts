@@ -262,4 +262,28 @@ describe('SosButton Component (Phase 1 Emergency Assistance)', () => {
     });
     expect(container.querySelector('.sos-modal')).toBeNull();
   });
+
+  it('explains that offline Medical ID availability depends on opt-in, stored data, and identity verification without unconditional promises', async () => {
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: true,
+      status: 200,
+      json: () => Promise.resolve([]),
+    });
+    global.fetch = fetchMock;
+
+    const root = createRoot(container);
+    await act(async () => {
+      root.render(React.createElement(SosButton));
+    });
+
+    const btn = container.querySelector('.sos-button') as HTMLButtonElement;
+    await act(async () => {
+      btn.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    });
+
+    const medIdHint = container.querySelector('.sos-medid-hint');
+    expect(medIdHint).not.toBeNull();
+    expect(medIdHint?.textContent).toContain('Offline access depends on enabling offline opt-in, saving your Emergency Medical ID on this device, and verifying your identity while online');
+    expect(medIdHint?.textContent).not.toContain('Responders can view your blood type, baseline Hb, and allergies even without connectivity');
+  });
 });

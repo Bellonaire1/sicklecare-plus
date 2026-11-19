@@ -189,8 +189,9 @@ describe('LogPage High Pain-Score Safety Prompt (PRD Section 23)', () => {
     expect(alertBox.getAttribute('role')).toBe('alert');
     expect(alertBox.textContent).toContain('High Pain Severity Recorded (9/10)');
     expect(alertBox.textContent).toContain('Chest');
-    expect(alertBox.textContent).toContain('A pain score of 8 or higher indicates a severe crisis');
-    expect(alertBox.textContent).toContain('Would you like to view emergency assistance options or contact your emergency support?');
+    expect(alertBox.textContent).toContain('You reported a high pain level of 9/10');
+    expect(alertBox.textContent).toContain('prompt medical care or support managing this pain');
+    expect(alertBox.textContent).not.toContain('indicates a severe crisis');
 
     // Offers two non-automatic actions
     const sosBtn = alertBox.querySelector('.high-pain-sos-btn') as HTMLButtonElement;

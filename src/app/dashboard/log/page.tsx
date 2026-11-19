@@ -334,8 +334,8 @@ export default function LogPage() {
             </h2>
           </div>
           <p className="high-pain-alert-body">
-            Your pain crisis log for <strong>{highPainAlert.bodyLocation}</strong> has been saved.
-            A pain score of 8 or higher indicates a severe crisis. Would you like to view emergency assistance options or contact your emergency support?
+            Your pain entry for <strong>{highPainAlert.bodyLocation}</strong> has been recorded.
+            You reported a high pain level of {highPainAlert.painScore}/10. If you feel you need prompt medical care or support managing this pain, would you like to view emergency assistance options or contact your saved emergency contacts?
           </p>
           <div className="high-pain-alert-actions">
             <button
