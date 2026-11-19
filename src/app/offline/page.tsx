@@ -1,12 +1,74 @@
 'use client';
 
+import { useState, useEffect, useCallback, useRef } from 'react';
 import './offline.css';
 
 export default function OfflinePage(): React.JSX.Element {
-  const handleRetry = () => {
-    if (typeof window !== 'undefined') {
-      window.location.reload();
+  const [isChecking, setIsChecking] = useState(false);
+  const [statusMessage, setStatusMessage] = useState<string | null>(null);
+  const [statusType, setStatusType] = useState<'info' | 'error'>('info');
+  const isCheckingRef = useRef(false);
+
+  const getTargetRoute = useCallback((): string => {
+    if (typeof window === 'undefined') return '/';
+    const path = window.location.pathname || '/';
+    if (path === '/offline' || path === '/offline/') {
+      return '/';
     }
+    return window.location.pathname + window.location.search;
+  }, []);
+
+  const verifyAndRecover = useCallback(
+    async (isManual: boolean) => {
+      if (typeof window === 'undefined') return;
+      if (isCheckingRef.current) return;
+      isCheckingRef.current = true;
+      setIsChecking(true);
+
+      if (isManual) {
+        setStatusType('info');
+        setStatusMessage('Verifying network connection...');
+      }
+
+      const target = getTargetRoute();
+
+      // Quick check: if device explicitly reports offline, stop immediately
+      if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+        setTimeout(() => {
+          isCheckingRef.current = false;
+          setIsChecking(false);
+          if (isManual) {
+            setStatusType('error');
+            setStatusMessage('Device is still offline. Please check your internet connection.');
+          }
+        }, 500);
+        return;
+      }
+
+      try {
+        // Active network probe: HEAD request bypasses SW GET listener and reaches the network directly.
+        // redirect: 'manual' ensures auth redirects (e.g. 307 to Vercel SSO login) resolve as opaqueredirect
+        // instead of triggering a cross-origin CORS fetch rejection that would misclassify the user as offline.
+        await fetch(`/?probe=${Date.now()}`, { method: 'HEAD', cache: 'no-store', redirect: 'manual' });
+        setStatusType('info');
+        setStatusMessage('Connection restored! Returning to app...');
+        window.location.replace(target);
+      } catch {
+        isCheckingRef.current = false;
+        setIsChecking(false);
+        if (isManual) {
+          setStatusType('error');
+          setStatusMessage('Unable to reach the server. Please check your connection and try again.');
+        } else {
+          setStatusMessage(null);
+        }
+      }
+    },
+    [getTargetRoute]
+  );
+
+  const handleRetry = () => {
+    verifyAndRecover(true);
   };
 
   const handleGoBack = () => {
@@ -14,10 +76,29 @@ export default function OfflinePage(): React.JSX.Element {
       if (window.history.length > 1) {
         window.history.back();
       } else {
-        window.location.reload();
+        verifyAndRecover(true);
       }
     }
   };
+
+  // Automatic recovery when browser transitions back online
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+
+    let timeoutId: NodeJS.Timeout | undefined;
+    const handleOnline = () => {
+      // Allow network interface to settle after reconnection before active probe
+      timeoutId = setTimeout(() => {
+        verifyAndRecover(false);
+      }, 1000);
+    };
+
+    window.addEventListener('online', handleOnline);
+    return () => {
+      window.removeEventListener('online', handleOnline);
+      if (timeoutId) clearTimeout(timeoutId);
+    };
+  }, [verifyAndRecover]);
 
   return (
     <div className="offline-page">
@@ -78,20 +159,33 @@ export default function OfflinePage(): React.JSX.Element {
             </div>
           </section>
 
+          {statusMessage && (
+            <div
+              className={`offline-status-container offline-status-${statusType}`}
+              data-testid="offline-status-message"
+              role="status"
+              aria-live="polite"
+            >
+              {statusMessage}
+            </div>
+          )}
+
           {/* Actions */}
           <div className="offline-actions">
             <button
               type="button"
               onClick={handleRetry}
+              disabled={isChecking}
               className="offline-btn-primary"
               data-testid="retry-btn"
               aria-label="Retry network connection"
             >
-              Retry Connection
+              {isChecking ? 'Checking connection...' : 'Retry Connection'}
             </button>
             <button
               type="button"
               onClick={handleGoBack}
+              disabled={isChecking}
               className="offline-btn-outline"
               data-testid="back-btn"
               aria-label="Return to previous screen"

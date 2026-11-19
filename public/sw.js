@@ -94,12 +94,16 @@ self.addEventListener('activate', (event) => {
 
 // Self-contained standalone HTML fallback for cold-start offline navigation.
 // Does NOT rely on Next.js runtime, CSS chunks, JS bundles, or external fonts.
+// Includes active network connectivity verification and automatic online recovery
+// to reliably return to the application when connectivity is restored.
 const STANDALONE_FALLBACK_HTML = `<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <title>Offline | Sickle Care+</title>
   <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -138,6 +142,15 @@ const STANDALONE_FALLBACK_HTML = `<!DOCTYPE html>
     .feature-icon { font-size: 1.25rem; flex-shrink: 0; }
     .feature-title { font-size: 0.875rem; font-weight: 600; color: #191a1a; display: block; margin-bottom: 0.125rem; }
     .feature-text { font-size: 0.8125rem; color: #5b6f71; line-height: 1.4; display: block; }
+    .status-msg {
+      display: none;
+      font-size: 0.875rem;
+      line-height: 1.4;
+      margin-bottom: 1rem;
+      padding: 0.625rem 0.875rem;
+      border-radius: 8px;
+      text-align: center;
+    }
     .actions { display: flex; flex-direction: column; gap: 0.75rem; margin-bottom: 1.25rem; }
     .btn {
       display: inline-flex;
@@ -155,8 +168,10 @@ const STANDALONE_FALLBACK_HTML = `<!DOCTYPE html>
     }
     .btn-primary { background-color: #004D40; color: #ffffff; }
     .btn-primary:hover { background-color: #00382e; }
+    .btn-primary:disabled { opacity: 0.7; cursor: not-allowed; }
     .btn-outline { background-color: transparent; color: #004D40; border: 1.5px solid #004D40; }
     .btn-outline:hover { background-color: rgba(0,77,64,0.06); }
+    .btn-outline:disabled { opacity: 0.7; cursor: not-allowed; }
     .disclaimer { font-size: 0.75rem; color: #707979; line-height: 1.4; }
   </style>
 </head>
@@ -188,12 +203,137 @@ const STANDALONE_FALLBACK_HTML = `<!DOCTYPE html>
         </div>
       </div>
     </div>
+    <p id="status-msg" class="status-msg" role="status" aria-live="polite"></p>
     <div class="actions">
-      <button type="button" class="btn btn-primary" onclick="window.location.reload()">Retry Connection</button>
-      <button type="button" class="btn btn-outline" onclick="if(window.history.length>1){window.history.back();}else{window.location.reload();}">Return to Previous Screen</button>
+      <button type="button" id="retry-btn" class="btn btn-primary" onclick="verifyAndRecover(true)">Retry Connection</button>
+      <button type="button" id="back-btn" class="btn btn-outline" onclick="handleGoBack()">Return to Previous Screen</button>
     </div>
     <p class="disclaimer">Notice: Emergency Medical ID is not accessible from a locked phone. Sickle Care+ does not provide automatic emergency dispatch or ambulance services.</p>
   </main>
+  <script>
+    (function() {
+      var isChecking = false;
+
+      function getTargetRoute() {
+        try {
+          var path = window.location.pathname || '/';
+          if (path === '/offline' || path === '/offline/') {
+            return '/';
+          }
+          return window.location.pathname + window.location.search;
+        } catch (e) {
+          return '/';
+        }
+      }
+
+      function verifyAndRecover(manual) {
+        if (isChecking) return;
+        isChecking = true;
+
+        var retryBtn = document.getElementById('retry-btn');
+        var backBtn = document.getElementById('back-btn');
+        var statusMsg = document.getElementById('status-msg');
+
+        if (retryBtn) {
+          retryBtn.disabled = true;
+          retryBtn.textContent = 'Checking connection...';
+        }
+        if (backBtn) {
+          backBtn.disabled = true;
+        }
+
+        if (statusMsg && manual) {
+          statusMsg.style.display = 'block';
+          statusMsg.style.background = '#e8f4f2';
+          statusMsg.style.color = '#004D40';
+          statusMsg.style.border = '1px solid #b2dfdb';
+          statusMsg.textContent = 'Verifying network connection...';
+        }
+
+        var target = getTargetRoute();
+
+        // Quick check: if device explicitly reports offline, stop immediately
+        if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+          setTimeout(function() {
+            isChecking = false;
+            if (retryBtn) {
+              retryBtn.disabled = false;
+              retryBtn.textContent = 'Retry Connection';
+            }
+            if (backBtn) {
+              backBtn.disabled = false;
+            }
+            if (statusMsg) {
+              statusMsg.style.display = 'block';
+              statusMsg.style.background = '#fef3f2';
+              statusMsg.style.color = '#b42318';
+              statusMsg.style.border = '1px solid #fecdca';
+              statusMsg.textContent = manual
+                ? 'Device is still offline. Please check your internet connection and try again.'
+                : '';
+              if (!manual) statusMsg.style.display = 'none';
+            }
+          }, 500);
+          return;
+        }
+
+        // Active network probe: HEAD request bypasses SW GET listener and reaches network directly.
+        // redirect: 'manual' ensures auth redirects (e.g. 307 to Vercel SSO login) resolve as opaqueredirect
+        // instead of triggering a cross-origin CORS fetch rejection that would misclassify the user as offline.
+        fetch('/?probe=' + Date.now(), { method: 'HEAD', cache: 'no-store', redirect: 'manual' })
+          .then(function() {
+            if (statusMsg) {
+              statusMsg.style.display = 'block';
+              statusMsg.style.background = '#e8f4f2';
+              statusMsg.style.color = '#004D40';
+              statusMsg.style.border = '1px solid #b2dfdb';
+              statusMsg.textContent = 'Connection restored! Returning to app...';
+            }
+            // Navigate to target route using location.replace to avoid trapping offline page in history
+            window.location.replace(target);
+          })
+          .catch(function() {
+            isChecking = false;
+            if (retryBtn) {
+              retryBtn.disabled = false;
+              retryBtn.textContent = 'Retry Connection';
+            }
+            if (backBtn) {
+              backBtn.disabled = false;
+            }
+            if (statusMsg) {
+              statusMsg.style.display = 'block';
+              statusMsg.style.background = '#fef3f2';
+              statusMsg.style.color = '#b42318';
+              statusMsg.style.border = '1px solid #fecdca';
+              statusMsg.textContent = manual
+                ? 'Unable to reach the server. Please check your connection and try again.'
+                : '';
+              if (!manual) statusMsg.style.display = 'none';
+            }
+          });
+      }
+
+      function handleGoBack() {
+        if (window.history && window.history.length > 1) {
+          window.history.back();
+        } else {
+          verifyAndRecover(true);
+        }
+      }
+
+      window.verifyAndRecover = verifyAndRecover;
+      window.handleGoBack = handleGoBack;
+
+      // Automatic recovery: when Android / browser restores connection,
+      // wait 1 second for radio / DHCP / DNS to settle, then verify and recover safely.
+      window.addEventListener('online', function() {
+        setTimeout(function() {
+          verifyAndRecover(false);
+        }, 1000);
+      });
+    })();
+  </script>
 </body>
 </html>`;
 
@@ -219,11 +359,17 @@ self.addEventListener('fetch', (event) => {
       fetch(request).catch(() => {
         // When offline, serve the genuinely self-contained standalone fallback response.
         // It does not depend on external Next.js CSS or JS chunks, loads reliably on cold-start,
-        // and includes working inline retry actions while keeping Emergency Medical ID locked.
+        // includes verified network probes and automatic online recovery,
+        // and strictly disables caching to prevent stale 503 states in WebAPKs.
         return new Response(STANDALONE_FALLBACK_HTML, {
           status: 503,
           statusText: 'Service Unavailable',
-          headers: { 'Content-Type': 'text/html; charset=utf-8' },
+          headers: {
+            'Content-Type': 'text/html; charset=utf-8',
+            'Cache-Control': 'no-store, no-cache, must-revalidate, proxy-revalidate',
+            'Pragma': 'no-cache',
+            'Expires': '0',
+          },
         });
       })
     );

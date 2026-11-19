@@ -182,9 +182,10 @@ describe('PWA Foundation, Manifest, and Offline Shell Tests (Prompt 03J / 03J.1 
       expect(fallbackHtml).not.toContain('<link rel="stylesheet"');
       expect(fallbackHtml).not.toContain('<script src=');
 
-      // Must have working inline retry and back button actions
-      expect(fallbackHtml).toContain('onclick="window.location.reload()"');
-      expect(fallbackHtml).toContain('onclick="if(window.history.length>1){window.history.back();}else{window.location.reload();}"');
+      // Must have working inline retry and back button actions with active connectivity probe
+      expect(fallbackHtml).toContain('onclick="verifyAndRecover(true)"');
+      expect(fallbackHtml).toContain('onclick="handleGoBack()"');
+      expect(fallbackHtml).toContain("window.addEventListener('online'");
 
       // Must clearly communicate offline status and Emergency Medical ID locking
       expect(fallbackHtml).toContain("You're Currently Offline");
@@ -317,24 +318,38 @@ describe('PWA Foundation, Manifest, and Offline Shell Tests (Prompt 03J / 03J.1 
       expect(disclaimer?.textContent).toContain('does not provide automatic emergency dispatch');
     });
 
-    it('triggers window.location.reload when Retry Connection is clicked', () => {
-      const reloadMock = vi.fn();
+    it('verifies connectivity and navigates to target route when Retry Connection is clicked and online', async () => {
+      const replaceMock = vi.fn();
       Object.defineProperty(window, 'location', {
         configurable: true,
-        value: { reload: reloadMock },
+        value: {
+          pathname: '/offline',
+          search: '',
+          replace: replaceMock,
+        },
       });
 
+      // Mock successful probe
+      const originalFetch = global.fetch;
+      global.fetch = vi.fn().mockResolvedValue(new Response(null, { status: 200 }));
+
       const root = createRoot(container);
-      act(() => {
+      await act(async () => {
         root.render(React.createElement(OfflinePage));
       });
 
       const retryBtn = container.querySelector('[data-testid="retry-btn"]') as HTMLButtonElement;
-      act(() => {
+      await act(async () => {
         retryBtn.click();
       });
 
-      expect(reloadMock).toHaveBeenCalledTimes(1);
+      expect(global.fetch).toHaveBeenCalledWith(
+        expect.stringContaining('/?probe='),
+        expect.objectContaining({ method: 'HEAD', cache: 'no-store', redirect: 'manual' })
+      );
+      expect(replaceMock).toHaveBeenCalledWith('/');
+
+      global.fetch = originalFetch;
     });
 
     it('triggers window.history.back when Return to Previous Screen is clicked and history length > 1', () => {
