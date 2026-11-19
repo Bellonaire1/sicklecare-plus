@@ -37,7 +37,9 @@ describe('createOrReturnAccount (real PostgreSQL pool)', () => {
 
     expect(fresh).toHaveLength(1);
     expect(duplicates).toHaveLength(9);
-    expect(new Set(results.map((r) => r.user.id)).size).toBe(1);
+    expect(fresh[0].user).toBeDefined();
+    expect(typeof fresh[0].user?.id).toBe('string');
+    expect(duplicates.every((d) => d.user === null)).toBe(true);
 
     const rowCount = await prisma.user.count({ where: { email } });
     expect(rowCount).toBe(1);

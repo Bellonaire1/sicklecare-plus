@@ -69,24 +69,16 @@ describe('createOrReturnAccount', () => {
     expect(result.user).toEqual(createdRow);
   });
 
-  it('resolves a concurrent/retried duplicate to the existing account (P2002)', async () => {
+  it('safely catches a concurrent/retried duplicate without leaking existing user data (P2002)', async () => {
     createMock.mockRejectedValue(p2002Error());
-    findUniqueMock.mockResolvedValue({ ...createdRow, emailVerified: true });
 
     const result = await createOrReturnAccount(validInput);
 
-    expect(findUniqueMock).toHaveBeenCalledWith({ where: { email: 'race@test.local' } });
     expect(result.alreadyExisted).toBe(true);
     expect(result.verificationCode).toBeNull();
-    expect(result.user).toMatchObject({ id: 'user_1', email: 'race@test.local', emailVerified: true });
-  });
-
-  it('rethrows the original error when a P2002 collision has no matching row', async () => {
-    const error = p2002Error();
-    createMock.mockRejectedValue(error);
-    findUniqueMock.mockResolvedValue(null);
-
-    await expect(createOrReturnAccount(validInput)).rejects.toBe(error);
+    expect(result.user).toBeNull();
+    // Ensures findUnique was NOT called to expose data
+    expect(findUniqueMock).not.toHaveBeenCalled();
   });
 
   it('rethrows non-unique-constraint database errors untouched', async () => {

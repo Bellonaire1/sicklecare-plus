@@ -22,27 +22,26 @@ export interface RegisterResult {
     name: string;
     role: string;
     emailVerified: boolean;
-  };
+  } | null;
   alreadyExisted: boolean;
   /** Present only on a fresh create; the route sends it to the user's email. */
   verificationCode: string | null;
 }
 
 /**
- * Idempotent account creation keyed by normalized email.
+ * Account creation keyed by normalized email.
  *
  * Registration deliberately does NOT check-then-create: that pattern has a
  * TOCTOU race where two concurrent requests can both observe "no user" and
  * both issue a create, leaving one caller to crash on a unique-constraint
- * error (currently surfacing as a 500). Instead, a single `user.create` is
+ * error (surfacing as a 500). Instead, a single `user.create` is
  * issued and the database's unique index on `email` is the sole authority.
  *
- * A retry or a concurrent duplicate is caught on that one write as a P2002
- * unique violation and resolved by returning the already-existing account, so
- * N identical requests produce exactly one row and every caller receives a
- * successful, stable response. Account-creation side effects (verification and
- * welcome emails) belong to the route and are intentionally NOT repeated for
- * duplicates, keeping the operation side-effect idempotent as well.
+ * A retry or a concurrent duplicate is caught on that write as a P2002
+ * unique violation. Crucially, duplicate attempts MUST NEVER return existing user
+ * profile data or verification tokens, as doing so would allow account takeover.
+ * Instead, duplicate requests safely report `alreadyExisted: true` with `user: null`,
+ * allowing the API layer to reject the attempt with a 409 Conflict without creating a session.
  */
 export async function createOrReturnAccount(input: RegisterInput): Promise<RegisterResult> {
   const normalizedEmail = normalizeEmail(input.email);
@@ -79,24 +78,11 @@ export async function createOrReturnAccount(input: RegisterInput): Promise<Regis
     };
   } catch (error) {
     if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
-      // A concurrent or retried request won the race for this email. The
-      // operation is idempotent: return the account that already exists.
-      const existing = await prisma.user.findUnique({ where: { email: normalizedEmail } });
-
-      if (!existing) {
-        // The unique index reported a collision but no row was found — the
-        // state is inconsistent and must never be silently papered over.
-        throw error;
-      }
-
+      // A unique-constraint collision occurred on email: this account already exists.
+      // SECURITY: Do not query or expose the existing user record, and do not provide
+      // verification codes. Return alreadyExisted: true with user: null so the route can reject with 409.
       return {
-        user: {
-          id: existing.id,
-          email: existing.email,
-          name: existing.name,
-          role: existing.role,
-          emailVerified: existing.emailVerified,
-        },
+        user: null,
         alreadyExisted: true,
         verificationCode: null,
       };

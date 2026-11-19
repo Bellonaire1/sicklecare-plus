@@ -26,11 +26,9 @@ export async function POST(req: Request) {
 
     const { email, password, name, middleName, role, dateOfBirth } = parseResult.data;
 
-    // Idempotent by email: a retry or concurrent duplicate resolves to the
-    // existing account instead of a conflict error. `createOrReturnAccount`
-    // owns the race handling (single create + P2002 recovery) so no
-    // check-then-create window exists anywhere in this flow.
-    const { user, alreadyExisted, verificationCode } = await createOrReturnAccount({
+    // Attempt atomic account creation.
+    // Database unique constraint on email prevents race conditions.
+    const result = await createOrReturnAccount({
       email,
       password,
       name,
@@ -39,26 +37,43 @@ export async function POST(req: Request) {
       dateOfBirth,
     });
 
-    if (!alreadyExisted && verificationCode) {
+    // SECURITY GATE: If the email already exists, NEVER create a session and
+    // NEVER expose existing account details. Direct the user to sign in.
+    if (result.alreadyExisted || !result.user) {
+      return NextResponse.json(
+        {
+          code: 'ACCOUNT_EXISTS',
+          message: 'An account with this email already exists. Please sign in or reset your password.',
+          field: 'email',
+        },
+        { status: 409 }
+      );
+    }
+
+    const { user, verificationCode } = result;
+
+    if (verificationCode) {
       // Account creation confirmed (prisma.user.create succeeded) — send the welcome email in the background.
       void sendWelcomeEmail(user.email, user.name);
 
       // The verification code must reach the user or they cannot verify. Await the
-      // send so a serverless function cannot be frozen mid-flight and drop it,
-      // which would leave the account unverifiable until the user manually resends.
+      // send so a serverless function cannot be frozen mid-flight and drop it.
       await sendVerificationEmail(user.email, verificationCode);
     }
 
+    // ONLY genuinely newly created accounts receive an authenticated session.
     await setSession(user.id, user.role);
 
-    return NextResponse.json({
-      id: user.id,
-      email: user.email,
-      name: user.name,
-      role: user.role,
-      emailVerified: user.emailVerified,
-      alreadyExisted,
-    });
+    return NextResponse.json(
+      {
+        id: user.id,
+        email: user.email,
+        name: user.name,
+        role: user.role,
+        emailVerified: user.emailVerified,
+      },
+      { status: 201 }
+    );
   } catch (error) {
     console.error(error);
     return NextResponse.json({ code: 'INTERNAL_ERROR', message: 'An internal error occurred' }, { status: 500 });
