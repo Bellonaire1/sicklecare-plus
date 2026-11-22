@@ -11,6 +11,7 @@ interface NavItem {
 const NAV_ITEMS: Record<string, NavItem[]> = {
   WARRIOR: [
     { href: '/dashboard', label: 'Home' },
+    { href: '/dashboard/medications', label: 'Meds' },
     { href: '/dashboard/log', label: 'Log' },
     { href: '/dashboard/chat', label: 'AI Chat' },
     { href: '/dashboard/profile', label: 'Profile' },

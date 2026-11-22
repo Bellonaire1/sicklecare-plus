@@ -152,3 +152,95 @@ export const aiChatSchema = z.object({
     .min(1, 'Message is required')
     .max(1000, 'Message is too long'),
 });
+
+const TIME_REGEX = /^([01]\d|2[0-3]):[0-5]\d$/;
+
+export const MEDICATION_FREQUENCIES = [
+  'DAILY',
+  'TWICE_DAILY',
+  'THREE_TIMES_DAILY',
+  'EVERY_OTHER_DAY',
+  'WEEKLY',
+  'AS_NEEDED',
+] as const;
+
+export type MedicationFrequency = (typeof MEDICATION_FREQUENCIES)[number];
+
+export const medicationCreateSchema = z.object({
+  name: z
+    .string()
+    .trim()
+    .min(1, 'Medication name is required')
+    .max(100, 'Medication name must be 100 characters or fewer'),
+  dosage: z
+    .string()
+    .trim()
+    .min(1, 'Prescribed dosage is required')
+    .max(100, 'Dosage must be 100 characters or fewer'),
+  frequency: z.enum(MEDICATION_FREQUENCIES, {
+    message: 'Invalid medication frequency',
+  }),
+  timesOfDay: z
+    .string()
+    .trim()
+    .refine(
+      (val) => {
+        if (!val) return true; // May be empty for AS_NEEDED
+        const parts = val.split(',').map((t) => t.trim()).filter(Boolean);
+        return parts.every((t) => TIME_REGEX.test(t));
+      },
+      { message: 'Times of day must be comma-separated 24-hour times (HH:MM)' },
+    ),
+});
+
+export const medicationUpdateSchema = z.object({
+  name: z
+    .string()
+    .trim()
+    .min(1, 'Medication name is required')
+    .max(100, 'Medication name must be 100 characters or fewer')
+    .optional(),
+  dosage: z
+    .string()
+    .trim()
+    .min(1, 'Prescribed dosage is required')
+    .max(100, 'Dosage must be 100 characters or fewer')
+    .optional(),
+  frequency: z
+    .enum(MEDICATION_FREQUENCIES, {
+      message: 'Invalid medication frequency',
+    })
+    .optional(),
+  timesOfDay: z
+    .string()
+    .trim()
+    .refine(
+      (val) => {
+        if (!val) return true;
+        const parts = val.split(',').map((t) => t.trim()).filter(Boolean);
+        return parts.every((t) => TIME_REGEX.test(t));
+      },
+      { message: 'Times of day must be comma-separated 24-hour times (HH:MM)' },
+    )
+    .optional(),
+}).refine(
+  (data) => data.name !== undefined || data.dosage !== undefined || data.frequency !== undefined || data.timesOfDay !== undefined,
+  { message: 'At least one field must be provided for update' },
+);
+
+export const medicationLogSchema = z
+  .object({
+    status: z.enum(['TAKEN', 'SKIPPED', 'SNOOZED'], {
+      message: 'Status must be TAKEN, SKIPPED, or SNOOZED',
+    }),
+    loggedAt: z.string().datetime({ offset: true }).optional(),
+    clientLogId: z.string().trim().optional(),
+    scheduledTime: z.string().optional(),
+  })
+  .refine(
+    (data) => !data.clientLogId || (typeof data.loggedAt === 'string' && data.loggedAt.trim().length > 0),
+    {
+      message: 'loggedAt is required when clientLogId is provided',
+      path: ['loggedAt'],
+    },
+  );

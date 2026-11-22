@@ -1,0 +1,944 @@
+'use client';
+
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import Link from 'next/link';
+import {
+  savePendingHealthLog,
+  getPendingHealthLogs,
+  removePendingHealthLog,
+  PendingHealthLog,
+} from '@/lib/offline/healthLogs';
+import { claimPendingSync, releasePendingSync, SYNC_RESULT_EVENT } from '@/lib/offline/sync';
+import { MEDICATION_FREQUENCIES, MedicationFrequency } from '@/lib/validations';
+import '../screens.css';
+
+interface MedicationLogItem {
+  id: string;
+  medicationId: string;
+  status: 'TAKEN' | 'SKIPPED' | 'SNOOZED' | string;
+  needsReview: boolean;
+  loggedAt: string;
+}
+
+interface MedicationItem {
+  id: string;
+  name: string;
+  dosage: string;
+  frequency: string;
+  timesOfDay: string;
+  deletedAt: string | null;
+  createdAt: string;
+  logs: MedicationLogItem[];
+}
+
+interface ScheduledDose {
+  doseId: string;
+  medicationId: string;
+  medicationName: string;
+  dosage: string;
+  scheduledTime: string; // HH:MM
+  status: 'DUE' | 'UPCOMING' | 'TAKEN' | 'SKIPPED' | 'SNOOZED' | 'PENDING_SYNC';
+  logId?: string;
+  needsReview?: boolean;
+}
+
+const FREQUENCY_LABELS: Record<string, string> = {
+  DAILY: 'Once Daily',
+  TWICE_DAILY: 'Twice Daily',
+  THREE_TIMES_DAILY: '3 Times Daily',
+  EVERY_OTHER_DAY: 'Every Other Day',
+  WEEKLY: 'Weekly',
+  AS_NEEDED: 'As Needed (PRN)',
+};
+
+function formatTime12h(time24: string): string {
+  if (!time24 || !time24.includes(':')) return time24 || '';
+  const [hStr, mStr] = time24.split(':');
+  const h = parseInt(hStr, 10);
+  const m = parseInt(mStr, 10);
+  if (isNaN(h) || isNaN(m)) return time24;
+  const ampm = h >= 12 ? 'PM' : 'AM';
+  const h12 = h % 12 || 12;
+  const mPadded = m < 10 ? `0${m}` : `${m}`;
+  return `${h12}:${mPadded} ${ampm}`;
+}
+
+export default function MedicationsPage(): React.JSX.Element {
+  const [role, setRole] = useState<string>('WARRIOR');
+  const [medications, setMedications] = useState<MedicationItem[]>([]);
+  const [pendingLogs, setPendingLogs] = useState<PendingHealthLog[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [activeTab, setActiveTab] = useState<'today' | 'medications' | 'add' | 'history'>('today');
+  const [notice, setNotice] = useState<{ kind: 'success' | 'error' | 'info' | 'warning'; text: string } | null>(null);
+
+  // Add Form state
+  const [addName, setAddName] = useState('');
+  const [addDosage, setAddDosage] = useState('');
+  const [addFrequency, setAddFrequency] = useState<MedicationFrequency>('DAILY');
+  const [addTimesOfDay, setAddTimesOfDay] = useState('08:00');
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  // Edit Form state
+  const [editingMed, setEditingMed] = useState<MedicationItem | null>(null);
+  const [editName, setEditName] = useState('');
+  const [editDosage, setEditDosage] = useState('');
+  const [editFrequency, setEditFrequency] = useState<MedicationFrequency>('DAILY');
+  const [editTimesOfDay, setEditTimesOfDay] = useState('');
+
+  // Selected med for history
+  const [historyMedId, setHistoryMedId] = useState<string | null>(null);
+
+  // Notification permission state
+  const [notificationPermission, setNotificationPermission] = useState<string>(() => {
+    if (typeof window !== 'undefined' && 'Notification' in window) {
+      return Notification.permission;
+    }
+    return 'unsupported';
+  });
+
+  const showNotice = useCallback((kind: 'success' | 'error' | 'info' | 'warning', text: string) => {
+    setNotice({ kind, text });
+  }, []);
+
+  const loadData = useCallback(async () => {
+    try {
+      const meRes = await fetch('/api/auth/me');
+      if (meRes.ok) {
+        const me = await meRes.json();
+        setRole(me.role || 'WARRIOR');
+      }
+
+      const res = await fetch('/api/medications');
+      if (res.ok) {
+        const data = await res.json();
+        setMedications(Array.isArray(data) ? data : []);
+      }
+    } catch {
+      showNotice('info', 'Offline mode: loading saved data from this device.');
+    } finally {
+      setIsLoading(false);
+    }
+
+    try {
+      const pending = await getPendingHealthLogs();
+      const medPending = pending.filter((p) => p.type === 'MEDICATION_LOG');
+      setPendingLogs(medPending);
+    } catch {
+      // ignore
+    }
+  }, [showNotice]);
+
+  useEffect(() => {
+    let isSubscribed = true;
+
+    const runFetch = async () => {
+      try {
+        const meRes = await fetch('/api/auth/me');
+        if (isSubscribed && meRes.ok) {
+          const me = await meRes.json();
+          setRole(me.role || 'WARRIOR');
+        }
+
+        const res = await fetch('/api/medications');
+        if (isSubscribed && res.ok) {
+          const data = await res.json();
+          setMedications(Array.isArray(data) ? data : []);
+        }
+      } catch {
+        if (isSubscribed) showNotice('info', 'Offline mode: loading saved data from this device.');
+      } finally {
+        if (isSubscribed) setIsLoading(false);
+      }
+
+      try {
+        const pending = await getPendingHealthLogs();
+        if (isSubscribed) {
+          const medPending = pending.filter((p) => p.type === 'MEDICATION_LOG');
+          setPendingLogs(medPending);
+        }
+      } catch {
+        // ignore
+      }
+    };
+
+    void runFetch();
+
+    const handleSyncChanged = () => {
+      void runFetch();
+    };
+    window.addEventListener(SYNC_RESULT_EVENT, handleSyncChanged);
+    return () => {
+      isSubscribed = false;
+      window.removeEventListener(SYNC_RESULT_EVENT, handleSyncChanged);
+    };
+  }, [showNotice]);
+
+  // Compute Today's Doses
+  const todayDoses = useMemo((): ScheduledDose[] => {
+    const doses: ScheduledDose[] = [];
+    const now = new Date();
+    const todayYMD = now.toISOString().slice(0, 10);
+    const currentHour = now.getHours();
+    const currentMinute = now.getMinutes();
+    const currentMinsTotal = currentHour * 60 + currentMinute;
+
+    medications.forEach((med) => {
+      if (med.deletedAt) return; // skip archived
+
+      const rawTimes = med.timesOfDay
+        ? med.timesOfDay.split(',').map((t) => t.trim()).filter(Boolean)
+        : [];
+
+      // For PRN / As Needed without specific times, show a single generic dose row
+      if (med.frequency === 'AS_NEEDED' && rawTimes.length === 0) {
+        const todayLogs = (med.logs || []).filter((l) => l.loggedAt && l.loggedAt.startsWith(todayYMD));
+        const lastLog = todayLogs[0];
+        doses.push({
+          doseId: `${med.id}_prn`,
+          medicationId: med.id,
+          medicationName: med.name,
+          dosage: med.dosage,
+          scheduledTime: 'As Needed',
+          status: lastLog ? (lastLog.status as ScheduledDose['status']) : 'UPCOMING',
+          logId: lastLog?.id,
+          needsReview: lastLog?.needsReview,
+        });
+        return;
+      }
+
+      rawTimes.forEach((timeStr) => {
+        const [hStr, mStr] = timeStr.split(':');
+        const h = parseInt(hStr, 10);
+        const m = parseInt(mStr, 10);
+        const schedMins = isNaN(h) || isNaN(m) ? 0 : h * 60 + m;
+
+        // Check pending offline logs first
+        const isPending = pendingLogs.some(
+          (p) => p.payload?.medicationId === med.id && p.payload?.scheduledTime === timeStr,
+        );
+
+        // Find existing server log for today around this scheduled time slot
+        const todayLogs = (med.logs || []).filter((l) => {
+          if (!l.loggedAt || !l.loggedAt.startsWith(todayYMD)) return false;
+          const logDate = new Date(l.loggedAt);
+          const logMins = logDate.getHours() * 60 + logDate.getMinutes();
+          // within 2 hours or same slot
+          return Math.abs(logMins - schedMins) <= 120;
+        });
+
+        const matchingLog = todayLogs[0];
+
+        let status: ScheduledDose['status'] = 'UPCOMING';
+        if (isPending) {
+          status = 'PENDING_SYNC';
+        } else if (matchingLog) {
+          status = matchingLog.status as ScheduledDose['status'];
+        } else if (currentMinsTotal >= schedMins) {
+          status = 'DUE';
+        } else {
+          status = 'UPCOMING';
+        }
+
+        doses.push({
+          doseId: `${med.id}_${timeStr}`,
+          medicationId: med.id,
+          medicationName: med.name,
+          dosage: med.dosage,
+          scheduledTime: timeStr,
+          status,
+          logId: matchingLog?.id,
+          needsReview: matchingLog?.needsReview,
+        });
+      });
+    });
+
+    // Sort by scheduled time
+    return doses.sort((a, b) => a.scheduledTime.localeCompare(b.scheduledTime));
+  }, [medications, pendingLogs]);
+
+  // Request browser notification permission
+  const handleRequestNotificationPermission = async () => {
+    if (typeof window === 'undefined' || !('Notification' in window)) return;
+    try {
+      const perm = await Notification.requestPermission();
+      setNotificationPermission(perm);
+      if (perm === 'granted') {
+        showNotice('success', 'In-app notification permission granted for active sessions.');
+      } else if (perm === 'denied') {
+        showNotice('warning', 'Notification permission was denied. Due doses will display inside the app.');
+      }
+    } catch {
+      showNotice('error', 'Unable to request notification permission in this environment.');
+    }
+  };
+
+  // Dose action logger (Take, Skip, Snooze)
+  const handleLogDose = async (
+    medicationId: string,
+    scheduledTime: string,
+    status: 'TAKEN' | 'SKIPPED' | 'SNOOZED',
+  ) => {
+    const nowIso = new Date().toISOString();
+    let pendingEntry: PendingHealthLog | null = null;
+    try {
+      const basePayload = {
+        medicationId,
+        status,
+        scheduledTime,
+        loggedAt: nowIso,
+      };
+      pendingEntry = await savePendingHealthLog('MEDICATION_LOG', basePayload);
+      pendingEntry.payload.clientLogId = pendingEntry.id;
+      setPendingLogs((prev) => [...prev, pendingEntry as PendingHealthLog]);
+    } catch (err: unknown) {
+      const msg =
+        err instanceof Error && err.message.includes('randomness')
+          ? 'Cannot record dose: secure identity and randomness are unavailable.'
+          : 'Authentication identity required to log medication doses.';
+      showNotice('error', msg);
+      return;
+    }
+
+    claimPendingSync(pendingEntry.id);
+    try {
+      const res = await fetch(`/api/medications/${encodeURIComponent(medicationId)}/log`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          ...pendingEntry.payload,
+          clientLogId: pendingEntry.id,
+        }),
+      });
+
+      if (res.ok) {
+        await removePendingHealthLog(pendingEntry.id);
+        const createdLog = await res.json();
+        setPendingLogs((prev) => prev.filter((p) => p.id !== pendingEntry?.id));
+
+        // Update local medication log state
+        setMedications((prev) =>
+          prev.map((m) =>
+            m.id === medicationId ? { ...m, logs: [createdLog, ...(m.logs || [])] } : m,
+          ),
+        );
+
+        const statusMsg =
+          status === 'TAKEN'
+            ? 'Dose recorded as taken.'
+            : status === 'SKIPPED'
+              ? 'Dose marked as skipped.'
+              : 'Dose snoozed for 15 minutes (in-app reminder).';
+        showNotice('success', statusMsg);
+        return;
+      }
+
+      showNotice('warning', 'Saved on this device. Dose log will sync when connection is restored.');
+    } catch {
+      showNotice('warning', 'Saved on this device. Dose log will sync when connection is restored.');
+    } finally {
+      if (pendingEntry) releasePendingSync(pendingEntry.id);
+    }
+  };
+
+  // Add Medication Submit
+  const handleAddMedication = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    if (!addName.trim() || !addDosage.trim()) {
+      showNotice('error', 'Medication name and prescribed dosage are required.');
+      return;
+    }
+
+    setIsSubmitting(true);
+    try {
+      const res = await fetch('/api/medications', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: addName.trim(),
+          dosage: addDosage.trim(),
+          frequency: addFrequency,
+          timesOfDay: addTimesOfDay.trim(),
+        }),
+      });
+
+      if (res.ok) {
+        const created = await res.json();
+        setMedications((prev) => [created, ...prev]);
+        setAddName('');
+        setAddDosage('');
+        setAddFrequency('DAILY');
+        setAddTimesOfDay('08:00');
+        setActiveTab('medications');
+        showNotice('success', `Added ${created.name} to your medications.`);
+      } else {
+        const err = await res.json();
+        showNotice('error', err.message || 'Failed to save medication.');
+      }
+    } catch {
+      showNotice('error', 'Network error. Could not connect to server.');
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  // Archive Medication
+  const handleArchiveMedication = async (id: string, name: string) => {
+    if (!window.confirm(`Are you sure you want to archive ${name}? Adherence history will be preserved.`)) {
+      return;
+    }
+
+    try {
+      const res = await fetch(`/api/medications/${encodeURIComponent(id)}`, {
+        method: 'DELETE',
+      });
+
+      if (res.ok) {
+        setMedications((prev) => prev.filter((m) => m.id !== id));
+        showNotice('success', `${name} archived. Historical logs have been preserved.`);
+      } else {
+        const err = await res.json();
+        showNotice('error', err.message || 'Failed to archive medication.');
+      }
+    } catch {
+      showNotice('error', 'Network error. Could not archive medication.');
+    }
+  };
+
+  // Edit Medication Submit
+  const handleUpdateMedication = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    if (!editingMed) return;
+
+    try {
+      const res = await fetch(`/api/medications/${encodeURIComponent(editingMed.id)}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: editName.trim(),
+          dosage: editDosage.trim(),
+          frequency: editFrequency,
+          timesOfDay: editTimesOfDay.trim(),
+        }),
+      });
+
+      if (res.ok) {
+        const updated = await res.json();
+        setMedications((prev) => prev.map((m) => (m.id === updated.id ? updated : m)));
+        setEditingMed(null);
+        showNotice('success', `Updated schedule for ${updated.name}.`);
+      } else {
+        const err = await res.json();
+        showNotice('error', err.message || 'Failed to update medication schedule.');
+      }
+    } catch {
+      showNotice('error', 'Network error. Could not update medication.');
+    }
+  };
+
+  const dueDosesCount = todayDoses.filter((d) => d.status === 'DUE').length;
+
+  if (role === 'CAREGIVER' || role === 'PROVIDER') {
+    return (
+      <div className="meds-container">
+        <div className="screen-header">
+          <h1 className="screen-title">Medication Management</h1>
+        </div>
+        <div className="status-banner status-banner--info">
+          {role === 'PROVIDER'
+            ? 'Provider accounts use the read-only dashboard. Medication management is maintained by the warrior.'
+            : 'Caregiver medication viewing and dose coordination will be available once caregiver-warrior account linking is activated.'}
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="meds-container">
+      <div className="screen-header">
+        <h1 className="screen-title">Medication Management</h1>
+        <p className="screen-subtitle">
+          Track prescribed medications, record taken doses, and review adherence history.
+        </p>
+      </div>
+
+      {notice && <div className={`status-banner status-banner--${notice.kind}`}>{notice.text}</div>}
+
+      {/* Due Doses Foreground In-App Alert Banner */}
+      {dueDosesCount > 0 && (
+        <div className="meds-reminder-banner meds-reminder-banner--due" role="alert" aria-live="polite">
+          <h2 className="meds-reminder-title">
+            <span aria-hidden="true">⏰</span> {dueDosesCount} Medication {dueDosesCount === 1 ? 'Dose is' : 'Doses are'} Due Today
+          </h2>
+          <p className="meds-reminder-desc">
+            You have doses scheduled for today that have not yet been recorded. Please review today&apos;s schedule below.
+          </p>
+        </div>
+      )}
+
+      {/* Honest Notification Disclosure & Controls */}
+      <div className="meds-reminder-banner" role="region" aria-label="Reminder Delivery Status">
+        <h3 className="meds-reminder-title">
+          <span aria-hidden="true">🔔</span> In-App Reminder Status
+        </h3>
+        <p className="meds-reminder-desc">
+          Due dose alerts are surfaced inside Sickle Care+ while your application is active. Background push notifications to a locked or closed device require server push infrastructure.
+        </p>
+        {notificationPermission === 'default' && (
+          <button
+            type="button"
+            className="meds-permission-btn"
+            onClick={handleRequestNotificationPermission}
+          >
+            Enable Foreground Browser Alerts
+          </button>
+        )}
+        {notificationPermission === 'granted' && (
+          <span className="dose-status-badge dose-status-badge--taken">✓ Foreground Alerts Enabled</span>
+        )}
+        {notificationPermission === 'denied' && (
+          <span className="dose-status-badge dose-status-badge--skipped">Browser Notifications Blocked</span>
+        )}
+      </div>
+
+      {/* Navigation Tabs */}
+      <div className="log-tabs" role="tablist" aria-label="Medication sections">
+        <button
+          type="button"
+          role="tab"
+          aria-selected={activeTab === 'today'}
+          className={`log-tab-btn ${activeTab === 'today' ? 'log-tab-btn--active' : ''}`}
+          onClick={() => setActiveTab('today')}
+        >
+          Today&apos;s Schedule {dueDosesCount > 0 ? `(${dueDosesCount})` : ''}
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={activeTab === 'medications'}
+          className={`log-tab-btn ${activeTab === 'medications' ? 'log-tab-btn--active' : ''}`}
+          onClick={() => setActiveTab('medications')}
+        >
+          My Medications ({medications.length})
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={activeTab === 'add'}
+          className={`log-tab-btn ${activeTab === 'add' ? 'log-tab-btn--active' : ''}`}
+          onClick={() => setActiveTab('add')}
+        >
+          + Add Medication
+        </button>
+      </div>
+
+      {/* Tab 1: Today's Schedule */}
+      {activeTab === 'today' && (
+        <section aria-label="Today's Scheduled Doses">
+          {isLoading ? (
+            <p>Loading schedule...</p>
+          ) : todayDoses.length === 0 ? (
+            <div className="sc-card" style={{ padding: '24px', textAlign: 'center' }}>
+              <p style={{ margin: '0 0 12px 0', color: 'var(--color-roles-on-surface-variant)' }}>
+                No medication doses scheduled for today.
+              </p>
+              <button
+                type="button"
+                className="meds-permission-btn"
+                onClick={() => setActiveTab('add')}
+              >
+                Add Your First Medication
+              </button>
+            </div>
+          ) : (
+            <div className="dose-grid">
+              {todayDoses.map((dose) => (
+                <div key={dose.doseId} className="dose-card">
+                  <div className="dose-info">
+                    <span className="dose-name">
+                      {dose.medicationName} • {dose.dosage}
+                    </span>
+                    <span className="dose-time">
+                      Scheduled: {formatTime12h(dose.scheduledTime)}
+                    </span>
+                    {dose.needsReview && (
+                      <span className="med-conflict-alert" role="alert">
+                        ⚠️ Review heuristic: divergent dose statuses recorded within 15 minutes — review recommended
+                      </span>
+                    )}
+                  </div>
+
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                    {dose.status === 'TAKEN' && (
+                      <span className="dose-status-badge dose-status-badge--taken">✓ Taken</span>
+                    )}
+                    {dose.status === 'SKIPPED' && (
+                      <span className="dose-status-badge dose-status-badge--skipped">Skipped</span>
+                    )}
+                    {dose.status === 'SNOOZED' && (
+                      <span className="dose-status-badge dose-status-badge--snoozed">Snoozed (15m)</span>
+                    )}
+                    {dose.status === 'PENDING_SYNC' && (
+                      <span className="dose-status-badge dose-status-badge--pending">Pending sync</span>
+                    )}
+                    {dose.status === 'DUE' && (
+                      <span className="dose-status-badge dose-status-badge--due">Due Now</span>
+                    )}
+                    {dose.status === 'UPCOMING' && (
+                      <span className="dose-status-badge">Upcoming</span>
+                    )}
+
+                    {/* Quick Logging Action Buttons */}
+                    {(dose.status === 'DUE' || dose.status === 'UPCOMING' || dose.status === 'SNOOZED') && (
+                      <div className="dose-actions">
+                        <button
+                          type="button"
+                          className="dose-action-btn dose-action-btn--take"
+                          onClick={() => handleLogDose(dose.medicationId, dose.scheduledTime, 'TAKEN')}
+                          aria-label={`Mark ${dose.medicationName} at ${dose.scheduledTime} as taken`}
+                        >
+                          Take
+                        </button>
+                        <button
+                          type="button"
+                          className="dose-action-btn dose-action-btn--skip"
+                          onClick={() => handleLogDose(dose.medicationId, dose.scheduledTime, 'SKIPPED')}
+                          aria-label={`Mark ${dose.medicationName} at ${dose.scheduledTime} as skipped`}
+                        >
+                          Skip
+                        </button>
+                        <button
+                          type="button"
+                          className="dose-action-btn dose-action-btn--snooze"
+                          onClick={() => handleLogDose(dose.medicationId, dose.scheduledTime, 'SNOOZED')}
+                          aria-label={`Snooze ${dose.medicationName} for 15 minutes`}
+                        >
+                          Snooze
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </section>
+      )}
+
+      {/* Tab 2: Active Medications List */}
+      {activeTab === 'medications' && (
+        <section aria-label="Active Medications">
+          {medications.length === 0 ? (
+            <div className="sc-card" style={{ padding: '24px', textAlign: 'center' }}>
+              <p style={{ margin: '0 0 12px 0', color: 'var(--color-roles-on-surface-variant)' }}>
+                You have not added any medications yet.
+              </p>
+              <button
+                type="button"
+                className="meds-permission-btn"
+                onClick={() => setActiveTab('add')}
+              >
+                + Add Medication
+              </button>
+            </div>
+          ) : (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+              {medications.map((med) => {
+                const logsCount = med.logs ? med.logs.length : 0;
+                const takenCount = med.logs ? med.logs.filter((l) => l.status === 'TAKEN').length : 0;
+                const adherencePct = logsCount > 0 ? Math.round((takenCount / logsCount) * 100) : 0;
+
+                return (
+                  <div key={med.id} className="med-card">
+                    <div className="med-card-header">
+                      <div>
+                        <h2 className="med-card-title">{med.name}</h2>
+                        <p className="med-card-dosage">{med.dosage}</p>
+                        <span className="med-card-frequency">
+                          {FREQUENCY_LABELS[med.frequency] || med.frequency}
+                        </span>
+                        {med.timesOfDay && (
+                          <p className="med-card-times">
+                            Times: {med.timesOfDay.split(',').map(formatTime12h).join(', ')}
+                          </p>
+                        )}
+                      </div>
+
+                      <div style={{ textAlign: 'right' }}>
+                        <span style={{ fontSize: '13px', color: 'var(--color-roles-on-surface-variant)' }}>
+                          Adherence:
+                        </span>
+                        <div style={{ fontSize: '18px', fontWeight: 700, color: 'var(--color-roles-primary)' }}>
+                          {logsCount > 0 ? `${adherencePct}%` : 'New'}
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="med-actions-row">
+                      <button
+                        type="button"
+                        className="med-btn-sm"
+                        onClick={() => {
+                          setEditingMed(med);
+                          setEditName(med.name);
+                          setEditDosage(med.dosage);
+                          setEditFrequency(med.frequency as MedicationFrequency);
+                          setEditTimesOfDay(med.timesOfDay || '');
+                        }}
+                      >
+                        ✏️ Edit Schedule
+                      </button>
+                      <button
+                        type="button"
+                        className="med-btn-sm"
+                        onClick={() => {
+                          setHistoryMedId(historyMedId === med.id ? null : med.id);
+                        }}
+                      >
+                        📋 {historyMedId === med.id ? 'Hide History' : 'Adherence History'}
+                      </button>
+                      <button
+                        type="button"
+                        className="med-btn-sm med-btn-sm--danger"
+                        onClick={() => handleArchiveMedication(med.id, med.name)}
+                      >
+                        Archive
+                      </button>
+                    </div>
+
+                    {/* Inline History Display */}
+                    {historyMedId === med.id && (
+                      <div style={{ marginTop: '12px', borderTop: '1px solid var(--color-roles-surface-container-highest)', paddingTop: '10px' }}>
+                        <h3 style={{ fontSize: '14px', margin: '0 0 8px 0' }}>Recent Dose History</h3>
+                        {med.logs && med.logs.length > 0 ? (
+                          med.logs.slice(0, 10).map((l) => (
+                            <div key={l.id} className="med-history-item">
+                              <div>
+                                <span style={{ fontWeight: 600 }}>{l.status}</span>
+                                {l.needsReview && (
+                                  <span className="med-conflict-alert" style={{ marginLeft: '8px' }}>
+                                    Needs Review
+                                  </span>
+                                )}
+                              </div>
+                              <span style={{ color: 'var(--color-roles-on-surface-variant)', fontSize: '12px' }}>
+                                {new Date(l.loggedAt).toLocaleString()}
+                              </span>
+                            </div>
+                          ))
+                        ) : (
+                          <p style={{ fontSize: '13px', color: 'var(--color-roles-on-surface-variant)' }}>
+                            No dose logs recorded yet.
+                          </p>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </section>
+      )}
+
+      {/* Tab 3: Add Medication Form */}
+      {activeTab === 'add' && (
+        <section aria-label="Add Medication Form">
+          <form className="sc-card log-form" onSubmit={handleAddMedication}>
+            <h2 className="sc-card-title">Add Prescribed Medication</h2>
+            <p className="screen-subtitle">
+              Enter the exact medication name and dosage as prescribed by your doctor.
+            </p>
+
+            <div className="status-banner status-banner--info" style={{ margin: '0' }}>
+              <p style={{ margin: 0, fontSize: '13px' }}>
+                ℹ️ <strong>Safety Notice:</strong> Sickle Care+ never prescribes, calculates, or changes medication dosages. All changes must be explicitly entered by you.
+              </p>
+            </div>
+
+            <div>
+              <label className="sc-label" htmlFor="medName">
+                Medication Name *
+              </label>
+              <input
+                id="medName"
+                className="sc-input"
+                type="text"
+                placeholder="e.g. Hydroxyurea, Penicillin VK, Folic Acid"
+                value={addName}
+                onChange={(e) => setAddName(e.target.value)}
+                required
+              />
+            </div>
+
+            <div>
+              <label className="sc-label" htmlFor="medDosage">
+                Prescribed Dosage / Instructions *
+              </label>
+              <input
+                id="medDosage"
+                className="sc-input"
+                type="text"
+                placeholder="e.g. 500 mg, 1 tablet, 10 ml"
+                value={addDosage}
+                onChange={(e) => setAddDosage(e.target.value)}
+                required
+              />
+            </div>
+
+            <div>
+              <label className="sc-label" htmlFor="medFrequency">
+                Frequency *
+              </label>
+              <select
+                id="medFrequency"
+                className="sc-input"
+                value={addFrequency}
+                onChange={(e) => {
+                  const freq = e.target.value as MedicationFrequency;
+                  setAddFrequency(freq);
+                  if (freq === 'DAILY') setAddTimesOfDay('08:00');
+                  else if (freq === 'TWICE_DAILY') setAddTimesOfDay('08:00, 20:00');
+                  else if (freq === 'THREE_TIMES_DAILY') setAddTimesOfDay('08:00, 14:00, 20:00');
+                  else if (freq === 'AS_NEEDED') setAddTimesOfDay('');
+                }}
+              >
+                {MEDICATION_FREQUENCIES.map((f) => (
+                  <option key={f} value={f}>
+                    {FREQUENCY_LABELS[f] || f}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div>
+              <label className="sc-label" htmlFor="medTimes">
+                Dose Times (24h format, comma-separated)
+              </label>
+              <input
+                id="medTimes"
+                className="sc-input"
+                type="text"
+                placeholder="e.g. 08:00 or 08:00, 20:00"
+                value={addTimesOfDay}
+                onChange={(e) => setAddTimesOfDay(e.target.value)}
+              />
+              <span style={{ fontSize: '12px', color: 'var(--color-roles-on-surface-variant)' }}>
+                Times are interpreted in your local device timezone ({Intl.DateTimeFormat().resolvedOptions().timeZone}).
+              </span>
+            </div>
+
+            <button type="submit" className="sc-btn sc-btn-primary" disabled={isSubmitting}>
+              {isSubmitting ? 'Saving...' : 'Save Medication'}
+            </button>
+          </form>
+        </section>
+      )}
+
+      {/* Edit Modal Dialog */}
+      {editingMed && (
+        <div
+          className="sos-modal-overlay"
+          role="presentation"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setEditingMed(null);
+          }}
+        >
+          <div
+            className="sos-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="edit-med-title"
+          >
+            <div className="sos-modal-header">
+              <h2 id="edit-med-title" className="sos-modal-title">
+                Edit Schedule: {editingMed.name}
+              </h2>
+              <button
+                type="button"
+                className="sos-modal-close-btn"
+                aria-label="Close edit dialog"
+                onClick={() => setEditingMed(null)}
+              >
+                ✕
+              </button>
+            </div>
+
+            <form onSubmit={handleUpdateMedication} className="log-form" style={{ padding: '16px' }}>
+              <div>
+                <label className="sc-label" htmlFor="editMedName">
+                  Medication Name
+                </label>
+                <input
+                  id="editMedName"
+                  className="sc-input"
+                  type="text"
+                  value={editName}
+                  onChange={(e) => setEditName(e.target.value)}
+                  required
+                />
+              </div>
+
+              <div>
+                <label className="sc-label" htmlFor="editMedDosage">
+                  Prescribed Dosage
+                </label>
+                <input
+                  id="editMedDosage"
+                  className="sc-input"
+                  type="text"
+                  value={editDosage}
+                  onChange={(e) => setEditDosage(e.target.value)}
+                  required
+                />
+              </div>
+
+              <div>
+                <label className="sc-label" htmlFor="editMedFrequency">
+                  Frequency
+                </label>
+                <select
+                  id="editMedFrequency"
+                  className="sc-input"
+                  value={editFrequency}
+                  onChange={(e) => setEditFrequency(e.target.value as MedicationFrequency)}
+                >
+                  {MEDICATION_FREQUENCIES.map((f) => (
+                    <option key={f} value={f}>
+                      {FREQUENCY_LABELS[f] || f}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <label className="sc-label" htmlFor="editMedTimes">
+                  Dose Times (comma-separated HH:MM)
+                </label>
+                <input
+                  id="editMedTimes"
+                  className="sc-input"
+                  type="text"
+                  value={editTimesOfDay}
+                  onChange={(e) => setEditTimesOfDay(e.target.value)}
+                />
+              </div>
+
+              <div style={{ display: 'flex', gap: '10px', marginTop: '12px' }}>
+                <button type="submit" className="sc-btn sc-btn-primary">
+                  Update Schedule
+                </button>
+                <button
+                  type="button"
+                  className="sc-btn"
+                  onClick={() => setEditingMed(null)}
+                >
+                  Cancel
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

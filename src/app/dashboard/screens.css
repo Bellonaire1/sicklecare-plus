@@ -421,3 +421,266 @@
   background-color: var(--color-roles-surface-container-high);
   outline: 2px solid var(--color-roles-primary);
 }
+
+/* ==========================================
+   Medication Management & In-App Reminders
+   ========================================== */
+
+.meds-container {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-collection-large-spacing);
+}
+
+.meds-reminder-banner {
+  background-color: var(--color-roles-surface-container-high);
+  border: 1px solid var(--color-roles-primary);
+  border-left: 5px solid var(--color-roles-primary);
+  border-radius: 8px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.meds-reminder-banner--due {
+  background-color: #FFF4E0;
+  border-color: #E65100;
+  border-left-color: #E65100;
+  color: #5C3D00;
+}
+
+.meds-reminder-title {
+  font-weight: 700;
+  font-size: 15px;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.meds-reminder-desc {
+  font-size: 13px;
+  margin: 0;
+  line-height: 1.4;
+}
+
+.meds-permission-btn {
+  align-self: flex-start;
+  background-color: var(--color-roles-primary);
+  color: var(--color-roles-on-primary);
+  border: none;
+  border-radius: 6px;
+  padding: 6px 12px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  min-height: 36px;
+}
+
+.meds-permission-btn:hover {
+  opacity: 0.9;
+}
+
+.med-card {
+  background-color: var(--color-roles-surface-container-low);
+  border: 1px solid var(--color-roles-surface-container-highest);
+  border-radius: 10px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.med-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.med-card-title {
+  font-size: 16px;
+  font-weight: 700;
+  margin: 0 0 4px 0;
+  color: var(--color-roles-on-surface);
+}
+
+.med-card-dosage {
+  font-size: 14px;
+  color: var(--color-roles-on-surface-variant);
+  margin: 0;
+}
+
+.med-card-frequency {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 600;
+  background-color: var(--color-roles-surface-container-highest);
+  color: var(--color-roles-on-surface-variant);
+  padding: 3px 8px;
+  border-radius: 4px;
+  margin-top: 6px;
+}
+
+.med-card-times {
+  font-size: 13px;
+  color: var(--color-roles-on-surface);
+  margin: 4px 0 0 0;
+}
+
+.med-actions-row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 4px;
+}
+
+.med-btn-sm {
+  background: transparent;
+  border: 1px solid var(--color-roles-surface-container-highest);
+  color: var(--color-roles-on-surface);
+  border-radius: 6px;
+  padding: 6px 12px;
+  font-size: 13px;
+  cursor: pointer;
+  min-height: 36px;
+}
+
+.med-btn-sm:hover {
+  background-color: var(--color-roles-surface-container-high);
+}
+
+.med-btn-sm--danger {
+  color: var(--color-roles-error);
+  border-color: var(--color-roles-error);
+}
+
+.med-btn-sm--danger:hover {
+  background-color: #FFDAD6;
+}
+
+.dose-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.dose-card {
+  background-color: var(--color-roles-surface-container-high);
+  border: 1px solid var(--color-roles-surface-container-highest);
+  border-radius: 8px;
+  padding: 12px 14px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.dose-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.dose-name {
+  font-weight: 700;
+  font-size: 15px;
+  color: var(--color-roles-on-surface);
+}
+
+.dose-time {
+  font-size: 13px;
+  color: var(--color-roles-on-surface-variant);
+}
+
+.dose-status-badge {
+  font-size: 12px;
+  font-weight: 700;
+  padding: 4px 8px;
+  border-radius: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.dose-status-badge--due {
+  background-color: #FFF3E0;
+  color: #E65100;
+  border: 1px solid #FFE0B2;
+}
+
+.dose-status-badge--taken {
+  background-color: #E8F5E9;
+  color: #2E7D32;
+  border: 1px solid #C8E6C9;
+}
+
+.dose-status-badge--skipped {
+  background-color: #ECEFF1;
+  color: #546E7A;
+  border: 1px solid #CFD8DC;
+}
+
+.dose-status-badge--snoozed {
+  background-color: #EDE7F6;
+  color: #5E35B1;
+  border: 1px solid #D1C4E9;
+}
+
+.dose-status-badge--pending {
+  background-color: #E1F5FE;
+  color: #0277BD;
+  border: 1px solid #B3E5FC;
+}
+
+.dose-actions {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.dose-action-btn {
+  border: none;
+  border-radius: 6px;
+  padding: 8px 12px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  min-height: 40px;
+}
+
+.dose-action-btn--take {
+  background-color: var(--color-roles-primary);
+  color: var(--color-roles-on-primary);
+}
+
+.dose-action-btn--skip {
+  background-color: var(--color-roles-surface-container-highest);
+  color: var(--color-roles-on-surface);
+}
+
+.dose-action-btn--snooze {
+  background-color: transparent;
+  border: 1px solid var(--color-roles-surface-container-highest);
+  color: var(--color-roles-on-surface);
+}
+
+.med-history-item {
+  border-bottom: 1px solid var(--color-roles-surface-container-highest);
+  padding: 10px 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 14px;
+}
+
+.med-conflict-alert {
+  font-size: 12px;
+  background-color: #FFDAD6;
+  color: #410002;
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-weight: 700;
+}

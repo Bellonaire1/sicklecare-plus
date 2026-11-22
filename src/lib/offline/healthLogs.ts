@@ -1,6 +1,6 @@
 import { getDB } from './db';
 
-export type HealthLogType = 'CRISIS_LOG' | 'SYMPTOM_LOG' | 'HYDRATION_LOG';
+export type HealthLogType = 'CRISIS_LOG' | 'SYMPTOM_LOG' | 'HYDRATION_LOG' | 'MEDICATION_LOG';
 
 export interface PendingHealthLog {
   id: string;
@@ -42,7 +42,12 @@ export function setActiveUserId(userId: string | null): void {
 }
 
 function isHealthLogType(type: string): type is HealthLogType {
-  return type === 'CRISIS_LOG' || type === 'SYMPTOM_LOG' || type === 'HYDRATION_LOG';
+  return (
+    type === 'CRISIS_LOG' ||
+    type === 'SYMPTOM_LOG' ||
+    type === 'HYDRATION_LOG' ||
+    type === 'MEDICATION_LOG'
+  );
 }
 
 let lastTimestamp = 0;
@@ -64,6 +69,26 @@ function nextTimestamp(): number {
 }
 
 /**
+ * Generates a cryptographically random, collision-resistant event ID for new offline logs.
+ * Uses Web Crypto randomUUID() with a timestamp prefix to maintain chronological sorting
+ * while ensuring cryptographic randomness per security rules.
+ * Fails closed if secure Web Crypto randomness is unavailable.
+ */
+export function generateSecureEventId(type: HealthLogType, timestamp: number): string {
+  const prefix = type.toLowerCase();
+  if (typeof globalThis !== 'undefined' && globalThis.crypto && typeof globalThis.crypto.randomUUID === 'function') {
+    return `${prefix}_${timestamp}_${globalThis.crypto.randomUUID()}`;
+  }
+  if (typeof globalThis !== 'undefined' && globalThis.crypto && typeof globalThis.crypto.getRandomValues === 'function') {
+    const bytes = new Uint8Array(16);
+    globalThis.crypto.getRandomValues(bytes);
+    const hex = Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
+    return `${prefix}_${timestamp}_${hex}`;
+  }
+  throw new Error('Cryptographically secure randomness is unavailable in this environment');
+}
+
+/**
  * Offline-first write: the entry is stored locally before any network call,
  * so a crisis/symptom/hydration log can be recorded without connectivity.
  * Attaches the authenticated ownerId to prevent cross-account replay attacks.
@@ -80,7 +105,7 @@ export async function savePendingHealthLog(
 
   const timestamp = nextTimestamp();
   const entry: PendingHealthLog = {
-    id: `${type.toLowerCase()}_${timestamp}_${Math.random().toString(36).slice(2, 8)}`,
+    id: generateSecureEventId(type, timestamp),
     type,
     ownerId: resolvedOwnerId,
     payload,

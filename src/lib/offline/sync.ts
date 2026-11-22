@@ -10,11 +10,22 @@ export interface SyncResult {
 
 export const SYNC_RESULT_EVENT = 'sicklecare:pending-sync-changed';
 
-const SYNC_ENDPOINTS: Record<HealthLogType, string> = {
+const SYNC_ENDPOINTS: Record<'CRISIS_LOG' | 'SYMPTOM_LOG' | 'HYDRATION_LOG', string> = {
   CRISIS_LOG: '/api/crisis-logs',
   SYMPTOM_LOG: '/api/symptom-logs',
   HYDRATION_LOG: '/api/hydration-logs',
 };
+
+export function getSyncEndpointForEntry(entry: { type: HealthLogType; payload?: Record<string, unknown> }): string | null {
+  if (entry.type === 'MEDICATION_LOG') {
+    const medId = entry.payload?.medicationId;
+    if (typeof medId === 'string' && medId.trim().length > 0) {
+      return `/api/medications/${encodeURIComponent(medId.trim())}/log`;
+    }
+    return null;
+  }
+  return SYNC_ENDPOINTS[entry.type] || null;
+}
 
 /**
  * Entries currently being POSTed by the UI layer (the log form) are claimed in
@@ -125,17 +136,25 @@ async function doSync(targetUserId?: string): Promise<SyncResult> {
       continue;
     }
 
-    const endpoint = SYNC_ENDPOINTS[entry.type];
+    const endpoint = getSyncEndpointForEntry(entry);
     if (!endpoint) {
       result.failed += 1;
       continue;
     }
 
     try {
+      const payloadToSend =
+        entry.type === 'MEDICATION_LOG'
+          ? {
+              ...entry.payload,
+              clientLogId: (entry.payload?.clientLogId as string) || entry.id,
+            }
+          : entry.payload;
+
       const res = await fetch(endpoint, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(entry.payload),
+        body: JSON.stringify(payloadToSend),
       });
 
       if (res.ok) {

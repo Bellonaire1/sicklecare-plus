@@ -187,8 +187,12 @@ export default function LogPage() {
     let pending: PendingHealthLog;
     try {
       pending = await savePendingHealthLog(type, payload, userId || undefined);
-    } catch {
-      showNotice('error', 'Cannot record offline log: your user identity is not verified. Please sign in while online.');
+    } catch (err: unknown) {
+      const msg =
+        err instanceof Error && err.message.includes('randomness')
+          ? 'Cannot record log: secure identity and randomness are unavailable.'
+          : 'Cannot record offline log: your user identity is not verified. Please sign in while online.';
+      showNotice('error', msg);
       return false;
     }
 

@@ -32,7 +32,11 @@ export async function GET() {
       prisma.crisisLog.findMany({ where: { warriorId: userId }, orderBy: { loggedAt: 'desc' } }),
       prisma.symptomLog.findMany({ where: { warriorId: userId }, orderBy: { loggedAt: 'desc' } }),
       prisma.hydrationLog.findMany({ where: { warriorId: userId }, orderBy: { loggedAt: 'desc' } }),
-      prisma.medication.findMany({ where: { warriorId: userId }, orderBy: { createdAt: 'desc' } }),
+      prisma.medication.findMany({
+        where: { warriorId: userId },
+        include: { logs: { orderBy: { loggedAt: 'desc' } } },
+        orderBy: { createdAt: 'desc' },
+      }),
       prisma.appointment.findMany({ where: { warriorId: userId }, orderBy: { scheduledAt: 'desc' } }),
       prisma.labResult.findMany({ where: { warriorId: userId }, orderBy: { recordedAt: 'desc' } }),
       prisma.medicalRecord.findMany({ where: { warriorId: userId }, orderBy: { createdAt: 'desc' } }),
