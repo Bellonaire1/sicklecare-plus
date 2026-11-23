@@ -425,3 +425,54 @@ self.addEventListener('fetch', (event) => {
     })
   );
 });
+
+// ============================================================================
+// BACKGROUND PUSH NOTIFICATIONS (Prompt 03AO / 03AP / 03AQ)
+// Strictly privacy-preserving: fixed generic content, zero PHI, fixed destination.
+// Arbitrary payload titles, bodies, and redirect URLs are NEVER trusted.
+// Lock-screen privacy: icon and badge are omitted so no SickleCare+ branding,
+// medical cross, or condition association is exposed on device or status bar.
+// ============================================================================
+
+const GENERIC_NOTIFICATION_TITLE = 'Reminder';
+const GENERIC_NOTIFICATION_OPTIONS = Object.freeze({
+  body: 'You have a scheduled reminder.',
+  tag: 'care-reminder',
+  data: Object.freeze({
+    url: '/dashboard/medications',
+  }),
+});
+
+self.addEventListener('push', (event) => {
+  // Lock-screen privacy: strictly display fixed generic notification content.
+  // Never expose SickleCare+ branding, health conditions, medication names,
+  // dosages, or arbitrary payload text on the lock screen.
+  event.waitUntil(
+    self.registration.showNotification(
+      GENERIC_NOTIFICATION_TITLE,
+      GENERIC_NOTIFICATION_OPTIONS
+    )
+  );
+});
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+
+  // Fixed destination URL: strictly restricted to /dashboard/medications
+  const targetPath = '/dashboard/medications';
+
+  event.waitUntil(
+    clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clientList) => {
+      // If an existing tab is open on this origin, focus it
+      for (const client of clientList) {
+        if ('focus' in client && client.url.includes(targetPath)) {
+          return client.focus();
+        }
+      }
+      // If no matching tab is open, open the fixed medications dashboard
+      if (clients.openWindow) {
+        return clients.openWindow(targetPath);
+      }
+    })
+  );
+});

@@ -244,3 +244,95 @@ export const medicationLogSchema = z
       path: ['loggedAt'],
     },
   );
+
+export function isValidPushEndpoint(urlStr: string): boolean {
+  try {
+    const parsed = new URL(urlStr);
+    if (parsed.protocol !== 'https:') return false;
+    if (parsed.port && parsed.port !== '443') return false;
+    const host = parsed.hostname.toLowerCase();
+    if (
+      !host.includes('.') ||
+      host === 'localhost' ||
+      host.endsWith('.local') ||
+      host.endsWith('.internal') ||
+      host.endsWith('.corp') ||
+      host.endsWith('.lan') ||
+      host === '127.0.0.1' ||
+      host === '0.0.0.0' ||
+      host === '::1' ||
+      host.startsWith('127.') ||
+      host.startsWith('10.') ||
+      host.startsWith('192.168.') ||
+      host.startsWith('169.254.')
+    ) {
+      return false;
+    }
+    const match172 = host.match(/^172\.(\d+)\./);
+    if (match172) {
+      const secondOctet = parseInt(match172[1], 10);
+      if (secondOctet >= 16 && secondOctet <= 31) return false;
+    }
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export const pushSubscriptionSchema = z.object({
+  endpoint: z
+    .string()
+    .trim()
+    .min(1, 'Endpoint is required')
+    .max(2048, 'Endpoint exceeds maximum URL length')
+    .url('Endpoint must be a valid URL')
+    .refine(isValidPushEndpoint, {
+      message: 'Endpoint must be a secure public HTTPS push gateway URL',
+    }),
+  keys: z.object({
+    p256dh: z
+      .string()
+      .trim()
+      .min(1, 'p256dh key is required')
+      .max(256, 'p256dh key exceeds maximum length'),
+    auth: z
+      .string()
+      .trim()
+      .min(1, 'auth key is required')
+      .max(256, 'auth key exceeds maximum length'),
+  }),
+  userAgent: z.string().max(500, 'User agent exceeds maximum length').optional(),
+});
+
+export const deleteSubscriptionSchema = z.object({
+  endpoint: z
+    .string()
+    .trim()
+    .min(1, 'Endpoint is required')
+    .max(2048, 'Endpoint exceeds maximum URL length')
+    .url('Endpoint must be a valid URL')
+    .refine(isValidPushEndpoint, {
+      message: 'Endpoint must be a secure public HTTPS push gateway URL',
+    }),
+});
+
+export const reminderPreferencesSchema = z.object({
+  enabled: z.boolean({
+    message: 'enabled must be a boolean',
+  }),
+  timezone: z
+    .string()
+    .trim()
+    .min(1, 'Timezone is required')
+    .refine(
+      (tz) => {
+        try {
+          Intl.DateTimeFormat(undefined, { timeZone: tz });
+          return true;
+        } catch {
+          return false;
+        }
+      },
+      { message: 'Invalid IANA timezone' }
+    ),
+});
