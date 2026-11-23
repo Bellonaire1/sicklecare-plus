@@ -4,6 +4,7 @@ import {
   runMedicationReminderDispatch,
   GENERIC_REMINDER_PAYLOAD,
 } from '@/lib/notifications/dispatch';
+import { encryptSubscriptionKey } from '@/lib/notifications/vapid';
 import { prisma } from '@/lib/db';
 
 vi.mock('@/lib/db', () => ({
@@ -24,6 +25,9 @@ vi.mock('@/lib/db', () => ({
 }));
 
 describe('Medication Reminder Dispatch Engine (Prompt 03AO / 03AP)', () => {
+  const TEST_ENCRYPTION_KEY = '0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef';
+  process.env.PUSH_DATA_ENCRYPTION_KEY = TEST_ENCRYPTION_KEY;
+
   const mockOccurrenceUtc = new Date('2026-11-23T07:00:00.000Z'); // 08:00 in Africa/Lagos
 
   const sampleWarrior = {
@@ -37,8 +41,8 @@ describe('Medication Reminder Dispatch Engine (Prompt 03AO / 03AP)', () => {
       {
         id: 'sub-1',
         endpoint: 'https://push.example.com/sub/1',
-        p256dhKey: 'raw:test-p256dh',
-        authKey: 'raw:test-auth',
+        p256dhKey: encryptSubscriptionKey('test-p256dh'),
+        authKey: encryptSubscriptionKey('test-auth'),
         userAgent: 'Android',
         revokedAt: null,
       },
@@ -57,6 +61,7 @@ describe('Medication Reminder Dispatch Engine (Prompt 03AO / 03AP)', () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
+    process.env.PUSH_DATA_ENCRYPTION_KEY = TEST_ENCRYPTION_KEY;
     delete process.env.MEDICATION_PUSH_DISPATCH_ENABLED;
     delete process.env.VAPID_PUBLIC_KEY;
     delete process.env.VAPID_PRIVATE_KEY;

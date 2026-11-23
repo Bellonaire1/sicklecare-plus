@@ -15,7 +15,11 @@ import {
 } from '@/app/api/cron/medication-reminders/route';
 import { prisma } from '@/lib/db';
 import { getSession } from '@/lib/auth/session';
-import { decryptSubscriptionKey } from '@/lib/notifications/vapid';
+import {
+  decryptSubscriptionKey,
+  encryptSubscriptionKey,
+  isSubscriptionEncryptionConfigured,
+} from '@/lib/notifications/vapid';
 
 vi.mock('@/lib/db', () => ({
   prisma: {
@@ -111,6 +115,19 @@ describe('Background Medication Reminder APIs (Prompt 03AO)', () => {
       process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY = 'test-public-vapid-key-123';
       process.env.VAPID_PRIVATE_KEY = 'test-private-vapid-key-456';
       delete process.env.PUSH_DATA_ENCRYPTION_KEY;
+      vi.mocked(getSession).mockResolvedValue(warriorAlphaSession);
+
+      const res = await getVapidPublicKeyRoute();
+      expect(res.status).toBe(200);
+      const data = await res.json();
+      expect(data.configured).toBe(false);
+      expect(data.publicKey).toBeNull();
+    });
+
+    it('returns configured: false when PUSH_DATA_ENCRYPTION_KEY is a weak passphrase or invalid format (Prompt 03AW)', async () => {
+      process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY = 'test-public-vapid-key-123';
+      process.env.VAPID_PRIVATE_KEY = 'test-private-vapid-key-456';
+      process.env.PUSH_DATA_ENCRYPTION_KEY = 'weak-passphrase-not-64-hex';
       vi.mocked(getSession).mockResolvedValue(warriorAlphaSession);
 
       const res = await getVapidPublicKeyRoute();
@@ -266,6 +283,24 @@ describe('Background Medication Reminder APIs (Prompt 03AO)', () => {
       expect(prisma.pushSubscription.create).not.toHaveBeenCalled();
     });
 
+    it('rejects registration with 503 before database lookup when PUSH_DATA_ENCRYPTION_KEY is weak/invalid (Prompt 03AW)', async () => {
+      process.env.PUSH_DATA_ENCRYPTION_KEY = 'arbitrary-weak-passphrase';
+      vi.mocked(getSession).mockResolvedValue(warriorAlphaSession);
+
+      const req = new Request('http://localhost/api/notifications/push-subscription', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(validSubscriptionPayload),
+      });
+
+      const res = await registerSubscriptionRoute(req);
+      expect(res.status).toBe(503);
+      const data = await res.json();
+      expect(data.code).toBe('CONFIGURATION_ERROR');
+      expect(prisma.pushSubscription.findUnique).not.toHaveBeenCalled();
+      expect(prisma.pushSubscription.create).not.toHaveBeenCalled();
+    });
+
     it('validates subscription payload format (rejects non-URL endpoint)', async () => {
       process.env.PUSH_DATA_ENCRYPTION_KEY = '0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef';
       vi.mocked(getSession).mockResolvedValue(warriorAlphaSession);
@@ -329,8 +364,8 @@ describe('Background Medication Reminder APIs (Prompt 03AO)', () => {
         id: 'sub-alpha',
         userId: 'warrior-alpha',
         endpoint: validSubscriptionPayload.endpoint,
-        p256dhKey: 'raw:key',
-        authKey: 'raw:auth',
+        p256dhKey: 'enc:gcm:123456789012:1234567890123456:abcdef',
+        authKey: 'enc:gcm:123456789012:1234567890123456:abcdef',
         userAgent: null,
         revokedAt: null,
         createdAt: new Date(),
@@ -357,8 +392,8 @@ describe('Background Medication Reminder APIs (Prompt 03AO)', () => {
         id: 'sub-alpha',
         userId: 'warrior-alpha', // same owner
         endpoint: validSubscriptionPayload.endpoint,
-        p256dhKey: 'old:key',
-        authKey: 'old:auth',
+        p256dhKey: 'enc:gcm:123456789012:1234567890123456:oldkey',
+        authKey: 'enc:gcm:123456789012:1234567890123456:oldauth',
         userAgent: null,
         revokedAt: new Date(), // previously revoked
         createdAt: new Date(),
@@ -369,8 +404,8 @@ describe('Background Medication Reminder APIs (Prompt 03AO)', () => {
         id: 'sub-alpha',
         userId: 'warrior-alpha',
         endpoint: validSubscriptionPayload.endpoint,
-        p256dhKey: 'raw:new-key',
-        authKey: 'raw:new-auth',
+        p256dhKey: 'enc:gcm:123456789012:1234567890123456:newkey',
+        authKey: 'enc:gcm:123456789012:1234567890123456:newauth',
         userAgent: null,
         revokedAt: null,
         createdAt: new Date(),
@@ -403,8 +438,8 @@ describe('Background Medication Reminder APIs (Prompt 03AO)', () => {
         id: 'sub-alpha-revoked',
         userId: 'warrior-alpha',
         endpoint: validSubscriptionPayload.endpoint,
-        p256dhKey: 'old:key',
-        authKey: 'old:auth',
+        p256dhKey: 'enc:gcm:123456789012:1234567890123456:oldkey',
+        authKey: 'enc:gcm:123456789012:1234567890123456:oldauth',
         userAgent: null,
         revokedAt: new Date(),
         createdAt: new Date(),
@@ -415,8 +450,8 @@ describe('Background Medication Reminder APIs (Prompt 03AO)', () => {
         id: 'sub-beta-new',
         userId: 'warrior-beta',
         endpoint: validSubscriptionPayload.endpoint,
-        p256dhKey: 'raw:new-key',
-        authKey: 'raw:new-auth',
+        p256dhKey: 'enc:gcm:123456789012:1234567890123456:newkey',
+        authKey: 'enc:gcm:123456789012:1234567890123456:newauth',
         userAgent: null,
         revokedAt: null,
         createdAt: new Date(),
@@ -548,8 +583,8 @@ describe('Background Medication Reminder APIs (Prompt 03AO)', () => {
         id: 'sub-alpha',
         userId: 'warrior-alpha', // Belongs to Alpha, Beta is caller
         endpoint: validSubscriptionPayload.endpoint,
-        p256dhKey: 'raw:key',
-        authKey: 'raw:auth',
+        p256dhKey: 'enc:gcm:123456789012:1234567890123456:abcdef',
+        authKey: 'enc:gcm:123456789012:1234567890123456:abcdef',
         userAgent: null,
         revokedAt: null,
         createdAt: new Date(),
@@ -573,8 +608,8 @@ describe('Background Medication Reminder APIs (Prompt 03AO)', () => {
         id: 'sub-alpha',
         userId: 'warrior-alpha',
         endpoint: validSubscriptionPayload.endpoint,
-        p256dhKey: 'raw:key',
-        authKey: 'raw:auth',
+        p256dhKey: 'enc:gcm:123456789012:1234567890123456:abcdef',
+        authKey: 'enc:gcm:123456789012:1234567890123456:abcdef',
         userAgent: null,
         revokedAt: null,
         createdAt: new Date(),
@@ -643,6 +678,100 @@ describe('Background Medication Reminder APIs (Prompt 03AO)', () => {
       expect(res.headers.get('Allow')).toBe('POST');
       const data = await res.json();
       expect(data.code).toBe('METHOD_NOT_ALLOWED');
+    });
+  });
+
+  describe('Subscription Key Encryption Hardening (Prompt 03AW)', () => {
+    const valid64HexKey = '0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef';
+
+    it('accepts valid 64-hexadecimal key (32 bytes)', () => {
+      process.env.PUSH_DATA_ENCRYPTION_KEY = valid64HexKey;
+      expect(isSubscriptionEncryptionConfigured()).toBe(true);
+      const encrypted = encryptSubscriptionKey('test-secret');
+      expect(encrypted).toMatch(/^enc:gcm:/);
+      expect(decryptSubscriptionKey(encrypted)).toBe('test-secret');
+    });
+
+    it('rejects weak passphrase and removes arbitrary passphrase hashing', () => {
+      process.env.PUSH_DATA_ENCRYPTION_KEY = 'simple-passphrase-not-64-hex';
+      expect(isSubscriptionEncryptionConfigured()).toBe(false);
+      expect(() => encryptSubscriptionKey('test-secret')).toThrow(
+        /PUSH_DATA_ENCRYPTION_KEY is required but not configured or invalid/
+      );
+    });
+
+    it('rejects 32-character utf-8 string that is not 64 hex characters', () => {
+      process.env.PUSH_DATA_ENCRYPTION_KEY = '12345678901234567890123456789012'; // 32 characters, not 64 hex
+      expect(isSubscriptionEncryptionConfigured()).toBe(false);
+      expect(() => encryptSubscriptionKey('test-secret')).toThrow(
+        /PUSH_DATA_ENCRYPTION_KEY is required but not configured or invalid/
+      );
+    });
+
+    it('rejects 63-hex and 65-hex characters (must be exactly 64)', () => {
+      process.env.PUSH_DATA_ENCRYPTION_KEY = valid64HexKey.slice(0, 63);
+      expect(isSubscriptionEncryptionConfigured()).toBe(false);
+
+      process.env.PUSH_DATA_ENCRYPTION_KEY = valid64HexKey + 'a';
+      expect(isSubscriptionEncryptionConfigured()).toBe(false);
+    });
+
+    it('rejects 64 characters containing non-hex characters', () => {
+      process.env.PUSH_DATA_ENCRYPTION_KEY = valid64HexKey.slice(0, 63) + 'g'; // 'g' is not hex
+      expect(isSubscriptionEncryptionConfigured()).toBe(false);
+    });
+
+    it('rejects missing or empty PUSH_DATA_ENCRYPTION_KEY', () => {
+      delete process.env.PUSH_DATA_ENCRYPTION_KEY;
+      expect(isSubscriptionEncryptionConfigured()).toBe(false);
+
+      process.env.PUSH_DATA_ENCRYPTION_KEY = '   ';
+      expect(isSubscriptionEncryptionConfigured()).toBe(false);
+    });
+
+    it('strictly requires enc:gcm: format and rejects legacy raw: prefix in decryptSubscriptionKey', () => {
+      process.env.PUSH_DATA_ENCRYPTION_KEY = valid64HexKey;
+      expect(() => decryptSubscriptionKey('raw:some-raw-key')).toThrow(
+        'Malformed or unencrypted subscription key: only authenticated AES-256-GCM records are accepted'
+      );
+    });
+
+    it('strictly rejects un-prefixed plaintext in decryptSubscriptionKey', () => {
+      process.env.PUSH_DATA_ENCRYPTION_KEY = valid64HexKey;
+      expect(() => decryptSubscriptionKey('unprefixed-plaintext-key')).toThrow(
+        'Malformed or unencrypted subscription key: only authenticated AES-256-GCM records are accepted'
+      );
+      expect(() => decryptSubscriptionKey('')).toThrow(
+        'Malformed or unencrypted subscription key: only authenticated AES-256-GCM records are accepted'
+      );
+    });
+
+    it('rejects malformed enc:gcm records (wrong number of segments)', () => {
+      process.env.PUSH_DATA_ENCRYPTION_KEY = valid64HexKey;
+      expect(() => decryptSubscriptionKey('enc:gcm:only:three')).toThrow(
+        'Malformed encrypted subscription key format'
+      );
+    });
+
+    it('fails decryption when PUSH_DATA_ENCRYPTION_KEY is missing during decryptSubscriptionKey', () => {
+      process.env.PUSH_DATA_ENCRYPTION_KEY = valid64HexKey;
+      const encrypted = encryptSubscriptionKey('test-secret');
+
+      delete process.env.PUSH_DATA_ENCRYPTION_KEY;
+      expect(() => decryptSubscriptionKey(encrypted)).toThrow(
+        'Cannot decrypt push subscription key: PUSH_DATA_ENCRYPTION_KEY is required but not configured or invalid'
+      );
+    });
+
+    it('fails decryption when ciphertext or auth tag has been tampered with', () => {
+      process.env.PUSH_DATA_ENCRYPTION_KEY = valid64HexKey;
+      const encrypted = encryptSubscriptionKey('test-secret');
+      const parts = encrypted.split(':');
+      // Tamper with data part
+      parts[4] = parts[4].slice(0, -2) + (parts[4].endsWith('00') ? 'ff' : '00');
+      const tampered = parts.join(':');
+
+      expect(() => decryptSubscriptionKey(tampered)).toThrow();
     });
   });
 });

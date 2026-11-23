@@ -19,9 +19,10 @@ In strict adherence to **PRD Section 22/24** and **AGENTS.md Section 3**:
    - Fixed destination URL: strictly restricted to `/dashboard/medications`.
 2. **Clinical Deduplication:**
    - Doses are scheduled independently per medication schedule. Deduplication is owned strictly and atomically by `MedicationDeliveryLog` using unique constraint reservation. Approximate timestamp suppression heuristics are disabled because Phase 1 health logs have no scheduled occurrence foreign key.
-3. **Mandatory Encryption at Rest:**
-   - Web Push subscription keys (`p256dh` and `auth`) are strictly encrypted at rest using AES-256-GCM.
-   - `PUSH_DATA_ENCRYPTION_KEY` is mandatory on the server. If missing or invalid, registration requests are rejected with HTTP 503 before any database write occurs.
+3. **Mandatory Authenticated Encryption at Rest:**
+   - Web Push subscription keys (`p256dh` and `auth`) are strictly encrypted at rest using authenticated AES-256-GCM (`enc:gcm:...`).
+   - `PUSH_DATA_ENCRYPTION_KEY` is mandatory on the server and must be strictly 64 hexadecimal characters (32 random bytes). Arbitrary passphrases, weak keys, or fallback hashing mechanisms are completely rejected; missing or invalid keys reject registration requests with HTTP 503 before any database write occurs.
+   - Decryption accepts only authenticated AES-256-GCM records (`enc:gcm:...`). Plaintext, `raw:`, or un-prefixed values are strictly rejected without fallback.
 4. **SSRF Guard on Web Push Endpoints:**
    - Endpoints are validated against legitimate browser Web Push services (`fcm.googleapis.com`, `*.push.services.mozilla.com`, `*.push.apple.com`, `*.notify.windows.com`, `*.wns.windows.com`).
    - Broad wildcards (e.g. `*.google.com`), raw IP literals, non-443 ports, and local/internal networks are strictly rejected.
@@ -113,7 +114,7 @@ VAPID_PRIVATE_KEY="..."
 # VAPID Subject (mailto or URL)
 VAPID_SUBJECT="mailto:reminders@sicklecare.app"
 
-# Mandatory 32-byte / 64-hex key for AES-256-GCM subscription key encryption
+# Mandatory 32-byte encryption key (strictly 64 hex characters) for authenticated AES-256-GCM subscription key encryption
 PUSH_DATA_ENCRYPTION_KEY="..."
 
 # Secret token for authenticating scheduled cron invocations

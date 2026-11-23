@@ -48,22 +48,19 @@ export function getVapidConfig(): { publicKey: string; privateKey: string; subje
 
 /**
  * Resolves the 32-byte encryption key for encrypting subscription keys at rest.
+ * Strictly requires exactly 64 hexadecimal characters (32 random bytes).
+ * Weak, malformed, or missing values are rejected; arbitrary passphrase hashing is removed.
  */
 function resolveEncryptionKey(): Buffer | null {
   const raw = process.env.PUSH_DATA_ENCRYPTION_KEY?.trim();
   if (!raw) {
     return null;
   }
-  // If provided as 64 hex characters
+  // Strictly require exactly 64 hex characters (32 bytes)
   if (/^[0-9a-fA-F]{64}$/.test(raw)) {
     return Buffer.from(raw, 'hex');
   }
-  // If provided as a 32-character string
-  if (Buffer.byteLength(raw, 'utf8') === 32) {
-    return Buffer.from(raw, 'utf8');
-  }
-  // Otherwise, derive 32-byte key using SHA-256
-  return crypto.createHash('sha256').update(raw).digest();
+  return null;
 }
 
 /**
@@ -125,34 +122,35 @@ export function encryptSubscriptionKey(plaintext: string): string {
 
 /**
  * Decrypts a stored subscription key (p256dh or auth).
+ * Strictly requires authenticated AES-256-GCM encrypted format (enc:gcm:...).
+ * Plaintext, raw:, or un-prefixed values are strictly rejected.
  */
 export function decryptSubscriptionKey(stored: string): string {
-  if (stored.startsWith('raw:')) {
-    return stored.slice(4);
+  if (!stored || !stored.startsWith('enc:gcm:')) {
+    throw new Error(
+      'Malformed or unencrypted subscription key: only authenticated AES-256-GCM records are accepted'
+    );
   }
 
-  if (stored.startsWith('enc:gcm:')) {
-    const parts = stored.split(':');
-    if (parts.length !== 5) {
-      throw new Error('Malformed encrypted subscription key format');
-    }
-    const [, , ivHex, tagHex, dataHex] = parts;
-    const key = resolveEncryptionKey();
-    if (!key) {
-      throw new Error('Cannot decrypt push subscription key: PUSH_DATA_ENCRYPTION_KEY is not configured');
-    }
-
-    const iv = Buffer.from(ivHex, 'hex');
-    const tag = Buffer.from(tagHex, 'hex');
-    const encryptedData = Buffer.from(dataHex, 'hex');
-
-    const decipher = crypto.createDecipheriv('aes-256-gcm', key, iv);
-    decipher.setAuthTag(tag);
-    const decrypted = Buffer.concat([decipher.update(encryptedData), decipher.final()]);
-
-    return decrypted.toString('utf8');
+  const parts = stored.split(':');
+  if (parts.length !== 5) {
+    throw new Error('Malformed encrypted subscription key format');
+  }
+  const [, , ivHex, tagHex, dataHex] = parts;
+  const key = resolveEncryptionKey();
+  if (!key) {
+    throw new Error(
+      'Cannot decrypt push subscription key: PUSH_DATA_ENCRYPTION_KEY is required but not configured or invalid'
+    );
   }
 
-  // Fallback for un-prefixed values (backward compatibility)
-  return stored;
+  const iv = Buffer.from(ivHex, 'hex');
+  const tag = Buffer.from(tagHex, 'hex');
+  const encryptedData = Buffer.from(dataHex, 'hex');
+
+  const decipher = crypto.createDecipheriv('aes-256-gcm', key, iv);
+  decipher.setAuthTag(tag);
+  const decrypted = Buffer.concat([decipher.update(encryptedData), decipher.final()]);
+
+  return decrypted.toString('utf8');
 }
