@@ -92,8 +92,15 @@ export function getLocalParts(
  * Converts a local wall-clock date and time (in specified IANA timezone)
  * to the exact corresponding UTC Date object.
  *
- * Uses iterative offset refinement to handle DST spring-forward (gaps)
- * and fall-back (overlaps) deterministically.
+ * DST Transition Policies:
+ * 1. Spring-forward policy (gap): If a local time does not exist because clocks
+ *    jumped forward (e.g. 02:00 -> 03:00 in America/New_York on 2026-03-08),
+ *    the scheduler safely advances forward to the next valid local time (03:00:00).
+ *    A dose scheduled at 02:30 will fire as soon as the clock enters the valid hour,
+ *    never erroneously stepping backward to 01:30.
+ * 2. Fall-back policy (overlap): When clocks fall back (e.g. 02:00 -> 01:00 in
+ *    America/New_York on 2026-11-01), the ambiguous hour occurs twice. The scheduler
+ *    deterministically resolves to exactly one occurrence (the initial occurrence).
  */
 export function localTimeToUtc(
   year: number,
@@ -107,22 +114,52 @@ export function localTimeToUtc(
     throw new Error(`Invalid or unconfirmed IANA timezone: ${String(timeZone)}`);
   }
 
-  let guessUtc = Date.UTC(year, month - 1, day, hour, minute, 0);
+  const targetMs = Date.UTC(year, month - 1, day, hour, minute, 0);
+  let guessUtc = targetMs;
 
-  for (let i = 0; i < 4; i++) {
+  let matched = false;
+  for (let i = 0; i < 6; i++) {
     const d = new Date(guessUtc);
     const local = getLocalParts(d, timeZone);
     const localMs = Date.UTC(local.year, local.month - 1, local.day, local.hour, local.minute, local.second);
-    const targetMs = Date.UTC(year, month - 1, day, hour, minute, 0);
     const diff = targetMs - localMs;
 
     if (diff === 0) {
+      matched = true;
       break;
     }
     guessUtc += diff;
   }
 
-  return new Date(guessUtc);
+  // Exact match found (standard time, DST, or fall-back overlap)
+  if (matched) {
+    return new Date(guessUtc);
+  }
+
+  // SPRING-FORWARD GAP HANDLING:
+  // If matched is false, the requested local wall-clock time does not exist
+  // because it falls inside a DST spring-forward gap.
+  // Find the smallest UTC minute timestamp where localMs >= targetMs,
+  // which lands precisely on the next valid local time after the transition.
+  let low = guessUtc - 3 * 3600 * 1000;
+  let high = guessUtc + 3 * 3600 * 1000;
+  let bestUtc = high;
+
+  while (low <= high) {
+    const mid = Math.floor((low + high) / (2 * 60 * 1000)) * (60 * 1000);
+    const d = new Date(mid);
+    const local = getLocalParts(d, timeZone);
+    const localMs = Date.UTC(local.year, local.month - 1, local.day, local.hour, local.minute, local.second);
+
+    if (localMs >= targetMs) {
+      bestUtc = mid;
+      high = mid - 60 * 1000;
+    } else {
+      low = mid + 60 * 1000;
+    }
+  }
+
+  return new Date(bestUtc);
 }
 
 /**

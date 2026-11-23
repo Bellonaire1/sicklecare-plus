@@ -90,6 +90,45 @@ describe('Deterministic Reminder Scheduler (Prompt 03AO / 03AP)', () => {
       const summerUtc = localTimeToUtc(2026, 7, 15, 8, 0, 'America/New_York');
       expect(summerUtc.toISOString()).toBe('2026-07-15T12:00:00.000Z');
     });
+
+    it('corrects nonexistent spring-forward gap times to next valid local time (Prompt 03AU)', () => {
+      // In New York on 2026-03-08, 02:00 springs forward to 03:00.
+      // 02:30 does NOT exist locally.
+      // Policy: advance forward to the next valid local time (03:00 EDT = 07:00 UTC).
+      // Must NEVER erroneously step backward to 01:30!
+      const gapUtc = localTimeToUtc(2026, 3, 8, 2, 30, 'America/New_York');
+      expect(gapUtc.toISOString()).toBe('2026-03-08T07:00:00.000Z');
+
+      const parts = getLocalParts(gapUtc, 'America/New_York');
+      expect(parts.hour).toBe(3);
+      expect(parts.minute).toBe(0);
+
+      // In London on 2026-03-29, 01:00 springs forward to 02:00 BST.
+      // 01:30 does NOT exist locally -> advances to 02:00 BST = 01:00 UTC.
+      const londonGapUtc = localTimeToUtc(2026, 3, 29, 1, 30, 'Europe/London');
+      expect(londonGapUtc.toISOString()).toBe('2026-03-29T01:00:00.000Z');
+      const londonParts = getLocalParts(londonGapUtc, 'Europe/London');
+      expect(londonParts.hour).toBe(2);
+      expect(londonParts.minute).toBe(0);
+    });
+
+    it('resolves autumn fall-back overlap to one deterministic occurrence (Prompt 03AU)', () => {
+      // In New York on 2026-11-01, 02:00 falls back to 01:00.
+      // 01:30 occurs twice.
+      // Policy: resolve to exactly one deterministic occurrence (05:30 UTC).
+      const fallBackUtc = localTimeToUtc(2026, 11, 1, 1, 30, 'America/New_York');
+      expect(fallBackUtc.toISOString()).toBe('2026-11-01T05:30:00.000Z');
+
+      // Schedule occurrences on that date must produce exactly 1 occurrence, not 2
+      const occurrences = getScheduledOccurrencesForDate(
+        '01:30',
+        'DAILY',
+        new Date('2026-11-01T12:00:00.000Z'),
+        'America/New_York'
+      );
+      expect(occurrences.length).toBe(1);
+      expect(occurrences[0].toISOString()).toBe('2026-11-01T05:30:00.000Z');
+    });
   });
 
   describe('parseTimesOfDay', () => {

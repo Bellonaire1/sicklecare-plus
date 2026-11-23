@@ -23,10 +23,9 @@ export interface DispatchSummary {
   skippedMissingTimezone: number;
   occurrencesFound: number;
   dispatched: number;
-  delivered: number; // For backward compatibility with tests/callers
   failed: number;
   suppressed: number;
-  skippedAlreadyDelivered: number;
+  skippedAlreadyDispatched: number;
   errors: string[];
 }
 
@@ -93,10 +92,9 @@ export async function runMedicationReminderDispatch(
     skippedMissingTimezone: 0,
     occurrencesFound: 0,
     dispatched: 0,
-    delivered: 0,
     failed: 0,
     suppressed: 0,
-    skippedAlreadyDelivered: 0,
+    skippedAlreadyDispatched: 0,
     errors: [],
   };
 
@@ -204,7 +202,7 @@ export async function runMedicationReminderDispatch(
             }
 
             if (existing.status === 'DISPATCHED' || existing.status === 'DELIVERED') {
-              summary.skippedAlreadyDelivered++;
+              summary.skippedAlreadyDispatched++;
               continue;
             }
 
@@ -267,7 +265,10 @@ export async function runMedicationReminderDispatch(
 
             await pushSender(pushSub, GENERIC_REMINDER_PAYLOAD);
 
-            // Item E: Status upon gateway acceptance is DISPATCHED (not DELIVERED)
+            // Delivery Honesty (Prompt 03AU):
+            // Gateway acceptance (HTTP 201) indicates message was accepted by the remote
+            // push service for routing. It does NOT confirm on-device display without client ACK.
+            // Recorded strictly as DISPATCHED.
             await prisma.medicationDeliveryLog.update({
               where: { id: deliveryRecord.id },
               data: {
@@ -278,7 +279,6 @@ export async function runMedicationReminderDispatch(
             });
 
             summary.dispatched++;
-            summary.delivered = summary.dispatched;
           } catch (err: unknown) {
             summary.failed++;
             const errorMessage = err instanceof Error ? err.message : String(err);

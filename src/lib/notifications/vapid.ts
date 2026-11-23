@@ -47,10 +47,41 @@ export function getVapidConfig(): { publicKey: string; privateKey: string; subje
 }
 
 /**
- * Indicates whether Web Push VAPID credentials are fully configured.
+ * Resolves the 32-byte encryption key for encrypting subscription keys at rest.
+ */
+function resolveEncryptionKey(): Buffer | null {
+  const raw = process.env.PUSH_DATA_ENCRYPTION_KEY?.trim();
+  if (!raw) {
+    return null;
+  }
+  // If provided as 64 hex characters
+  if (/^[0-9a-fA-F]{64}$/.test(raw)) {
+    return Buffer.from(raw, 'hex');
+  }
+  // If provided as a 32-character string
+  if (Buffer.byteLength(raw, 'utf8') === 32) {
+    return Buffer.from(raw, 'utf8');
+  }
+  // Otherwise, derive 32-byte key using SHA-256
+  return crypto.createHash('sha256').update(raw).digest();
+}
+
+/**
+ * Indicates whether subscription key encryption at rest is configured.
+ */
+export function isSubscriptionEncryptionConfigured(): boolean {
+  return resolveEncryptionKey() !== null;
+}
+
+/**
+ * Indicates whether Web Push credentials and encryption are fully configured and ready.
  */
 export function isPushConfigured(): boolean {
-  return getVapidPublicKey() !== null && getVapidPrivateKey() !== null;
+  return (
+    getVapidPublicKey() !== null &&
+    getVapidPrivateKey() !== null &&
+    isSubscriptionEncryptionConfigured()
+  );
 }
 
 /**
@@ -73,34 +104,15 @@ export function getCronSecret(): string | null {
 }
 
 /**
- * Resolves the 32-byte encryption key for encrypting subscription keys at rest.
- */
-function resolveEncryptionKey(): Buffer | null {
-  const raw = process.env.PUSH_DATA_ENCRYPTION_KEY?.trim();
-  if (!raw) {
-    return null;
-  }
-  // If provided as 64 hex characters
-  if (/^[0-9a-fA-F]{64}$/.test(raw)) {
-    return Buffer.from(raw, 'hex');
-  }
-  // If provided as a 32-character string
-  if (Buffer.byteLength(raw, 'utf8') === 32) {
-    return Buffer.from(raw, 'utf8');
-  }
-  // Otherwise, derive 32-byte key using SHA-256
-  return crypto.createHash('sha256').update(raw).digest();
-}
-
-/**
  * Encrypts a sensitive subscription key (p256dh or auth) before storing in the database.
- * If PUSH_DATA_ENCRYPTION_KEY is configured, uses AES-256-GCM.
- * Otherwise stores with a "raw:" marker.
+ * Strictly requires PUSH_DATA_ENCRYPTION_KEY. Plaintext fallback is forbidden.
  */
 export function encryptSubscriptionKey(plaintext: string): string {
   const key = resolveEncryptionKey();
   if (!key) {
-    return `raw:${plaintext}`;
+    throw new Error(
+      'Cannot encrypt push subscription key: PUSH_DATA_ENCRYPTION_KEY is required but not configured or invalid'
+    );
   }
 
   const iv = crypto.randomBytes(12);

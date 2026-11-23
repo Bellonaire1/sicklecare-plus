@@ -6,7 +6,10 @@ import {
   deleteSubscriptionSchema,
   formatZodError,
 } from '@/lib/validations';
-import { encryptSubscriptionKey } from '@/lib/notifications/vapid';
+import {
+  encryptSubscriptionKey,
+  isSubscriptionEncryptionConfigured,
+} from '@/lib/notifications/vapid';
 
 const MAX_PAYLOAD_BYTES = 16384; // 16 KB
 
@@ -51,6 +54,19 @@ export async function POST(req: Request) {
     return NextResponse.json(
       { code: 'FORBIDDEN', message: 'Only warrior accounts can register push subscriptions' },
       { status: 403 }
+    );
+  }
+
+  // Encryption Safety Gate:
+  // Subscription keys must never be accepted or stored in plaintext.
+  // Missing or invalid encryption configuration rejects registration before any database write.
+  if (!isSubscriptionEncryptionConfigured()) {
+    return NextResponse.json(
+      {
+        code: 'CONFIGURATION_ERROR',
+        message: 'Push subscription encryption is not configured on the server',
+      },
+      { status: 503 }
     );
   }
 

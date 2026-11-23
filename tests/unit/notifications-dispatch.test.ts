@@ -127,7 +127,7 @@ describe('Medication Reminder Dispatch Engine (Prompt 03AO / 03AP)', () => {
     expect(summary.success).toBe(true);
     expect(summary.dryRun).toBe(false);
     expect(summary.dispatched).toBe(1);
-    expect(summary.delivered).toBe(1);
+    expect((summary as any).delivered).toBeUndefined(); // Delivery honesty: never equate gateway transmission with device delivery
 
     // Verify sender was called with subscription and generic payload
     expect(mockSender).toHaveBeenCalledTimes(1);
@@ -175,7 +175,7 @@ describe('Medication Reminder Dispatch Engine (Prompt 03AO / 03AP)', () => {
       forceDispatch: true,
     });
 
-    expect(summary.skippedAlreadyDelivered).toBe(1);
+    expect(summary.skippedAlreadyDispatched).toBe(1);
     expect(summary.dispatched).toBe(0);
     expect(mockSender).not.toHaveBeenCalled();
   });

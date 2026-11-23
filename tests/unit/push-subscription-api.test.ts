@@ -93,16 +93,31 @@ describe('Background Medication Reminder APIs (Prompt 03AO)', () => {
       expect(data.publicKey).toBeNull();
     });
 
-    it('returns configured: true and the public key when configured', async () => {
+    it('returns configured: true and the public key when configured (Prompt 03AU)', () => {
       process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY = 'test-public-vapid-key-123';
       process.env.VAPID_PRIVATE_KEY = 'test-private-vapid-key-456';
+      process.env.PUSH_DATA_ENCRYPTION_KEY = '0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef';
+      vi.mocked(getSession).mockResolvedValue(warriorAlphaSession);
+
+      return getVapidPublicKeyRoute().then(async (res) => {
+        expect(res.status).toBe(200);
+        const data = await res.json();
+        expect(data.configured).toBe(true);
+        expect(data.publicKey).toBe('test-public-vapid-key-123');
+      });
+    });
+
+    it('returns configured: false when PUSH_DATA_ENCRYPTION_KEY is missing even if VAPID keys exist (Prompt 03AU)', async () => {
+      process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY = 'test-public-vapid-key-123';
+      process.env.VAPID_PRIVATE_KEY = 'test-private-vapid-key-456';
+      delete process.env.PUSH_DATA_ENCRYPTION_KEY;
       vi.mocked(getSession).mockResolvedValue(warriorAlphaSession);
 
       const res = await getVapidPublicKeyRoute();
       expect(res.status).toBe(200);
       const data = await res.json();
-      expect(data.configured).toBe(true);
-      expect(data.publicKey).toBe('test-public-vapid-key-123');
+      expect(data.configured).toBe(false);
+      expect(data.publicKey).toBeNull();
     });
   });
 
@@ -195,6 +210,10 @@ describe('Background Medication Reminder APIs (Prompt 03AO)', () => {
   });
 
   describe('POST & DELETE /api/notifications/push-subscription', () => {
+    beforeEach(() => {
+      process.env.PUSH_DATA_ENCRYPTION_KEY = '0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef';
+    });
+
     const validSubscriptionPayload = {
       endpoint: 'https://updates.push.services.mozilla.com/wpush/v2/abc123xyz',
       keys: {
@@ -228,7 +247,27 @@ describe('Background Medication Reminder APIs (Prompt 03AO)', () => {
       expect(res.status).toBe(403);
     });
 
+    it('rejects registration with 503 before database lookup when PUSH_DATA_ENCRYPTION_KEY is missing (Prompt 03AU)', async () => {
+      delete process.env.PUSH_DATA_ENCRYPTION_KEY;
+      vi.mocked(getSession).mockResolvedValue(warriorAlphaSession);
+
+      const req = new Request('http://localhost/api/notifications/push-subscription', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(validSubscriptionPayload),
+      });
+
+      const res = await registerSubscriptionRoute(req);
+      expect(res.status).toBe(503);
+      const data = await res.json();
+      expect(data.code).toBe('CONFIGURATION_ERROR');
+      // Must not query database or create records
+      expect(prisma.pushSubscription.findUnique).not.toHaveBeenCalled();
+      expect(prisma.pushSubscription.create).not.toHaveBeenCalled();
+    });
+
     it('validates subscription payload format (rejects non-URL endpoint)', async () => {
+      process.env.PUSH_DATA_ENCRYPTION_KEY = '0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef';
       vi.mocked(getSession).mockResolvedValue(warriorAlphaSession);
       const req = new Request('http://localhost/api/notifications/push-subscription', {
         method: 'POST',
@@ -405,7 +444,7 @@ describe('Background Medication Reminder APIs (Prompt 03AO)', () => {
       );
     });
 
-    it('rejects SSRF endpoint targets including private IPs and localhost (Prompt 03AP Item F)', async () => {
+    it('rejects SSRF endpoint targets including private IPs, localhost, and non-push hosts (Prompt 03AU)', async () => {
       vi.mocked(getSession).mockResolvedValue(warriorAlphaSession);
 
       const ssrfTargets = [
@@ -418,6 +457,9 @@ describe('Background Medication Reminder APIs (Prompt 03AO)', () => {
         'https://169.254.169.254/latest/meta-data',
         'https://internal.corp/push',
         'https://push.example.com:8443/wpush', // non-443 port
+        'https://attacker.example.org/webhook', // arbitrary external host
+        'https://google.com/webhook', // broad google.com domain (not FCM)
+        'https://storage.googleapis.com/bucket/push', // non-FCM googleapis
       ];
 
       for (const target of ssrfTargets) {
@@ -432,6 +474,34 @@ describe('Background Medication Reminder APIs (Prompt 03AO)', () => {
         const data = await res.json();
         expect(data.code).toBe('INVALID_INPUT');
         expect(data.field).toBe('endpoint');
+      }
+    });
+
+    it('accepts legitimate browser Web Push gateway endpoints (Prompt 03AU)', async () => {
+      vi.mocked(getSession).mockResolvedValue(warriorAlphaSession);
+      vi.mocked(prisma.pushSubscription.findUnique).mockResolvedValue(null);
+      vi.mocked(prisma.pushSubscription.create).mockResolvedValue({
+        id: 'sub-ok',
+      } as any);
+
+      const legitimateEndpoints = [
+        'https://fcm.googleapis.com/fcm/send/sample-token',
+        'https://updates.push.services.mozilla.com/wpush/v2/sample-token',
+        'https://web.push.apple.com/sample-token',
+        'https://db5.notify.windows.com/sample-token',
+      ];
+
+      for (const endpoint of legitimateEndpoints) {
+        const req = new Request('http://localhost/api/notifications/push-subscription', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ ...validSubscriptionPayload, endpoint }),
+        });
+
+        const res = await registerSubscriptionRoute(req);
+        expect(res.status).toBe(200);
+        const data = await res.json();
+        expect(data.success).toBe(true);
       }
     });
 

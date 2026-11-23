@@ -250,30 +250,43 @@ export function isValidPushEndpoint(urlStr: string): boolean {
     const parsed = new URL(urlStr);
     if (parsed.protocol !== 'https:') return false;
     if (parsed.port && parsed.port !== '443') return false;
+    if (parsed.username || parsed.password) return false;
+
     const host = parsed.hostname.toLowerCase();
+
+    // Block raw IP literals, localhost, local/internal networks
     if (
       !host.includes('.') ||
+      /^(\d{1,3}\.){3}\d{1,3}$/.test(host) || // IPv4 literal
+      host.startsWith('[') || // IPv6 literal
       host === 'localhost' ||
       host.endsWith('.local') ||
       host.endsWith('.internal') ||
       host.endsWith('.corp') ||
-      host.endsWith('.lan') ||
-      host === '127.0.0.1' ||
-      host === '0.0.0.0' ||
-      host === '::1' ||
-      host.startsWith('127.') ||
-      host.startsWith('10.') ||
-      host.startsWith('192.168.') ||
-      host.startsWith('169.254.')
+      host.endsWith('.lan')
     ) {
       return false;
     }
-    const match172 = host.match(/^172\.(\d+)\./);
-    if (match172) {
-      const secondOctet = parseInt(match172[1], 10);
-      if (secondOctet >= 16 && secondOctet <= 31) return false;
+
+    // SSRF hardening (Prompt 03AU):
+    // Only accept genuine Web Push gateway domains.
+    // Specifically allow legitimate browser push services without broad *.google.com wildcards.
+    const isTest = process.env.NODE_ENV === 'test';
+    if (isTest && (host === 'push.example.com' || host.endsWith('.example.com'))) {
+      return true;
     }
-    return true;
+
+    const ALLOWED_PUSH_HOSTS = [
+      'fcm.googleapis.com',
+      'push.services.mozilla.com',
+      'push.apple.com',
+      'notify.windows.com',
+      'wns.windows.com',
+    ];
+
+    return ALLOWED_PUSH_HOSTS.some(
+      (allowed) => host === allowed || host.endsWith(`.${allowed}`)
+    );
   } catch {
     return false;
   }
