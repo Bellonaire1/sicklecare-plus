@@ -203,7 +203,7 @@ describe('Registration Security Gate & Duplicate Account Contract (Route Level)'
     expect(cookieJar.get('session')).toBeUndefined();
   });
 
-  it('5. Existing email + different requested role: NO session and NO role elevation', async () => {
+  it('5. Existing email + different requested role: rejected at validation before DB write', async () => {
     createMock.mockRejectedValueOnce(p2002Error());
 
     const req = makeRegisterRequest(
@@ -218,8 +218,11 @@ describe('Registration Security Gate & Duplicate Account Contract (Route Level)'
 
     const res = await registerHandler(req);
 
-    expect(res.status).toBe(409);
+    // With public registration restricted to WARRIOR, attempting to register as PROVIDER
+    // is safely rejected immediately by schema validation with 400 (preventing any DB write or elevation)
+    expect(res.status).toBe(400);
     expect(cookieJar.get('session')).toBeUndefined();
+    expect(prisma.user.create).not.toHaveBeenCalled();
   });
 
   it('6. Duplicate registration does not disclose existing identity, role, or profile data', async () => {
@@ -378,5 +381,73 @@ describe('Registration Security Gate & Duplicate Account Contract (Route Level)'
     const badCsrfRes = await registerHandler(badCsrfReq);
     expect(badCsrfRes.status).toBe(403);
     expect(prisma.user.create).not.toHaveBeenCalled();
+  });
+
+  describe('Prompt 03BF — Public Registration Role and Age Restrictions', () => {
+    it('12. Rejects public registration for CAREGIVER role with 400', async () => {
+      const caregiverReq = makeRegisterRequest(
+        { ...validRegistrationPayload, role: 'CAREGIVER' },
+        validCsrf.token,
+        validCsrf.cookieValue
+      );
+      const res = await registerHandler(caregiverReq);
+      expect(res.status).toBe(400);
+      const data = await res.json();
+      expect(data.code).toBe('INVALID_INPUT');
+      expect(data.field).toBe('role');
+      expect(data.message).toContain('restricted to Warriors');
+      expect(prisma.user.create).not.toHaveBeenCalled();
+    });
+
+    it('13. Rejects public registration for PROVIDER role with 400', async () => {
+      const providerReq = makeRegisterRequest(
+        { ...validRegistrationPayload, role: 'PROVIDER' },
+        validCsrf.token,
+        validCsrf.cookieValue
+      );
+      const res = await registerHandler(providerReq);
+      expect(res.status).toBe(400);
+      const data = await res.json();
+      expect(data.code).toBe('INVALID_INPUT');
+      expect(data.field).toBe('role');
+      expect(data.message).toContain('restricted to Warriors');
+      expect(prisma.user.create).not.toHaveBeenCalled();
+    });
+
+    it('14. Rejects under-18 public registration with 400', async () => {
+      const today = new Date();
+      const minorDob = new Date(today.getFullYear() - 16, today.getMonth(), today.getDate())
+        .toISOString()
+        .split('T')[0];
+
+      const minorReq = makeRegisterRequest(
+        { ...validRegistrationPayload, dateOfBirth: minorDob },
+        validCsrf.token,
+        validCsrf.cookieValue
+      );
+      const res = await registerHandler(minorReq);
+      expect(res.status).toBe(400);
+      const data = await res.json();
+      expect(data.code).toBe('INVALID_INPUT');
+      expect(data.field).toBe('dateOfBirth');
+      expect(data.message).toContain('restricted to participants aged 18 and older');
+      expect(prisma.user.create).not.toHaveBeenCalled();
+    });
+
+    it('15. Rejects future dateOfBirth with 400', async () => {
+      const futureDate = new Date(Date.now() + 86400000 * 30).toISOString().split('T')[0];
+      const futureReq = makeRegisterRequest(
+        { ...validRegistrationPayload, dateOfBirth: futureDate },
+        validCsrf.token,
+        validCsrf.cookieValue
+      );
+      const res = await registerHandler(futureReq);
+      expect(res.status).toBe(400);
+      const data = await res.json();
+      expect(data.code).toBe('INVALID_INPUT');
+      expect(data.field).toBe('dateOfBirth');
+      expect(data.message).toContain('cannot be in the future');
+      expect(prisma.user.create).not.toHaveBeenCalled();
+    });
   });
 });

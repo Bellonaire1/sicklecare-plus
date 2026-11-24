@@ -700,7 +700,7 @@ function AuthFormContent() {
                     {fieldErrors.dateOfBirth}
                   </span>
                 ) : (
-                  <span id="reg-dob-hint" className="auth-input-hint">Collected for age verification only</span>
+                  <span id="reg-dob-hint" className="auth-input-hint">Participants must be aged 18 or older for this testing cohort</span>
                 )}
               </div>
 
@@ -720,8 +720,8 @@ function AuthFormContent() {
                     onChange={handleRegFieldChange('role')}
                   >
                     <option value="WARRIOR">Warrior — I live with sickle cell disease</option>
-                    <option value="CAREGIVER">Caregiver — I support someone with sickle cell</option>
-                    <option value="PROVIDER">Healthcare Provider — I am a clinician or nurse</option>
+                    <option value="CAREGIVER" disabled>Caregiver (Invitation only — verification required)</option>
+                    <option value="PROVIDER" disabled>Healthcare Provider (Institutional verification required)</option>
                   </select>
                 </div>
                 {fieldErrors.role ? (
@@ -729,7 +729,7 @@ function AuthFormContent() {
                     {fieldErrors.role}
                   </span>
                 ) : (
-                  <span id="reg-role-hint" className="auth-input-hint">Your role determines which features are available to you</span>
+                  <span id="reg-role-hint" className="auth-input-hint">Public registration is limited to Warriors during external testing</span>
                 )}
               </div>
 

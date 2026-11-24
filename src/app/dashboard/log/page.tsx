@@ -95,8 +95,9 @@ export default function LogPage() {
   }, []);
 
   const buildEntries = useCallback(async (): Promise<LogItem[]> => {
+    const activeOwnerId = userId || undefined;
     const [pending, serverCrisis, serverSymptom, serverHydration] = await Promise.all([
-      getPendingHealthLogs(),
+      getPendingHealthLogs(activeOwnerId),
       fetch('/api/crisis-logs').then((r) => (r.ok ? r.json() : [])),
       fetch('/api/symptom-logs').then((r) => (r.ok ? r.json() : [])),
       fetch('/api/hydration-logs').then((r) => (r.ok ? r.json() : [])),
@@ -130,7 +131,7 @@ export default function LogPage() {
     }
 
     return [...pending.map(pendingToItem), ...serverItems];
-  }, [pendingToItem]);
+  }, [pendingToItem, userId]);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);

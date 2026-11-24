@@ -12,7 +12,7 @@ import {
   saveLocalMedicalId,
   clearLocalMedicalId,
 } from '@/lib/offline/medicalId';
-import { setActiveUserId } from '@/lib/offline/healthLogs';
+import { setActiveUserId, countPendingHealthLogs, clearLocalHealthLogs } from '@/lib/offline/healthLogs';
 import '../screens.css';
 
 interface EmergencyContact {
@@ -186,11 +186,22 @@ export default function ProfilePage() {
     try {
       const res = await fetch('/api/users/me', { method: 'DELETE' });
       if (res.ok) {
+        // Clear local Medical ID and local queued health logs for this user
+        const warriorId = profile?.id;
         setActiveUserId(null);
-        const clearResult = await clearLocalMedicalId(profile?.id);
-        if (!clearResult.success) {
-          console.error('Failed to clear offline medical ID cache on account deletion:', clearResult.error);
+
+        const [medIdClear, logsClear] = await Promise.all([
+          clearLocalMedicalId(warriorId),
+          clearLocalHealthLogs(warriorId),
+        ]);
+
+        if (!medIdClear.success) {
+          console.error('Failed to clear offline medical ID cache on account deletion:', medIdClear.error);
         }
+        if (!logsClear.success) {
+          console.error('Failed to clear offline health logs on account deletion:', logsClear.error);
+        }
+
         router.push('/auth?mode=register');
       } else {
         const data = await res.json();
@@ -204,8 +215,19 @@ export default function ProfilePage() {
   };
 
   const handleLogout = async () => {
+    const warriorId = profile?.id;
+    // Check if unsynced health records exist locally before logging out
+    const unsyncedCount = await countPendingHealthLogs(warriorId);
+    if (unsyncedCount > 0) {
+      const proceed = window.confirm(
+        `You have ${unsyncedCount} unsynced health record(s) saved on this device. They will be safely preserved on this device and will sync the next time you sign in to this account. Sign out now?`
+      );
+      if (!proceed) return;
+    }
+
     setActiveUserId(null);
-    const clearResult = await clearLocalMedicalId(profile?.id);
+    // Clear in-memory active user context. Do NOT delete pending health logs on logout — preserve them for recovery.
+    const clearResult = await clearLocalMedicalId(warriorId);
     if (!clearResult.success) {
       console.error('Failed to clear offline medical ID cache on logout:', clearResult.error);
     }

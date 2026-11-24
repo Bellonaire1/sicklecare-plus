@@ -6,6 +6,8 @@ import {
   savePendingHealthLog,
   getPendingHealthLogs,
   removePendingHealthLog,
+  getActiveUserId,
+  setActiveUserId,
   PendingHealthLog,
 } from '@/lib/offline/healthLogs';
 import { claimPendingSync, releasePendingSync, SYNC_RESULT_EVENT } from '@/lib/offline/sync';
@@ -165,11 +167,16 @@ export default function MedicationsPage(): React.JSX.Element {
     let isSubscribed = true;
 
     const runFetch = async () => {
+      let currentUserId: string | null = null;
       try {
         const meRes = await fetch('/api/auth/me');
         if (isSubscribed && meRes.ok) {
           const me = await meRes.json();
           setRole(me.role || 'WARRIOR');
+          if (me.id) {
+            currentUserId = me.id;
+            setActiveUserId(me.id);
+          }
         }
 
         const res = await fetch('/api/medications');
@@ -184,7 +191,9 @@ export default function MedicationsPage(): React.JSX.Element {
       }
 
       try {
-        const pending = await getPendingHealthLogs();
+        // Scope pending logs strictly to the active authenticated warrior to avoid cross-user data exposure
+        const activeId = currentUserId || getActiveUserId() || undefined;
+        const pending = await getPendingHealthLogs(activeId);
         if (isSubscribed) {
           const medPending = pending.filter((p) => p.type === 'MEDICATION_LOG');
           setPendingLogs(medPending);
@@ -718,7 +727,7 @@ export default function MedicationsPage(): React.JSX.Element {
           <span aria-hidden="true">🔔</span> In-App Reminder Status &amp; Background Alerts
         </h3>
         <p className="meds-reminder-desc">
-          Due dose alerts are surfaced inside Sickle Care+ while your application is active. Background push notifications to a locked or closed device require server push infrastructure.
+          Due dose alerts are surfaced inside Sickle Care+ while your application is active. Background push notifications to a locked or closed device depend on network availability and browser background processing, and cannot guarantee delivery.
         </p>
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginTop: '8px' }}>
@@ -990,7 +999,8 @@ export default function MedicationsPage(): React.JSX.Element {
               {medications.map((med) => {
                 const logsCount = med.logs ? med.logs.length : 0;
                 const takenCount = med.logs ? med.logs.filter((l) => l.status === 'TAKEN').length : 0;
-                const adherencePct = logsCount > 0 ? Math.round((takenCount / logsCount) * 100) : 0;
+                const skippedCount = med.logs ? med.logs.filter((l) => l.status === 'SKIPPED').length : 0;
+                const snoozedCount = med.logs ? med.logs.filter((l) => l.status === 'SNOOZED').length : 0;
 
                 return (
                   <div key={med.id} className="med-card">
@@ -1009,12 +1019,23 @@ export default function MedicationsPage(): React.JSX.Element {
                       </div>
 
                       <div style={{ textAlign: 'right' }}>
-                        <span style={{ fontSize: '13px', color: 'var(--color-roles-on-surface-variant)' }}>
-                          Adherence:
+                        <span style={{ fontSize: '12px', color: 'var(--color-roles-on-surface-variant)', display: 'block' }}>
+                          Recorded Activity:
                         </span>
-                        <div style={{ fontSize: '18px', fontWeight: 700, color: 'var(--color-roles-primary)' }}>
-                          {logsCount > 0 ? `${adherencePct}%` : 'New'}
-                        </div>
+                        {logsCount > 0 ? (
+                          <div style={{ fontSize: '13px', color: 'var(--color-roles-on-surface)', marginTop: '2px' }}>
+                            <span style={{ fontWeight: 700, color: 'var(--color-roles-primary)' }}>{takenCount} Taken</span>
+                            {skippedCount > 0 && <span style={{ marginLeft: '4px' }}>• {skippedCount} Skipped</span>}
+                            {snoozedCount > 0 && <span style={{ marginLeft: '4px' }}>• {snoozedCount} Snoozed</span>}
+                            <span style={{ display: 'block', fontSize: '11px', color: 'var(--color-roles-on-surface-variant)', marginTop: '2px' }}>
+                              ({logsCount} recent log{logsCount === 1 ? '' : 's'})
+                            </span>
+                          </div>
+                        ) : (
+                          <span style={{ fontSize: '13px', fontWeight: 600, color: 'var(--color-roles-on-surface-variant)' }}>
+                            No entries yet
+                          </span>
+                        )}
                       </div>
                     </div>
 
@@ -1039,7 +1060,7 @@ export default function MedicationsPage(): React.JSX.Element {
                           setHistoryMedId(historyMedId === med.id ? null : med.id);
                         }}
                       >
-                        📋 {historyMedId === med.id ? 'Hide History' : 'Adherence History'}
+                        📋 {historyMedId === med.id ? 'Hide History' : 'Activity History'}
                       </button>
                       <button
                         type="button"
@@ -1053,9 +1074,14 @@ export default function MedicationsPage(): React.JSX.Element {
                     {/* Inline History Display */}
                     {historyMedId === med.id && (
                       <div style={{ marginTop: '12px', borderTop: '1px solid var(--color-roles-surface-container-highest)', paddingTop: '10px' }}>
-                        <h3 style={{ fontSize: '14px', margin: '0 0 8px 0' }}>Recent Dose History</h3>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
+                          <h3 style={{ fontSize: '14px', margin: 0 }}>Recent Recorded Activity</h3>
+                          <span style={{ fontSize: '11px', color: 'var(--color-roles-on-surface-variant)' }}>
+                            Showing up to {Math.min(med.logs?.length || 0, 20)} recent entries (not a scheduled adherence rate)
+                          </span>
+                        </div>
                         {med.logs && med.logs.length > 0 ? (
-                          med.logs.slice(0, 10).map((l) => (
+                          med.logs.slice(0, 20).map((l) => (
                             <div key={l.id} className="med-history-item">
                               <div>
                                 <span style={{ fontWeight: 600 }}>{l.status}</span>

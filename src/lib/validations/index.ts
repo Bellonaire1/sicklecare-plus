@@ -33,12 +33,42 @@ export const registerSchema = z.object({
   firstName: z.string().optional(),
   middleName: z.string().optional(),
   lastName: z.string().optional(),
-  role: z.enum(['WARRIOR', 'CAREGIVER', 'PROVIDER']),
+  role: z
+    .enum(['WARRIOR', 'CAREGIVER', 'PROVIDER'])
+    .refine((r) => r === 'WARRIOR', {
+      message: 'Public registration is currently restricted to Warriors. Caregiver and Provider accounts require invitation and institutional verification.',
+    }),
   dateOfBirth: z
     .string()
     .min(1, 'Missing required fields')
     .refine((val) => !isNaN(Date.parse(val)), {
       message: 'Invalid date format',
+    })
+    .refine((val) => {
+      const dob = new Date(val);
+      const now = new Date();
+      return dob <= now;
+    }, {
+      message: 'Date of birth cannot be in the future',
+    })
+    .refine((val) => {
+      const dob = new Date(val);
+      const minDate = new Date('1900-01-01');
+      return dob >= minDate;
+    }, {
+      message: 'Please enter a valid date of birth',
+    })
+    .refine((val) => {
+      const dob = new Date(val);
+      const today = new Date();
+      let age = today.getFullYear() - dob.getFullYear();
+      const m = today.getMonth() - dob.getMonth();
+      if (m < 0 || (m === 0 && today.getDate() < dob.getDate())) {
+        age--;
+      }
+      return age >= 18;
+    }, {
+      message: 'Public registration is restricted to participants aged 18 and older for the current external test cohort.',
     }),
 });
 

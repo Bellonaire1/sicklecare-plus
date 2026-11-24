@@ -142,12 +142,47 @@ export async function getPendingHealthLogs(ownerId?: string): Promise<PendingHea
 }
 
 /**
- * Returns any legacy records that were enqueued without an ownerId.
- * Preserves them for inspection/recovery without automatic upload.
+ * Clears pending offline health logs from IndexedDB.
+ * If warriorId is provided, ONLY deletes logs owned by that specific warrior.
+ * Returns honest status reporting whether cleanup succeeded.
  */
-export async function getLegacyUnownedHealthLogs(): Promise<PendingHealthLog[]> {
-  const db = await getDB();
-  if (!db) return [];
-  const all = await db.getAll('syncQueue');
-  return all.filter((entry) => isHealthLogType(entry.type) && !entry.ownerId) as PendingHealthLog[];
+export async function clearLocalHealthLogs(
+  warriorId?: string
+): Promise<{ success: boolean; clearedCount: number; error?: string }> {
+  try {
+    const db = await getDB();
+    if (!db) {
+      return { success: true, clearedCount: 0 };
+    }
+
+    if (!warriorId) {
+      // General purge if no user specified
+      const all = await db.getAll('syncQueue');
+      await db.clear('syncQueue');
+      return { success: true, clearedCount: all.length };
+    }
+
+    // Owner-scoped removal: delete only the specific warrior's records
+    const all = await db.getAll('syncQueue');
+    const userLogs = all.filter((entry) => entry.ownerId === warriorId);
+    for (const log of userLogs) {
+      await db.delete('syncQueue', log.id);
+    }
+    return { success: true, clearedCount: userLogs.length };
+  } catch (err) {
+    const message = err instanceof Error ? err.message : 'Failed to clear local health logs';
+    return { success: false, clearedCount: 0, error: message };
+  }
+}
+
+/**
+ * Returns the count of pending health logs owned by a specific warrior.
+ */
+export async function countPendingHealthLogs(warriorId?: string): Promise<number> {
+  try {
+    const logs = await getPendingHealthLogs(warriorId);
+    return logs.length;
+  } catch {
+    return 0;
+  }
 }

@@ -143,7 +143,7 @@ describe('Medications UI, In-App Reminders & Export/Erasure Safety', () => {
 
     expect(container.textContent).toContain('In-App Reminder Status');
     expect(container.textContent).toContain(
-      'Due dose alerts are surfaced inside Sickle Care+ while your application is active. Background push notifications to a locked or closed device require server push infrastructure.',
+      'Due dose alerts are surfaced inside Sickle Care+ while your application is active. Background push notifications to a locked or closed device depend on network availability and browser background processing, and cannot guarantee delivery.',
     );
   });
 
