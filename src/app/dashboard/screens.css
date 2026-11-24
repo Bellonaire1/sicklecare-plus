@@ -66,6 +66,10 @@
 .log-tab-btn {
   flex: 1;
   padding: 10px 8px;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   border: none;
   border-radius: 8px;
   background: transparent;
@@ -74,6 +78,7 @@
   font-size: var(--typography-label-large-fontsize);
   font-weight: var(--typography-label-large-fontweight);
   cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
 }
 
 .log-tab-btn:hover {
@@ -437,10 +442,10 @@
   border: 1px solid var(--color-roles-primary);
   border-left: 5px solid var(--color-roles-primary);
   border-radius: 8px;
-  padding: 14px 16px;
+  padding: 10px 14px;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 6px;
 }
 
 .meds-reminder-banner--due {
@@ -471,15 +476,25 @@
   color: var(--color-roles-on-primary);
   border: none;
   border-radius: 6px;
-  padding: 6px 12px;
-  font-size: 13px;
+  padding: 10px 16px;
+  font-size: 14px;
   font-weight: 600;
   cursor: pointer;
-  min-height: 36px;
+  min-height: 44px;
+  min-width: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: opacity 0.15s ease, background-color 0.15s ease;
 }
 
-.meds-permission-btn:hover {
+.meds-permission-btn:hover:not(:disabled) {
   opacity: 0.9;
+}
+
+.meds-permission-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
 }
 
 .med-card {
@@ -541,14 +556,24 @@
   border: 1px solid var(--color-roles-surface-container-highest);
   color: var(--color-roles-on-surface);
   border-radius: 6px;
-  padding: 6px 12px;
+  padding: 8px 14px;
   font-size: 13px;
+  font-weight: 500;
   cursor: pointer;
-  min-height: 36px;
+  min-height: 44px;
+  min-width: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 
-.med-btn-sm:hover {
+.med-btn-sm:hover:not(:disabled) {
   background-color: var(--color-roles-surface-container-high);
+}
+
+.med-btn-sm:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
 }
 
 .med-btn-sm--danger {
@@ -556,7 +581,7 @@
   border-color: var(--color-roles-error);
 }
 
-.med-btn-sm--danger:hover {
+.med-btn-sm--danger:hover:not(:disabled) {
   background-color: #FFDAD6;
 }
 
@@ -644,11 +669,15 @@
 .dose-action-btn {
   border: none;
   border-radius: 6px;
-  padding: 8px 12px;
+  padding: 8px 14px;
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
-  min-height: 40px;
+  min-height: 44px;
+  min-width: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .dose-action-btn--take {
@@ -683,4 +712,47 @@
   padding: 2px 6px;
   border-radius: 4px;
   font-weight: 700;
+}
+
+@media (max-width: 480px) {
+  .log-tabs {
+    gap: 4px;
+    padding-bottom: 6px;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    flex-wrap: nowrap;
+  }
+
+  .log-tab-btn {
+    font-size: 12px;
+    padding: 8px 8px;
+    white-space: nowrap;
+    flex: 0 0 auto;
+    min-height: 44px;
+    min-width: 44px;
+  }
+
+  .dose-card {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .dose-actions {
+    width: 100%;
+    justify-content: flex-start;
+    padding-right: 60px;
+    /* Ensure dose action buttons don't clip under right-floating SOS */
+  }
+
+  .dose-action-btn {
+    flex: 1;
+    min-width: 44px;
+  }
+
+  .med-actions-row {
+    width: 100%;
+    padding-right: 60px;
+    /* Clearance for floating SOS button */
+  }
 }

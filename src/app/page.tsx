@@ -12,6 +12,25 @@ export default function MarketingPage() {
   const [menuOpen, setMenuOpen] = useState(false);
 
   useEffect(() => {
+    // If user has an active session, redirect directly to dashboard
+    let isMounted = true;
+    if (typeof window !== 'undefined' && typeof fetch === 'function') {
+      fetch('/api/auth/me')
+        .then((res) => {
+          if (res && res.ok && isMounted) {
+            window.location.replace('/dashboard');
+          }
+        })
+        .catch(() => {
+          // Unauthenticated or offline; keep marketing view visible
+        });
+    }
+    return () => {
+      isMounted = false;
+    };
+  }, []);
+
+  useEffect(() => {
     // Reflect the conditional content in the header title
     if (currentView === 'home') {
       document.title = 'Sickle Care+ | AI-Assisted Sickle Cell Management';

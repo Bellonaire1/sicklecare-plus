@@ -164,9 +164,9 @@ function WarriorHome({ user, onVerified }: { user: UserData; onVerified: () => v
       <EmailVerificationBlock user={user} onVerified={onVerified} />
 
       {/* Summary Cards Row */}
-      <div style={{ 
-        display: 'grid', 
-        gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', 
+      <div style={{
+        display: 'grid',
+        gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))',
         gap: 'var(--spacing-collection-medium-spacing)',
         marginTop: 'var(--spacing-collection-large-spacing)'
       }}>
@@ -211,13 +211,15 @@ function WarriorHome({ user, onVerified }: { user: UserData; onVerified: () => v
         </div>
         <div style={{
           display: 'flex',
+          flexWrap: 'wrap',
           gap: 'var(--spacing-collection-medium-spacing)',
-          marginTop: 'var(--spacing-collection-small-spacing)'
+          marginTop: 'var(--spacing-collection-small-spacing)',
+          justifyContent: 'center',
         }}>
-          <Link href="/dashboard/log?tab=hydration" className="sc-btn sc-btn--primary" type="button">
+          <Link href="/dashboard/log?tab=hydration" className="sc-btn sc-btn--primary" style={{ minHeight: '44px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>
             Log Hydration
           </Link>
-          <Link href="/dashboard/log?tab=symptom" className="sc-btn sc-btn--outline" type="button">
+          <Link href="/dashboard/log?tab=symptom" className="sc-btn sc-btn--outline" style={{ minHeight: '44px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>
             Log Symptom
           </Link>
         </div>

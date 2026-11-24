@@ -123,57 +123,114 @@
   flex: 1;
   overflow-y: auto;
   padding: var(--spacing-collection-base-spacing-2);
-  padding-bottom: 80px; /* Space for bottom nav and SOS button */
+  padding-bottom: calc(140px + env(safe-area-inset-bottom, 0px)); /* Space for bottom nav and SOS button clearance */
 }
 
-/* Bottom Tab Navigation */
+/* Bottom Tab Navigation — Mobile-first, polished, Material Design 3 */
 .bottom-nav {
   position: fixed;
   bottom: 0;
   left: 0;
   right: 0;
-  height: 60px;
   background-color: var(--color-roles-surface-container-high);
+  border-top: 1px solid var(--color-roles-surface-container-highest);
+  box-shadow: var(--effect-soft-shadow);
   display: flex;
   justify-content: space-around;
   align-items: center;
-  box-shadow: var(--effect-soft-shadow);
+  padding-top: var(--spacing-collection-extra-extra-small-spacing-2);
+  padding-bottom: max(var(--spacing-collection-extra-small-spacing), env(safe-area-inset-bottom, 0px));
+  min-height: calc(64px + env(safe-area-inset-bottom, 0px));
+  box-sizing: border-box;
   z-index: 10;
 }
 
-.nav-item {
-  text-decoration: none;
-  color: var(--color-roles-on-surface-variant);
-  font-family: var(--typography-label-medium-fontfamily);
-  font-size: var(--typography-label-medium-fontsize);
-  font-weight: var(--typography-label-medium-fontweight);
-  line-height: var(--typography-label-medium-lineheight);
-  letter-spacing: var(--typography-label-medium-letterspacing);
+.bottom-nav .nav-item,
+.bottom-nav a.nav-item {
+  flex: 1 1 0;
+  max-width: 80px;
+  min-height: 48px;
+  min-width: 44px;
   display: flex;
   flex-direction: column;
   align-items: center;
+  justify-content: center;
+  gap: var(--spacing-collection-extra-extra-small-spacing-2);
+  padding: var(--spacing-collection-extra-extra-small-spacing-2) var(--spacing-collection-extra-extra-small-spacing-2);
+  text-decoration: none;
+  color: var(--color-roles-on-surface-variant);
+  transition: color 0.15s ease-in-out, background-color 0.15s ease-in-out;
+  border-radius: var(--spacing-collection-small-spacing);
+  -webkit-tap-highlight-color: transparent;
+  box-sizing: border-box;
 }
 
-.nav-item:hover, .nav-item:focus {
+.nav-item-indicator {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 28px;
+  border-radius: 14px;
+  background-color: transparent;
+  color: inherit;
+  transition: background-color 0.15s ease-in-out, color 0.15s ease-in-out;
+}
+
+.nav-item-icon {
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+  display: block;
+}
+
+.nav-item-label {
+  font-family: var(--typography-label-small-fontfamily, var(--font-family-base, 'DM Sans'));
+  font-size: var(--typography-label-small-fontsize, 0.6875rem);
+  font-weight: var(--typography-label-small-fontweight, 500);
+  line-height: var(--typography-label-small-lineheight, 1rem);
+  letter-spacing: var(--typography-label-small-letterspacing, -0.088px);
+  text-align: center;
+  white-space: nowrap;
+  color: inherit;
+}
+
+.bottom-nav .nav-item:hover {
   color: var(--color-roles-primary);
 }
 
-.nav-item--active {
+.bottom-nav .nav-item:focus-visible {
+  outline: 2px solid var(--color-roles-primary);
+  outline-offset: -2px;
+}
+
+.bottom-nav .nav-item--active {
   color: var(--color-roles-primary);
+}
+
+.bottom-nav .nav-item--active .nav-item-indicator {
+  background-color: var(--color-roles-primary-container);
+  color: var(--color-roles-on-primary-container);
+}
+
+.bottom-nav .nav-item--active .nav-item-label {
   font-weight: 700;
+  color: var(--color-roles-primary);
 }
 
-/* SOS Button - Fixed, persistently reachable, high contrast */
+/* SOS Button - Fixed, persistently reachable, high contrast, above bottom nav */
 .sos-button {
   position: fixed;
-  bottom: 80px; /* Above bottom nav */
+  bottom: calc(76px + env(safe-area-inset-bottom, 0px));
   right: var(--spacing-collection-base-spacing-2);
   background-color: var(--color-roles-error);
   color: var(--color-roles-on-error);
   border: none;
   border-radius: 50%;
-  width: 60px;
-  height: 60px;
+  width: 56px;
+  height: 56px;
+  min-width: 44px;
+  min-height: 44px;
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -181,6 +238,17 @@
   box-shadow: var(--effect-medium-shadow);
   cursor: pointer;
   z-index: 20;
+  transition: transform 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+}
+
+.sos-button:hover {
+  box-shadow: var(--effect-hard-shadow);
+  transform: scale(1.04);
+}
+
+.sos-button:focus-visible {
+  outline: 3px solid var(--color-roles-error);
+  outline-offset: 3px;
 }
 
 .sos-button span {
@@ -192,7 +260,8 @@
 }
 
 .sos-icon {
-  font-size: 24px;
+  font-size: 22px;
+  line-height: 1;
 }
 
 /* ==========================================
@@ -201,7 +270,7 @@
 @media (max-width: 480px) {
   .dashboard-content {
     padding: var(--spacing-collection-small-spacing);
-    padding-bottom: 80px;
+    padding-bottom: calc(150px + env(safe-area-inset-bottom, 0px));
   }
 
   .dashboard-content .text-headline {
@@ -210,6 +279,13 @@
 
   .dashboard-content .sc-card {
     padding: var(--spacing-collection-base-spacing-2);
+  }
+
+  .sos-button {
+    bottom: calc(72px + env(safe-area-inset-bottom, 0px));
+    right: 12px;
+    width: 52px;
+    height: 52px;
   }
 }
 
@@ -226,7 +302,15 @@
 
   .dashboard-content {
     padding: var(--spacing-collection-large-spacing) 40px;
-    padding-bottom: 80px;
+    padding-bottom: calc(140px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .bottom-nav {
+    max-width: 1200px;
+    left: 50%;
+    transform: translateX(-50%);
+    border-left: 1px solid var(--color-roles-surface-container-highest);
+    border-right: 1px solid var(--color-roles-surface-container-highest);
   }
 
   .sos-button {
@@ -246,17 +330,19 @@
 }
 
 /* ==========================================
-   Touch devices — larger hit targets
+   Touch devices — touch target enforcement
    ========================================== */
 @media (hover: none) and (pointer: coarse) {
-  .nav-item {
-    padding: 12px 0;
+  .bottom-nav .nav-item,
+  .bottom-nav a.nav-item {
+    padding: var(--spacing-collection-extra-extra-small-spacing-2) var(--spacing-collection-extra-extra-small-spacing-2);
     min-height: 48px;
+    min-width: 44px;
   }
 
   .sos-button {
-    width: 64px;
-    height: 64px;
+    width: 60px;
+    height: 60px;
   }
 }
 

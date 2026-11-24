@@ -194,6 +194,9 @@ export default function MedicationsPage(): React.JSX.Element {
       }
 
       if (typeof window !== 'undefined') {
+        if ('Notification' in window) {
+          setNotificationPermission(Notification.permission);
+        }
         const supported =
           'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
         if (isSubscribed) setPushSupported(supported);
@@ -211,6 +214,8 @@ export default function MedicationsPage(): React.JSX.Element {
             const vapidData = await vapidRes.json();
             setServerVapidConfigured(Boolean(vapidData.configured));
             setServerVapidKey(vapidData.publicKey || null);
+          } else if (isSubscribed) {
+            setServerVapidConfigured(false);
           }
 
           if (isSubscribed && prefRes.ok) {
@@ -222,12 +227,19 @@ export default function MedicationsPage(): React.JSX.Element {
           }
 
           if (supported && 'serviceWorker' in navigator) {
-            const reg = await navigator.serviceWorker.ready;
-            const sub = await reg.pushManager.getSubscription();
-            if (isSubscribed) setBackgroundSubscribed(Boolean(sub));
+            const regPromise = navigator.serviceWorker.ready;
+            const timeoutPromise = new Promise<null>((resolve) => setTimeout(() => resolve(null), 3000));
+            const reg = await Promise.race([regPromise, timeoutPromise]);
+            if (reg && isSubscribed) {
+              const sub = await reg.pushManager.getSubscription();
+              if (isSubscribed) setBackgroundSubscribed(Boolean(sub));
+            }
           }
         } catch {
-          // Ignore offline / fetch failures
+          // Gracefully handle offline / fetch failures without blocking page
+          if (isSubscribed) {
+            setServerVapidConfigured((prev) => (prev === null ? false : prev));
+          }
         }
       }
     };
@@ -349,7 +361,23 @@ export default function MedicationsPage(): React.JSX.Element {
       showNotice('warning', 'Background push notifications are not supported on this device/browser.');
       return;
     }
-    if (!serverVapidKey) {
+    let activeKey = serverVapidKey;
+    if (!activeKey) {
+      try {
+        const vapidRes = await fetch('/api/notifications/vapid-public-key');
+        if (vapidRes.ok) {
+          const vapidData = await vapidRes.json();
+          if (vapidData.configured && vapidData.publicKey) {
+            activeKey = vapidData.publicKey;
+            setServerVapidKey(activeKey);
+            setServerVapidConfigured(true);
+          }
+        }
+      } catch {
+        // network error
+      }
+    }
+    if (!activeKey) {
       showNotice('warning', 'Push notifications are not configured on the server.');
       return;
     }
@@ -367,7 +395,7 @@ export default function MedicationsPage(): React.JSX.Element {
       const reg = await navigator.serviceWorker.ready;
       let sub = await reg.pushManager.getSubscription();
       if (!sub) {
-        const convertedKey = urlBase64ToUint8Array(serverVapidKey);
+        const convertedKey = urlBase64ToUint8Array(activeKey);
         sub = await reg.pushManager.subscribe({
           userVisibleOnly: true,
           applicationServerKey: convertedKey,
@@ -693,11 +721,11 @@ export default function MedicationsPage(): React.JSX.Element {
           Due dose alerts are surfaced inside Sickle Care+ while your application is active. Background push notifications to a locked or closed device require server push infrastructure.
         </p>
 
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', marginTop: '12px' }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginTop: '8px' }}>
           {/* Status Row */}
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', alignItems: 'center' }}>
-            {/* Foreground Status */}
-            {notificationPermission === 'granted' && (
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', alignItems: 'center' }}>
+            {/* Foreground Status (only shown if push unsupported/unconfigured and foreground was enabled) */}
+            {notificationPermission === 'granted' && (!pushSupported || serverVapidConfigured === false) && (
               <span className="dose-status-badge dose-status-badge--taken">
                 ✓ Foreground Alerts Enabled
               </span>
@@ -714,17 +742,22 @@ export default function MedicationsPage(): React.JSX.Element {
                 Web Push Unsupported on this Device
               </span>
             )}
+            {pushSupported && serverVapidConfigured === null && (
+              <span className="dose-status-badge dose-status-badge--pending">
+                Checking reminder settings...
+              </span>
+            )}
             {pushSupported && serverVapidConfigured === false && (
               <span className="dose-status-badge dose-status-badge--pending">
                 Server Push Not Configured
               </span>
             )}
-            {pushSupported && serverVapidConfigured && backgroundSubscribed && preferencesEnabled && (
+            {pushSupported && serverVapidConfigured === true && backgroundSubscribed && preferencesEnabled && (
               <span className="dose-status-badge dose-status-badge--taken">
                 ✓ Background Reminders Active ({userTimezone})
               </span>
             )}
-            {pushSupported && serverVapidConfigured && (!backgroundSubscribed || !preferencesEnabled) && (
+            {pushSupported && serverVapidConfigured === true && (!backgroundSubscribed || !preferencesEnabled) && (
               <span className="dose-status-badge dose-status-badge--skipped">
                 Background Reminders Off
               </span>
@@ -733,7 +766,7 @@ export default function MedicationsPage(): React.JSX.Element {
 
           {/* Controls Row */}
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px', alignItems: 'center' }}>
-            {pushSupported && serverVapidConfigured && (
+            {pushSupported && serverVapidConfigured === true && (
               <>
                 {!backgroundSubscribed || !preferencesEnabled ? (
                   <button
@@ -793,14 +826,20 @@ export default function MedicationsPage(): React.JSX.Element {
             )}
 
             {/* If push unsupported but notification permission default */}
-            {(!pushSupported || !serverVapidConfigured) && notificationPermission === 'default' && (
+            {(!pushSupported || serverVapidConfigured === false) && notificationPermission === 'default' && (
               <button
                 type="button"
                 className="meds-permission-btn"
                 onClick={handleRequestNotificationPermission}
               >
-                Enable Foreground Browser Alerts
+                Enable In-App Alerts
               </button>
+            )}
+
+            {notificationPermission === 'denied' && (
+              <span style={{ fontSize: '13px', color: 'var(--color-roles-on-surface-variant)' }}>
+                To receive reminders, allow notifications in your browser or Android app settings.
+              </span>
             )}
           </div>
         </div>
