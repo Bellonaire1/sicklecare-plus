@@ -1,12 +1,11 @@
 'use client';
 
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import {
   savePendingHealthLog,
   getPendingHealthLogs,
   removePendingHealthLog,
-  getActiveUserId,
   setActiveUserId,
   PendingHealthLog,
 } from '@/lib/offline/healthLogs';
@@ -130,73 +129,81 @@ export default function MedicationsPage(): React.JSX.Element {
   const [preferencesEnabled, setPreferencesEnabled] = useState<boolean>(false);
   const [userTimezone, setUserTimezone] = useState<string>('Africa/Lagos');
   const [isPushToggling, setIsPushToggling] = useState<boolean>(false);
+  const activeUserIdRef = useRef<string | null>(null);
+  const loadGenerationRef = useRef(0);
 
   const showNotice = useCallback((kind: 'success' | 'error' | 'info' | 'warning', text: string) => {
     setNotice({ kind, text });
   }, []);
 
-  const loadData = useCallback(async () => {
-    try {
-      const meRes = await fetch('/api/auth/me');
-      if (meRes.ok) {
-        const me = await meRes.json();
-        setRole(me.role || 'WARRIOR');
-      }
-
-      const res = await fetch('/api/medications');
-      if (res.ok) {
-        const data = await res.json();
-        setMedications(Array.isArray(data) ? data : []);
-      }
-    } catch {
-      showNotice('info', 'Offline mode: loading saved data from this device.');
-    } finally {
-      setIsLoading(false);
-    }
-
-    try {
-      const pending = await getPendingHealthLogs();
-      const medPending = pending.filter((p) => p.type === 'MEDICATION_LOG');
-      setPendingLogs(medPending);
-    } catch {
-      // ignore
-    }
-  }, [showNotice]);
-
   useEffect(() => {
     let isSubscribed = true;
-
     const runFetch = async () => {
+      const loadGeneration = ++loadGenerationRef.current;
+      activeUserIdRef.current = null;
+      await Promise.resolve();
+      const isRequestCurrent = () => isSubscribed && loadGenerationRef.current === loadGeneration;
+      if (isRequestCurrent()) {
+        setMedications([]);
+        setPendingLogs([]);
+      }
       let currentUserId: string | null = null;
+      const isCurrent = () => isRequestCurrent() && activeUserIdRef.current === currentUserId;
       try {
         const meRes = await fetch('/api/auth/me');
-        if (isSubscribed && meRes.ok) {
-          const me = await meRes.json();
-          setRole(me.role || 'WARRIOR');
-          if (me.id) {
-            currentUserId = me.id;
-            setActiveUserId(me.id);
+        if (!isRequestCurrent()) return;
+        if (!meRes.ok) {
+          if (isRequestCurrent()) {
+            activeUserIdRef.current = null;
+            setMedications([]);
+            setPendingLogs([]);
+            setRole('WARRIOR');
+            setIsLoading(false);
           }
+          return;
         }
+        const me = await meRes.json();
+        if (!isRequestCurrent()) return;
+        if (typeof me.id !== 'string' || !me.id.trim()) return;
+        currentUserId = me.id;
+        activeUserIdRef.current = currentUserId;
+        if (!isCurrent()) return;
+        setRole(me.role || 'WARRIOR');
+        setActiveUserId(currentUserId);
 
+        // Never request private medication data until this render has a verified owner.
         const res = await fetch('/api/medications');
-        if (isSubscribed && res.ok) {
+        if (!isCurrent()) return;
+        if (res.status === 401) {
+          if (isCurrent()) {
+            activeUserIdRef.current = null;
+            setMedications([]);
+            setPendingLogs([]);
+          }
+          return;
+        }
+        if (res.ok) {
           const data = await res.json();
+          if (!isCurrent()) return;
           setMedications(Array.isArray(data) ? data : []);
         }
       } catch {
-        if (isSubscribed) showNotice('info', 'Offline mode: loading saved data from this device.');
+        if (isCurrent()) showNotice('info', 'Offline mode: loading saved data from this device.');
       } finally {
-        if (isSubscribed) setIsLoading(false);
+        if (isCurrent()) setIsLoading(false);
       }
 
       try {
-        // Scope pending logs strictly to the active authenticated warrior to avoid cross-user data exposure
-        const activeId = currentUserId || getActiveUserId() || undefined;
-        const pending = await getPendingHealthLogs(activeId);
-        if (isSubscribed) {
-          const medPending = pending.filter((p) => p.type === 'MEDICATION_LOG');
-          setPendingLogs(medPending);
+        // Scope pending logs strictly to the active authenticated warrior.
+        // If not authenticated, do NOT display any pending logs (empty queue).
+        if (currentUserId && isCurrent()) {
+          const pending = await getPendingHealthLogs(currentUserId);
+          if (isCurrent()) {
+            const medPending = pending.filter((p) => p.type === 'MEDICATION_LOG');
+            setPendingLogs(medPending);
+          }
+        } else if (isCurrent()) {
+          setPendingLogs([]);
         }
       } catch {
         // ignore
@@ -208,28 +215,30 @@ export default function MedicationsPage(): React.JSX.Element {
         }
         const supported =
           'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
-        if (isSubscribed) setPushSupported(supported);
+          if (isCurrent()) setPushSupported(supported);
 
         try {
           const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || 'Africa/Lagos';
-          if (isSubscribed) setUserTimezone(tz);
+           if (isCurrent()) setUserTimezone(tz);
 
           const [vapidRes, prefRes] = await Promise.all([
             fetch('/api/notifications/vapid-public-key'),
             fetch('/api/notifications/preferences'),
           ]);
 
-          if (isSubscribed && vapidRes.ok) {
-            const vapidData = await vapidRes.json();
-            setServerVapidConfigured(Boolean(vapidData.configured));
+           if (isCurrent() && vapidRes.ok) {
+             const vapidData = await vapidRes.json();
+             if (!isCurrent()) return;
+             setServerVapidConfigured(Boolean(vapidData.configured));
             setServerVapidKey(vapidData.publicKey || null);
-          } else if (isSubscribed) {
+           } else if (isCurrent()) {
             setServerVapidConfigured(false);
           }
 
-          if (isSubscribed && prefRes.ok) {
-            const prefData = await prefRes.json();
-            setPreferencesEnabled(Boolean(prefData.enabled));
+           if (isCurrent() && prefRes.ok) {
+             const prefData = await prefRes.json();
+             if (!isCurrent()) return;
+             setPreferencesEnabled(Boolean(prefData.enabled));
             if (prefData.timezone) {
               setUserTimezone(prefData.timezone);
             }
@@ -239,14 +248,14 @@ export default function MedicationsPage(): React.JSX.Element {
             const regPromise = navigator.serviceWorker.ready;
             const timeoutPromise = new Promise<null>((resolve) => setTimeout(() => resolve(null), 3000));
             const reg = await Promise.race([regPromise, timeoutPromise]);
-            if (reg && isSubscribed) {
-              const sub = await reg.pushManager.getSubscription();
-              if (isSubscribed) setBackgroundSubscribed(Boolean(sub));
+            if (reg && isCurrent()) {
+               const sub = await reg.pushManager.getSubscription();
+               if (isCurrent()) setBackgroundSubscribed(Boolean(sub));
             }
           }
         } catch {
           // Gracefully handle offline / fetch failures without blocking page
-          if (isSubscribed) {
+          if (isCurrent()) {
             setServerVapidConfigured((prev) => (prev === null ? false : prev));
           }
         }
@@ -256,7 +265,7 @@ export default function MedicationsPage(): React.JSX.Element {
     void runFetch();
 
     const handleSyncChanged = () => {
-      void runFetch();
+      if (activeUserIdRef.current) void runFetch();
     };
     window.addEventListener(SYNC_RESULT_EVENT, handleSyncChanged);
     return () => {
@@ -524,6 +533,11 @@ export default function MedicationsPage(): React.JSX.Element {
     scheduledTime: string,
     status: 'TAKEN' | 'SKIPPED' | 'SNOOZED',
   ) => {
+    const ownerId = activeUserIdRef.current;
+    if (!ownerId) {
+      showNotice('error', 'Authentication identity required to log medication doses.');
+      return;
+    }
     const nowIso = new Date().toISOString();
     let pendingEntry: PendingHealthLog | null = null;
     try {
@@ -533,7 +547,8 @@ export default function MedicationsPage(): React.JSX.Element {
         scheduledTime,
         loggedAt: nowIso,
       };
-      pendingEntry = await savePendingHealthLog('MEDICATION_LOG', basePayload);
+      pendingEntry = await savePendingHealthLog('MEDICATION_LOG', basePayload, ownerId);
+      if (activeUserIdRef.current !== ownerId) return;
       pendingEntry.payload.clientLogId = pendingEntry.id;
       setPendingLogs((prev) => [...prev, pendingEntry as PendingHealthLog]);
     } catch (err: unknown) {
@@ -559,6 +574,7 @@ export default function MedicationsPage(): React.JSX.Element {
       if (res.ok) {
         await removePendingHealthLog(pendingEntry.id);
         const createdLog = await res.json();
+        if (activeUserIdRef.current !== ownerId) return;
         setPendingLogs((prev) => prev.filter((p) => p.id !== pendingEntry?.id));
 
         // Update local medication log state

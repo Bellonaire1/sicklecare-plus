@@ -6,9 +6,49 @@ import Link from 'next/link';
 import PasswordInput from '@/components/PasswordInput';
 import ButtonSpinner from '@/components/ButtonSpinner';
 import ForgotPasswordForm from './ForgotPasswordForm';
+import { clearLocalHealthLogs } from '@/lib/offline/healthLogs';
+import { clearLocalMedicalId } from '@/lib/offline/medicalId';
 import '@/styles/auth.css';
 
 type AuthMode = 'login' | 'register' | 'forgot';
+const ACCOUNT_ERASURE_RECOVERY_KEY = 'sc_account_erasure_recovery';
+
+interface AccountErasureRecovery {
+  warriorId: string;
+  serverDeleted: boolean;
+}
+
+type RecoveryState =
+  | { status: 'none' }
+  | { status: 'ready'; recovery: AccountErasureRecovery }
+  | { status: 'pending-server' }
+  | { status: 'storage-error'; message: string };
+
+function readAccountErasureRecovery(): RecoveryState {
+  try {
+    const raw = localStorage.getItem(ACCOUNT_ERASURE_RECOVERY_KEY);
+    if (!raw) return { status: 'none' };
+    const parsed = JSON.parse(raw) as Partial<AccountErasureRecovery>;
+    if (typeof parsed.warriorId !== 'string' || !parsed.warriorId.trim() || typeof parsed.serverDeleted !== 'boolean') {
+      localStorage.removeItem(ACCOUNT_ERASURE_RECOVERY_KEY);
+      return { status: 'none' };
+    }
+    return parsed.serverDeleted
+      ? { status: 'ready', recovery: { warriorId: parsed.warriorId, serverDeleted: true } }
+      : { status: 'pending-server' };
+  } catch {
+    return { status: 'storage-error', message: 'Browser recovery storage is unavailable.' };
+  }
+}
+
+function clearAccountErasureRecovery(): boolean {
+  try {
+    localStorage.removeItem(ACCOUNT_ERASURE_RECOVERY_KEY);
+    return localStorage.getItem(ACCOUNT_ERASURE_RECOVERY_KEY) === null;
+  } catch {
+    return false;
+  }
+}
 
 function AuthFormContent() {
   const router = useRouter();
@@ -21,6 +61,8 @@ function AuthFormContent() {
   const [loginValues, setLoginValues] = useState({ email: '', password: '' });
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [csrfToken, setCsrfToken] = useState('');
+  const [recoveryState, setRecoveryState] = useState<RecoveryState>({ status: 'none' });
+  const [isRetryingRecovery, setIsRetryingRecovery] = useState(false);
   const titleRef = useRef<HTMLHeadingElement>(null);
   const isInitialMount = useRef(true);
 
@@ -46,6 +88,42 @@ function AuthFormContent() {
       })
       .catch(() => {});
   }, []);
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => setRecoveryState(readAccountErasureRecovery()), 0);
+    return () => window.clearTimeout(timer);
+  }, []);
+
+  const handleRecoveryRetry = async () => {
+    if (recoveryState.status !== 'ready') return;
+    setIsRetryingRecovery(true);
+    const { warriorId } = recoveryState.recovery;
+    try {
+      const [medicalIdResult, healthLogsResult] = await Promise.all([
+        clearLocalMedicalId(warriorId),
+        clearLocalHealthLogs(warriorId),
+      ]);
+      const failures: string[] = [];
+      if (!medicalIdResult.success) failures.push(`Medical ID: ${medicalIdResult.error || 'cleanup failed'}`);
+      if (!healthLogsResult.success) failures.push(`Health logs: ${healthLogsResult.error || 'cleanup failed'}`);
+      if (failures.length > 0) {
+        setRecoveryState({ status: 'ready', recovery: { warriorId, serverDeleted: true } });
+        setError(`Device cleanup is still incomplete: ${failures.join('; ')}. Retry without signing in. No server deletion will be repeated.`);
+        return;
+      }
+      if (!clearAccountErasureRecovery()) {
+        setError('Device records were cleared, but recovery status could not be confirmed as removed. Contact support before clearing browser storage manually.');
+        return;
+      }
+      setRecoveryState({ status: 'none' });
+      setError('Device cleanup completed. The deleted account was not recreated and no server deletion was repeated.');
+    } catch (err: unknown) {
+      setRecoveryState({ status: 'ready', recovery: { warriorId, serverDeleted: true } });
+      setError(`Device cleanup could not be completed: ${err instanceof Error ? err.message : 'storage error'}. Retry later or contact support for manual recovery guidance.`);
+    } finally {
+      setIsRetryingRecovery(false);
+    }
+  };
 
   useEffect(() => {
     if (mode === 'login') {
@@ -492,13 +570,43 @@ function AuthFormContent() {
           </p>
           {mode !== 'forgot' && <p className="auth-form-note">Fields marked with * are required.</p>}
 
-          {error && (
-            <div className="auth-error" role="alert">
-              {error}
-            </div>
-          )}
+           {error && (
+             <div className="auth-error" role="alert">
+               {error}
+             </div>
+           )}
 
-          {/* Conditional rendering of Login / Register / Forgot form */}
+           {recoveryState.status === 'ready' && (
+             <div className="auth-error" role="alert" aria-live="assertive">
+               <strong>Account deletion finished, but device cleanup is incomplete.</strong>
+               <p style={{ margin: '8px 0' }}>
+                 Some offline records for the deleted account may still be stored on this device. Retry removes only that account&apos;s local records and never repeats server deletion.
+               </p>
+               <button
+                 type="button"
+                 className="sc-btn sc-btn--outline"
+                 onClick={handleRecoveryRetry}
+                 disabled={isRetryingRecovery}
+                 aria-label="Retry cleanup for the deleted account"
+               >
+                 {isRetryingRecovery ? 'Retrying device cleanup…' : 'Retry Device Cleanup'}
+               </button>
+             </div>
+           )}
+
+           {recoveryState.status === 'pending-server' && (
+             <div className="auth-error" role="alert" aria-live="assertive">
+               Account deletion did not reach confirmed server completion. No local cleanup was attempted. Sign in only if you intend to keep this account, or contact support for manual recovery guidance.
+             </div>
+           )}
+
+           {recoveryState.status === 'storage-error' && (
+             <div className="auth-error" role="alert" aria-live="assertive">
+               Device recovery storage is unavailable. No automatic global storage wipe will be attempted. Enable browser storage, then contact support for targeted manual cleanup guidance.
+             </div>
+           )}
+
+           {/* Conditional rendering of Login / Register / Forgot form */}
           {mode === 'forgot' ? (
             <ForgotPasswordForm onBackToSignIn={() => switchMode('login')} csrfToken={csrfToken} />
           ) : mode === 'login' ? (

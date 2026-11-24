@@ -40,6 +40,36 @@ interface MeResponse {
   emergencyContacts?: EmergencyContact[];
 }
 
+const ACCOUNT_ERASURE_RECOVERY_KEY = 'sc_account_erasure_recovery';
+
+interface AccountErasureRecovery {
+  warriorId: string;
+  serverDeleted: boolean;
+}
+
+function writeAccountErasureRecovery(warriorId: string, serverDeleted: boolean): boolean {
+  if (!warriorId.trim()) return false;
+  const marker: AccountErasureRecovery = { warriorId, serverDeleted };
+  try {
+    localStorage.setItem(ACCOUNT_ERASURE_RECOVERY_KEY, JSON.stringify(marker));
+    const stored = localStorage.getItem(ACCOUNT_ERASURE_RECOVERY_KEY);
+    if (!stored) return false;
+    const parsed = JSON.parse(stored) as Partial<AccountErasureRecovery>;
+    return parsed.warriorId === warriorId && parsed.serverDeleted === serverDeleted;
+  } catch {
+    return false;
+  }
+}
+
+function clearAccountErasureRecovery(): boolean {
+  try {
+    localStorage.removeItem(ACCOUNT_ERASURE_RECOVERY_KEY);
+    return localStorage.getItem(ACCOUNT_ERASURE_RECOVERY_KEY) === null;
+  } catch {
+    return false;
+  }
+}
+
 function roleLabel(role: string): string {
   if (role === 'WARRIOR') return 'Warrior (Patient)';
   if (role === 'CAREGIVER') return 'Caregiver';
@@ -57,6 +87,11 @@ export default function ProfilePage() {
   const [isOfflineOptedIn, setIsOfflineOptedIn] = useState(false);
   const [clearError, setClearError] = useState<string | null>(null);
   const [isClearing, setIsClearing] = useState(false);
+  const [erasureCleanupFailure, setErasureCleanupFailure] = useState<{
+    warriorId: string;
+    error: string;
+  } | null>(null);
+  const [isRetryingErasureCleanup, setIsRetryingErasureCleanup] = useState(false);
 
   useEffect(() => {
     fetch('/api/users/me')
@@ -181,30 +216,67 @@ export default function ProfilePage() {
     );
     if (!confirmed) return;
 
+    const warriorId = profile?.id?.trim();
+    if (!warriorId) {
+      showNotice('error', 'Account erasure cannot continue because the authenticated owner identity is unavailable. No server or local data was changed.');
+      return;
+    }
+
     setIsErasing(true);
     setNotice(null);
+    setErasureCleanupFailure(null);
+    if (!writeAccountErasureRecovery(warriorId, false)) {
+      setIsErasing(false);
+      showNotice('error', 'Account erasure cannot safely start because device recovery storage is unavailable. No server data was changed. Please enable browser storage or contact support for manual recovery guidance.');
+      return;
+    }
     try {
       const res = await fetch('/api/users/me', { method: 'DELETE' });
       if (res.ok) {
         // Clear local Medical ID and local queued health logs for this user
-        const warriorId = profile?.id;
         setActiveUserId(null);
+
+        if (!writeAccountErasureRecovery(warriorId, true)) {
+          setErasureCleanupFailure({
+            warriorId,
+            error: 'Server deletion succeeded, but device recovery status could not be confirmed. Do not clear browser storage globally; contact support for manual recovery guidance.',
+          });
+          return;
+        }
 
         const [medIdClear, logsClear] = await Promise.all([
           clearLocalMedicalId(warriorId),
           clearLocalHealthLogs(warriorId),
         ]);
 
+        const failures: string[] = [];
         if (!medIdClear.success) {
-          console.error('Failed to clear offline medical ID cache on account deletion:', medIdClear.error);
+          failures.push(`Medical ID: ${medIdClear.error || 'Failed to clear'}`);
         }
         if (!logsClear.success) {
-          console.error('Failed to clear offline health logs on account deletion:', logsClear.error);
+          failures.push(`Health Logs: ${logsClear.error || 'Failed to clear'}`);
         }
 
-        router.push('/auth?mode=register');
+        if (failures.length > 0) {
+          // Do NOT silently redirect. Inform the user honestly that server account is deleted
+          // but local sensitive records still reside on this browser.
+          setErasureCleanupFailure({
+            warriorId,
+            error: failures.join('; '),
+          });
+        } else {
+          if (!clearAccountErasureRecovery()) {
+            setErasureCleanupFailure({
+              warriorId,
+              error: 'Local records were cleared, but the recovery marker could not be confirmed as removed. Contact support before clearing browser storage manually.',
+            });
+          } else {
+            router.push('/auth?mode=register');
+          }
+        }
       } else {
-        const data = await res.json();
+        clearAccountErasureRecovery();
+        const data = await res.json().catch(() => ({}));
         showNotice('error', data.message || 'Could not erase your account. Please try again.');
       }
     } catch {
@@ -214,10 +286,54 @@ export default function ProfilePage() {
     }
   };
 
+  const handleRetryErasureCleanup = async () => {
+    if (!erasureCleanupFailure) return;
+    setIsRetryingErasureCleanup(true);
+    const targetWarriorId = erasureCleanupFailure.warriorId;
+    try {
+      const [medIdClear, logsClear] = await Promise.all([
+        clearLocalMedicalId(targetWarriorId),
+        clearLocalHealthLogs(targetWarriorId),
+      ]);
+
+      const failures: string[] = [];
+      if (!medIdClear.success) {
+        failures.push(`Medical ID: ${medIdClear.error || 'Failed to clear'}`);
+      }
+      if (!logsClear.success) {
+        failures.push(`Health Logs: ${logsClear.error || 'Failed to clear'}`);
+      }
+
+      if (failures.length > 0) {
+        setErasureCleanupFailure({
+          warriorId: targetWarriorId,
+          error: failures.join('; '),
+        });
+      } else {
+        if (!clearAccountErasureRecovery()) {
+          setErasureCleanupFailure({
+            warriorId: targetWarriorId,
+            error: 'Local records were cleared, but the recovery marker could not be confirmed as removed. Contact support before clearing browser storage manually.',
+          });
+        } else {
+          setErasureCleanupFailure(null);
+          router.push('/auth?mode=register');
+        }
+      }
+    } catch (err: unknown) {
+      setErasureCleanupFailure({
+        warriorId: targetWarriorId,
+        error: err instanceof Error ? err.message : 'Unknown local cleanup error',
+      });
+    } finally {
+      setIsRetryingErasureCleanup(false);
+    }
+  };
+
   const handleLogout = async () => {
     const warriorId = profile?.id;
     // Check if unsynced health records exist locally before logging out
-    const unsyncedCount = await countPendingHealthLogs(warriorId);
+    const unsyncedCount = warriorId ? await countPendingHealthLogs(warriorId) : 0;
     if (unsyncedCount > 0) {
       const proceed = window.confirm(
         `You have ${unsyncedCount} unsynced health record(s) saved on this device. They will be safely preserved on this device and will sync the next time you sign in to this account. Sign out now?`
@@ -227,9 +343,11 @@ export default function ProfilePage() {
 
     setActiveUserId(null);
     // Clear in-memory active user context. Do NOT delete pending health logs on logout — preserve them for recovery.
-    const clearResult = await clearLocalMedicalId(warriorId);
-    if (!clearResult.success) {
-      console.error('Failed to clear offline medical ID cache on logout:', clearResult.error);
+    if (warriorId) {
+      const clearResult = await clearLocalMedicalId(warriorId);
+      if (!clearResult.success) {
+        console.error('Failed to clear offline medical ID cache on logout:', clearResult.error);
+      }
     }
     await fetch('/api/auth/logout', { method: 'POST' }).catch(() => undefined);
     router.push('/auth?mode=login');
@@ -247,6 +365,47 @@ export default function ProfilePage() {
       </div>
 
       {notice && <div className={`status-banner status-banner--${notice.kind}`}>{notice.text}</div>}
+
+      {erasureCleanupFailure && (
+        <div
+          role="alert"
+          aria-live="assertive"
+          style={{
+            marginBottom: 'var(--spacing-collection-medium-spacing, 16px)',
+            padding: '16px',
+            borderRadius: '8px',
+            backgroundColor: 'var(--color-roles-error-container, #FFEDEA)',
+            color: 'var(--color-roles-on-error-container, #410002)',
+            border: '1px solid #BA1A1A',
+          }}
+        >
+          <div style={{ fontWeight: 600, fontSize: '1rem', marginBottom: '8px' }}>
+            Account Erased on Server — Device Cleanup Incomplete
+          </div>
+          <p style={{ margin: '0 0 12px 0', fontSize: '0.9rem', lineHeight: 1.4 }}>
+            Your account and health data were permanently deleted from the SickleCare+ server. However, clearing your cached offline medical records on this browser encountered an error ({erasureCleanupFailure.error}). Sensitive records may still remain in local storage on this device until cleanup finishes.
+          </p>
+          <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+            <button
+              type="button"
+              className="sc-btn sc-btn--primary"
+              style={{ backgroundColor: '#BA1A1A', borderColor: '#BA1A1A', color: '#FFFFFF' }}
+              disabled={isRetryingErasureCleanup}
+              onClick={handleRetryErasureCleanup}
+            >
+              {isRetryingErasureCleanup && <ButtonSpinner />}
+              {isRetryingErasureCleanup ? 'Retrying cleanup…' : 'Retry Device Cleanup'}
+            </button>
+            <button
+              type="button"
+              className="sc-btn sc-btn--outline"
+              onClick={() => router.push('/auth?mode=register')}
+            >
+              Leave Anyway
+            </button>
+          </div>
+        </div>
+      )}
 
       <div className="sc-card">
         <h2 className="sc-card-title">Account</h2>

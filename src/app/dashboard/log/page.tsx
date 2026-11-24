@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import {
   savePendingHealthLog,
@@ -63,6 +63,8 @@ export default function LogPage() {
   const [tab, setTab] = useState<LogTab>('crisis');
   const [role, setRole] = useState<string | null>(null);
   const [userId, setUserId] = useState<string | null>(null);
+  const verifiedUserIdRef = useRef<string | null>(null);
+  const loadGenerationRef = useRef(0);
   const [notice, setNotice] = useState<{ kind: string; text: string } | null>(null);
   const [entries, setEntries] = useState<LogItem[]>([]);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -94,13 +96,20 @@ export default function LogPage() {
     };
   }, []);
 
-  const buildEntries = useCallback(async (): Promise<LogItem[]> => {
-    const activeOwnerId = userId || undefined;
+  const buildEntries = useCallback(async (ownerId: string): Promise<LogItem[]> => {
+    // SECURITY & PRIVACY: Only query pending logs if a verified authenticated userId is provided.
+    // If auth is loading, unverified, or expired, do NOT query getPendingHealthLogs(undefined)
+    // as that would disclose other users' pending records stored on this device.
+    if (!ownerId || verifiedUserIdRef.current !== ownerId) return [];
+    const responses = await Promise.all([
+      fetch('/api/crisis-logs'),
+      fetch('/api/symptom-logs'),
+      fetch('/api/hydration-logs'),
+    ]);
+    if (responses.some((r) => r.status === 401)) throw new Error('AUTH_EXPIRED');
     const [pending, serverCrisis, serverSymptom, serverHydration] = await Promise.all([
-      getPendingHealthLogs(activeOwnerId),
-      fetch('/api/crisis-logs').then((r) => (r.ok ? r.json() : [])),
-      fetch('/api/symptom-logs').then((r) => (r.ok ? r.json() : [])),
-      fetch('/api/hydration-logs').then((r) => (r.ok ? r.json() : [])),
+      getPendingHealthLogs(ownerId),
+      ...responses.map((r) => (r.ok ? r.json() : Promise.resolve([]))),
     ]);
 
     const serverItems: LogItem[] = [];
@@ -131,9 +140,11 @@ export default function LogPage() {
     }
 
     return [...pending.map(pendingToItem), ...serverItems];
-  }, [pendingToItem, userId]);
+  }, [pendingToItem]);
 
   useEffect(() => {
+    let isSubscribed = true;
+    const loadGeneration = ++loadGenerationRef.current;
     const params = new URLSearchParams(window.location.search);
     const requested = params.get('tab');
     const requestedTab: LogTab | null = requested === 'symptom' || requested === 'hydration' || requested === 'crisis' ? requested : null;
@@ -141,31 +152,61 @@ export default function LogPage() {
     fetch('/api/auth/me')
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
-        if (!data) {
+        if (!isSubscribed) return;
+        if (!data || typeof data.id !== 'string' || !data.id.trim()) {
+          verifiedUserIdRef.current = null;
+          setUserId(null);
+          setEntries([]);
           router.push('/auth?mode=login');
           return;
         }
+        if (!isSubscribed || loadGenerationRef.current !== loadGeneration) return;
         if (requestedTab) setTab(requestedTab);
         setRole(data.role);
         setUserId(data.id);
+        verifiedUserIdRef.current = data.id;
         setActiveUserId(data.id);
-      })
-      .catch(() => router.push('/auth?mode=login'));
 
-    buildEntries()
-      .then(setEntries)
+        // Fetch logs only after verified identity is established
+        buildEntries(data.id)
+          .then((items) => {
+            if (isSubscribed && loadGenerationRef.current === loadGeneration && verifiedUserIdRef.current === data.id) setEntries(items);
+          })
+          .catch((error: unknown) => {
+            if (error instanceof Error && error.message === 'AUTH_EXPIRED' && isSubscribed) {
+              verifiedUserIdRef.current = null;
+              setUserId(null);
+              setEntries([]);
+              setActiveUserId(null);
+              router.push('/auth?mode=login');
+            }
+            // Offline or error — the form still works via local-first saving
+          });
+      })
       .catch(() => {
-        // Offline or error — the form still works via local-first saving
+        if (isSubscribed) router.push('/auth?mode=login');
       });
+
+    return () => {
+      isSubscribed = false;
+    };
   }, [router, buildEntries]);
 
   useEffect(() => {
+    let isSubscribed = true;
     const handleSyncResult = (event: Event) => {
       const result = (event as CustomEvent<SyncResult>).detail;
-      buildEntries()
-        .then(setEntries)
+      const ownerId = verifiedUserIdRef.current;
+      if (!ownerId) {
+        setEntries([]);
+        return;
+      }
+      buildEntries(ownerId)
+        .then((items) => {
+          if (isSubscribed && verifiedUserIdRef.current === ownerId) setEntries(items);
+        })
         .catch(() => {});
-      if (result.synced > 0) {
+      if (isSubscribed && result.synced > 0) {
         setNotice({
           kind: 'success',
           text: `Synced ${result.synced} pending log${result.synced === 1 ? '' : 's'}.`,
@@ -174,7 +215,10 @@ export default function LogPage() {
       }
     };
     window.addEventListener(SYNC_RESULT_EVENT, handleSyncResult);
-    return () => window.removeEventListener(SYNC_RESULT_EVENT, handleSyncResult);
+    return () => {
+      isSubscribed = false;
+      window.removeEventListener(SYNC_RESULT_EVENT, handleSyncResult);
+    };
   }, [buildEntries]);
 
   const appendEntry = (item: LogItem) => setEntries((prev) => [item, ...prev]);
@@ -185,9 +229,14 @@ export default function LogPage() {
   };
 
   const trySync = async (type: HealthLogType, url: string, payload: Record<string, unknown>) => {
+    const ownerId = verifiedUserIdRef.current;
+    if (!ownerId || userId !== ownerId) {
+      showNotice('error', 'Cannot record a health log until your authenticated identity is verified.');
+      return false;
+    }
     let pending: PendingHealthLog;
     try {
-      pending = await savePendingHealthLog(type, payload, userId || undefined);
+      pending = await savePendingHealthLog(type, payload, ownerId);
     } catch (err: unknown) {
       const msg =
         err instanceof Error && err.message.includes('randomness')
@@ -228,6 +277,7 @@ export default function LogPage() {
                 badge: 'Logged',
                 pending: false,
               };
+        if (verifiedUserIdRef.current !== ownerId) return false;
         setEntries((prev) => prev.map((e) => (e.id === pending.id ? item : e)));
         showNotice('success', 'Logged successfully.');
         return true;
