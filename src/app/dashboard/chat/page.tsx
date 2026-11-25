@@ -21,8 +21,8 @@ const WELCOME_MESSAGE: ChatMessage = {
   disclaimer: 'This is educational information, not medical advice. Contact your care team for guidance specific to you.',
 };
 
-function triggerSosPlaceholder() {
-  alert('SOS triggered. This feature is under development.');
+function openEmergencyOptions() {
+  window.dispatchEvent(new CustomEvent('sicklecare:open-sos'));
 }
 
 export default function ChatPage() {
@@ -123,14 +123,14 @@ export default function ChatPage() {
               {msg.disclaimer && <div className="chat-disclaimer">{msg.disclaimer}</div>}
               {msg.role === 'assistant' && msg.branch === 'EMERGENCY' && (
                 <div className="chat-actions">
-                  <button type="button" className="sc-btn sc-btn--primary" onClick={triggerSosPlaceholder}>
+                     <button type="button" className="sc-btn sc-btn--primary" onClick={openEmergencyOptions}>
                     Open Emergency Options
                   </button>
                 </div>
               )}
               {msg.role === 'assistant' && msg.branch === 'AMBIGUOUS' && (
                 <div className="chat-actions">
-                  <button type="button" className="sc-btn sc-btn--primary" onClick={triggerSosPlaceholder}>
+                   <button type="button" className="sc-btn sc-btn--primary" onClick={openEmergencyOptions}>
                     Yes — show emergency options
                   </button>
                   <button type="button" className="sc-btn sc-btn--outline" onClick={() => setMessages((prev) => prev.filter((m) => m.id !== msg.id))}>

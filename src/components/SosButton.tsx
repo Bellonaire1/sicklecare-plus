@@ -203,6 +203,14 @@ export default function SosButton(): React.JSX.Element {
               )}
             </div>
 
+            <div className="sos-nigeria-section">
+              <h3 className="sos-section-title">Nigeria emergency services</h3>
+              <a className="sos-nigeria-call" href="tel:112" aria-label="Call Nigeria emergency services at 112">
+                Call 112
+              </a>
+              <p className="sos-nigeria-hint">Tap to place a call. Sickle Care+ will not call automatically.</p>
+            </div>
+
             <div className="sos-medid-section">
               <Link
                 href="/emergency/medical-id"

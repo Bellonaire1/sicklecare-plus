@@ -111,11 +111,216 @@
   text-align: center;
 }
 
+.pain-score-value--empty {
+  color: var(--color-roles-on-surface-variant);
+}
+
+.pain-score-prompt {
+  margin-top: 4px;
+}
+
 .log-range {
   flex: 1;
   accent-color: var(--color-roles-primary);
   height: 32px;
   cursor: pointer;
+}
+
+/* ==========================================
+   Interactive pain map
+   ========================================== */
+
+.body-pain-map {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+
+.body-pain-map__hint {
+  color: var(--color-roles-on-surface-variant);
+  font-size: 13px;
+  line-height: 1.45;
+  margin: 0 0 12px;
+}
+
+.body-pain-map__orientation {
+  color: var(--color-roles-on-surface);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.45;
+  margin: 0 0 12px;
+}
+
+.body-pain-map__views {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.body-pain-map__view,
+.body-pain-map__clear {
+  min-height: 44px;
+  border: 1px solid var(--color-roles-surface-container-highest);
+  border-radius: 8px;
+  background: var(--color-roles-surface);
+  color: var(--color-roles-on-surface);
+  padding: 8px 14px;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.body-pain-map__view--active {
+  background: var(--color-roles-primary);
+  border-color: var(--color-roles-primary);
+  color: var(--color-roles-on-primary);
+}
+
+.body-pain-map__view:focus-visible,
+.body-pain-map__clear:focus-visible,
+.body-pain-map__chip button:focus-visible,
+.body-pain-map__region:focus-visible {
+  outline: 3px solid var(--color-roles-secondary);
+  outline-offset: 2px;
+}
+
+.body-pain-map__illustration-wrap {
+  display: flex;
+  justify-content: center;
+  min-height: 300px;
+  padding: 8px;
+  border: 1px solid var(--color-roles-surface-container-highest);
+  border-radius: 12px;
+  background: var(--color-roles-surface-container-low);
+}
+
+.body-pain-map__illustration {
+  width: min(100%, 236px);
+  height: auto;
+  overflow: visible;
+}
+
+.body-pain-map__controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.body-pain-map__controls-title {
+  flex-basis: 100%;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.body-pain-map__region-control {
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid var(--color-roles-primary);
+  border-radius: 8px;
+  background: var(--color-roles-surface);
+  color: var(--color-roles-on-surface);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.body-pain-map__region-control:focus-visible {
+  outline: 3px solid var(--color-roles-secondary);
+  outline-offset: 2px;
+}
+
+.body-pain-map__region-control--selected {
+  background: var(--color-roles-secondary);
+  color: var(--color-roles-on-secondary);
+  font-weight: 700;
+}
+
+.body-pain-map__silhouette {
+  fill: var(--color-roles-surface-container-highest);
+  stroke: var(--color-roles-on-surface-variant);
+  stroke-width: 1.5;
+}
+
+.body-pain-map__region {
+  fill: var(--color-roles-primary-container);
+  fill-opacity: 0.45;
+  stroke: var(--color-roles-primary);
+  stroke-width: 1.5;
+  cursor: pointer;
+  transition: fill-opacity 0.15s ease, fill 0.15s ease;
+}
+
+.body-pain-map__region:hover,
+.body-pain-map__region:focus-visible {
+  fill-opacity: 0.8;
+}
+
+.body-pain-map__region--selected {
+  fill: var(--color-roles-secondary);
+  fill-opacity: 0.95;
+  stroke: var(--color-roles-on-secondary);
+  stroke-width: 2;
+}
+
+.body-pain-map__selected {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.body-pain-map__selected-title {
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.body-pain-map__empty {
+  color: var(--color-roles-on-surface-variant);
+  font-size: 13px;
+}
+
+.body-pain-map__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.body-pain-map__chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  border-radius: 999px;
+  padding: 6px 8px 6px 12px;
+  background: var(--color-roles-secondary-container);
+  color: var(--color-roles-on-secondary-container);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.body-pain-map__chip button {
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.body-pain-map__clear {
+  align-self: flex-start;
+  min-height: 40px;
+  padding-inline: 12px;
+  font-size: 13px;
+}
+
+.body-pain-map__other {
+  margin-top: 12px;
 }
 
 .log-checkbox-row {
@@ -453,6 +658,16 @@
   border-color: #E65100;
   border-left-color: #E65100;
   color: #5C3D00;
+}
+
+.meds-reminder-banner--delivery {
+  background-color: var(--color-roles-surface-container-low);
+  border-color: var(--color-roles-surface-container-highest);
+  border-left-width: 3px;
+}
+
+.meds-reminder-banner--delivery .meds-reminder-title {
+  font-size: 14px;
 }
 
 .meds-reminder-title {

@@ -43,5 +43,5 @@ describe('createOrReturnAccount (real PostgreSQL pool)', () => {
 
     const rowCount = await prisma.user.count({ where: { email } });
     expect(rowCount).toBe(1);
-  });
+  }, 30_000);
 });

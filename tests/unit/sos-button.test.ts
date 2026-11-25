@@ -146,6 +146,10 @@ describe('SosButton Component (Phase 1 Emergency Assistance)', () => {
     expect(container.textContent).toContain('No emergency contacts have been added yet');
     const link = container.querySelector('a[href="/emergency/medical-id"]') as HTMLAnchorElement;
     expect(link).not.toBeNull();
+    const nigeriaCall = container.querySelector('a[href="tel:112"]') as HTMLAnchorElement;
+    expect(nigeriaCall).not.toBeNull();
+    expect(nigeriaCall.getAttribute('aria-label')).toContain('112');
+    expect(container.textContent).toContain('No automated alert was sent');
   });
 
   it('handles session expiry (HTTP 401) with clear sign-in route', async () => {

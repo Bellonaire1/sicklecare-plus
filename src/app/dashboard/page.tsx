@@ -163,67 +163,31 @@ function WarriorHome({ user, onVerified }: { user: UserData; onVerified: () => v
 
       <EmailVerificationBlock user={user} onVerified={onVerified} />
 
-      {/* Summary Cards Row */}
-      <div style={{
-        display: 'grid',
-        gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))',
-        gap: 'var(--spacing-collection-medium-spacing)',
-        marginTop: 'var(--spacing-collection-large-spacing)'
-      }}>
-        <div className="sc-card" style={{ padding: 'var(--spacing-collection-medium-spacing)' }}>
-          <h3 style={{ fontSize: 'var(--typography-label-small-fontsize)', textTransform: 'uppercase', color: 'var(--color-roles-on-surface-variant)', margin: '0 0 8px 0' }}>Logs This Month</h3>
-          <div style={{ fontSize: 'var(--typography-headline-medium-fontsize)', fontWeight: 600, color: 'var(--color-roles-on-surface)' }}>0 <span style={{ fontSize: 'var(--typography-body-medium-fontsize)', color: 'var(--color-roles-on-surface-variant)', fontWeight: 400 }}>/ 30</span></div>
-        </div>
-        <div className="sc-card" style={{ padding: 'var(--spacing-collection-medium-spacing)' }}>
-          <h3 style={{ fontSize: 'var(--typography-label-small-fontsize)', textTransform: 'uppercase', color: 'var(--color-roles-on-surface-variant)', margin: '0 0 8px 0' }}>Hydration Streak</h3>
-          <div style={{ fontSize: 'var(--typography-headline-medium-fontsize)', fontWeight: 600, color: 'var(--color-roles-on-surface)' }}>0 <span style={{ fontSize: 'var(--typography-body-medium-fontsize)', color: 'var(--color-roles-on-surface-variant)', fontWeight: 400 }}>days</span></div>
-        </div>
-        <div className="sc-card" style={{ padding: 'var(--spacing-collection-medium-spacing)' }}>
-          <h3 style={{ fontSize: 'var(--typography-label-small-fontsize)', textTransform: 'uppercase', color: 'var(--color-roles-on-surface-variant)', margin: '0 0 8px 0' }}>Tools</h3>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginTop: '4px' }}>
-            <Link href="/dashboard/medications" style={{ color: 'var(--color-roles-primary)', fontWeight: 500, display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
-              Medications & Reminders &rarr;
-            </Link>
-            <Link href="/dashboard/genotype" style={{ color: 'var(--color-roles-primary)', fontWeight: 500, display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
-              Genotype Calculator &rarr;
-            </Link>
-            <Link href="/emergency/medical-id" style={{ color: 'var(--color-roles-primary)', fontWeight: 500, display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
-              Emergency Medical ID &rarr;
-            </Link>
-          </div>
-        </div>
-      </div>
-
-      {/* Empty State */}
-      <div className="sc-card" style={{ 
-        marginTop: 'var(--spacing-collection-large-spacing)', 
-        padding: 'var(--spacing-collection-very-large-spacing)',
-        display: 'flex',
-        flexDirection: 'column',
-        alignItems: 'center',
-        textAlign: 'center',
-        gap: 'var(--spacing-collection-medium-spacing)'
-      }}>
-        <div style={{ fontSize: '48px' }} aria-hidden="true">📝</div>
+      <section className="dashboard-care-start" aria-labelledby="care-start-title">
         <div>
-          <h2 style={{ margin: '0 0 4px 0', fontSize: 'var(--typography-title-medium-fontsize)' }}>No health logs yet</h2>
-          <p style={{ margin: 0, color: 'var(--color-roles-on-surface-variant)' }}>Log your pain, symptoms, and hydration to see AI-driven trends.</p>
+          <p className="dashboard-eyebrow">Today&apos;s care check-in</p>
+          <h2 id="care-start-title">Start with how you feel</h2>
+          <p>Record pain first, then add symptoms or hydration when you are ready.</p>
         </div>
-        <div style={{
-          display: 'flex',
-          flexWrap: 'wrap',
-          gap: 'var(--spacing-collection-medium-spacing)',
-          marginTop: 'var(--spacing-collection-small-spacing)',
-          justifyContent: 'center',
-        }}>
-          <Link href="/dashboard/log?tab=hydration" className="sc-btn sc-btn--primary" style={{ minHeight: '44px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>
-            Log Hydration
-          </Link>
-          <Link href="/dashboard/log?tab=symptom" className="sc-btn sc-btn--outline" style={{ minHeight: '44px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>
-            Log Symptom
-          </Link>
+        <Link href="/dashboard/log?tab=crisis" className="sc-btn sc-btn--primary dashboard-primary-action">Log pain or crisis</Link>
+      </section>
+
+      <section className="dashboard-quick-actions" aria-labelledby="quick-actions-title">
+        <h2 id="quick-actions-title" className="dashboard-section-heading">Quick actions</h2>
+        <div className="dashboard-action-grid">
+          <Link href="/dashboard/log?tab=symptom" className="dashboard-action-card"><strong>Log symptom</strong><span>Capture what feels different.</span></Link>
+          <Link href="/dashboard/log?tab=hydration" className="dashboard-action-card"><strong>Log hydration</strong><span>Record water or fluids.</span></Link>
         </div>
-      </div>
+      </section>
+
+      <section className="dashboard-tools" aria-labelledby="tools-title">
+        <h2 id="tools-title" className="dashboard-section-heading">Care tools</h2>
+        <div className="dashboard-tools-grid">
+          <Link href="/dashboard/medications" className="dashboard-tool-card"><strong>Today&apos;s medication</strong><span>View your schedule and recorded activity.</span></Link>
+          <Link href="/emergency/medical-id" className="dashboard-tool-card"><strong>Emergency Medical ID</strong><span>Keep critical information ready.</span></Link>
+          <Link href="/dashboard/genotype" className="dashboard-tool-card"><strong>Genotype calculator</strong><span>Educational information only.</span></Link>
+        </div>
+      </section>
     </div>
   );
 }

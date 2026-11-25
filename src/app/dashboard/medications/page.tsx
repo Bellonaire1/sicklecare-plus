@@ -719,7 +719,7 @@ export default function MedicationsPage(): React.JSX.Element {
       <div className="screen-header">
         <h1 className="screen-title">Medication Management</h1>
         <p className="screen-subtitle">
-          Track prescribed medications, record taken doses, and review adherence history.
+           Prioritize today&apos;s schedule and keep a clear record of medication activity.
         </p>
       </div>
 
@@ -738,7 +738,7 @@ export default function MedicationsPage(): React.JSX.Element {
       )}
 
       {/* Honest Notification Disclosure & Controls */}
-      <div className="meds-reminder-banner" role="region" aria-label="Reminder Delivery Status">
+       <div className="meds-reminder-banner meds-reminder-banner--delivery" role="region" aria-label="Reminder Delivery Status">
         <h3 className="meds-reminder-title">
           <span aria-hidden="true">🔔</span> In-App Reminder Status &amp; Background Alerts
         </h3>

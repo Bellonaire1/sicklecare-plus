@@ -126,6 +126,120 @@
   padding-bottom: calc(140px + env(safe-area-inset-bottom, 0px)); /* Space for bottom nav and SOS button clearance */
 }
 
+.dashboard-care-start {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  margin-top: 24px;
+  padding: 24px;
+  border-radius: 16px;
+  background: var(--color-roles-primary-container);
+  color: var(--color-roles-on-primary-container);
+}
+
+.dashboard-care-start h2,
+.dashboard-care-start p {
+  margin: 0;
+}
+
+.dashboard-care-start h2 {
+  font-size: clamp(1.35rem, 4vw, 2rem);
+  line-height: 1.15;
+}
+
+.dashboard-care-start p:not(.dashboard-eyebrow) {
+  margin-top: 8px;
+  max-width: 46ch;
+}
+
+.dashboard-eyebrow {
+  margin-bottom: 8px !important;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.dashboard-primary-action {
+  flex-shrink: 0;
+  min-height: 48px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+}
+
+.dashboard-quick-actions,
+.dashboard-tools {
+  margin-top: 28px;
+}
+
+.dashboard-section-heading {
+  margin: 0 0 12px;
+  font-size: 1.1rem;
+}
+
+.dashboard-action-grid,
+.dashboard-tools-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.dashboard-action-card,
+.dashboard-tool-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-height: 96px;
+  padding: 16px;
+  border: 1px solid var(--color-roles-surface-container-highest);
+  border-radius: 12px;
+  background: var(--color-roles-surface-container-low);
+  color: var(--color-roles-on-surface);
+  text-decoration: none;
+}
+
+.dashboard-action-card strong,
+.dashboard-tool-card strong {
+  color: var(--color-roles-primary);
+}
+
+.dashboard-action-card span,
+.dashboard-tool-card span {
+  color: var(--color-roles-on-surface-variant);
+  font-size: 0.875rem;
+  line-height: 1.35;
+}
+
+.dashboard-action-card:focus-visible,
+.dashboard-tool-card:focus-visible {
+  outline: 3px solid var(--color-roles-secondary);
+  outline-offset: 2px;
+}
+
+.dashboard-tools-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+@media (max-width: 600px) {
+  .dashboard-care-start {
+    align-items: stretch;
+    flex-direction: column;
+    padding: 20px;
+  }
+
+  .dashboard-primary-action {
+    width: 100%;
+  }
+
+  .dashboard-action-grid,
+  .dashboard-tools-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
 /* Bottom Tab Navigation — Mobile-first, polished, Material Design 3 */
 .bottom-nav {
   position: fixed;
@@ -489,6 +603,38 @@
   display: flex;
   flex-direction: column;
   gap: 8px;
+}
+
+.sos-nigeria-section {
+  margin-top: 16px;
+  padding: 14px;
+  border-radius: 10px;
+  background: var(--color-roles-primary-container);
+  border: 1px solid var(--color-roles-primary);
+}
+
+.sos-nigeria-call {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  border-radius: 8px;
+  background: var(--color-roles-primary);
+  color: var(--color-roles-on-primary) !important;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.sos-nigeria-call:focus-visible {
+  outline: 3px solid var(--color-roles-secondary);
+  outline-offset: 2px;
+}
+
+.sos-nigeria-hint {
+  margin: 8px 0 0;
+  color: var(--color-roles-on-primary-container);
+  font-size: 12px;
+  text-align: center;
 }
 
 .sos-contact-card {

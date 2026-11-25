@@ -27,6 +27,14 @@ vi.mock('next/navigation', () => ({
 
 (globalThis as unknown as { IS_REACT_ACT_ENVIRONMENT: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
+async function waitForText(container: HTMLElement, text: string): Promise<void> {
+  for (let attempt = 0; attempt < 50; attempt += 1) {
+    if (container.textContent?.includes(text)) return;
+    await new Promise<void>((resolve) => setTimeout(resolve, 0));
+  }
+  throw new Error(`Expected text did not appear: ${text}`);
+}
+
 describe('Offline Storage User Isolation and Safe Lifecycle (Prompt 03BF)', () => {
   beforeEach(async () => {
     vi.clearAllMocks();
@@ -333,18 +341,24 @@ describe('Offline Storage User Isolation and Safe Lifecycle (Prompt 03BF)', () =
       return Promise.reject(new Error(`Unexpected request: ${url}`));
     });
     vi.stubGlobal('fetch', fetchMock);
-    vi.stubGlobal('confirm', vi.fn(() => true));
-    vi.spyOn(window, 'confirm').mockReturnValue(true);
+    const confirmMock = vi.fn(() => true);
+    vi.stubGlobal('confirm', confirmMock);
+    Object.defineProperty(window, 'confirm', { configurable: true, writable: true, value: confirmMock });
     const container = document.createElement('div');
     document.body.appendChild(container);
     const root = createRoot(container);
 
-    root.render(React.createElement(ProfilePage));
-    await new Promise((resolve) => setTimeout(resolve, 20));
+    act(() => root.render(React.createElement(ProfilePage)));
+    await waitForText(container, 'Erase My Account');
     const erase = Array.from(container.querySelectorAll('button')).find((button) => button.textContent?.includes('Erase My Account'));
-    erase?.click();
-    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(erase).toBeDefined();
+    if (!erase) throw new Error('Erase My Account button did not render');
+    act(() => {
+      erase.click();
+    });
+    await waitForText(container, 'authenticated owner identity is unavailable');
 
+    expect(confirmMock).toHaveBeenCalledTimes(1);
     expect(fetchMock).not.toHaveBeenCalledWith('/api/users/me', { method: 'DELETE' });
     expect(container.textContent).toContain('authenticated owner identity is unavailable');
     expect(mockPush).not.toHaveBeenCalledWith('/auth?mode=register');

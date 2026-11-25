@@ -383,7 +383,7 @@ export default function ProfilePage() {
             Account Erased on Server — Device Cleanup Incomplete
           </div>
           <p style={{ margin: '0 0 12px 0', fontSize: '0.9rem', lineHeight: 1.4 }}>
-            Your account and health data were permanently deleted from the SickleCare+ server. However, clearing your cached offline medical records on this browser encountered an error ({erasureCleanupFailure.error}). Sensitive records may still remain in local storage on this device until cleanup finishes.
+             Server-side account deletion was confirmed. However, clearing your cached offline records on this browser encountered an error ({erasureCleanupFailure.error}). Sensitive records may still remain in local storage on this device until cleanup finishes.
           </p>
           <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
             <button

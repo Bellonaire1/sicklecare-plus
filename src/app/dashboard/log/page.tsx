@@ -13,9 +13,11 @@ import {
 import { claimPendingSync, releasePendingSync, SYNC_RESULT_EVENT } from '@/lib/offline/sync';
 import type { SyncResult } from '@/lib/offline/sync';
 import ButtonSpinner from '@/components/ButtonSpinner';
+import BodyPainMap from '@/components/BodyPainMap';
 import '../screens.css';
 
 type LogTab = 'crisis' | 'symptom' | 'hydration';
+type SaveOutcome = 'FAILED' | 'QUEUED' | 'SYNCED';
 
 interface LogItem {
   id: string;
@@ -46,6 +48,10 @@ interface HydrationPayload {
   loggedAt: string;
 }
 
+function formatPainRegion(region: string): string {
+  return region.replace(/-/g, ' ').replace(/\b\w/g, (letter) => letter.toUpperCase());
+}
+
 function labelForCrisis(crisis: { id?: string; painScore: number; bodyLocation: string }): LogItem {
   const badge = crisis.painScore >= 7 ? 'Severe' : crisis.painScore >= 4 ? 'Moderate' : 'Mild';
   return {
@@ -68,11 +74,12 @@ export default function LogPage() {
   const [notice, setNotice] = useState<{ kind: string; text: string } | null>(null);
   const [entries, setEntries] = useState<LogItem[]>([]);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [highPainAlert, setHighPainAlert] = useState<{ painScore: number; bodyLocation: string } | null>(null);
+  const [highPainAlert, setHighPainAlert] = useState<{ painScore: number; bodyLocation: string; outcome: SaveOutcome } | null>(null);
 
   // Crisis form state
-  const [painScore, setPainScore] = useState(5);
-  const [bodyLocation, setBodyLocation] = useState('');
+  const [painScore, setPainScore] = useState<number | null>(null);
+  const [selectedPainRegions, setSelectedPainRegions] = useState<string[]>([]);
+  const [otherPainLocation, setOtherPainLocation] = useState('');
   const [trigger, setTrigger] = useState('');
   const [medicationTaken, setMedicationTaken] = useState(false);
 
@@ -83,6 +90,11 @@ export default function LogPage() {
 
   // Hydration form state
   const [amountMl, setAmountMl] = useState('');
+
+  const bodyLocation = [
+    ...selectedPainRegions.map(formatPainRegion),
+    ...(otherPainLocation.trim() ? [`Other: ${otherPainLocation.trim()}`] : []),
+  ].join(', ');
 
   const pendingToItem = useCallback((p: PendingHealthLog): LogItem => {
     const payload = p.payload as { bodyLocation?: string; painScore?: number; symptom?: string; severity?: number; amountMl?: number };
@@ -228,11 +240,11 @@ export default function LogPage() {
     window.setTimeout(() => setNotice(null), 5000);
   };
 
-  const trySync = async (type: HealthLogType, url: string, payload: Record<string, unknown>) => {
+  const trySync = async (type: HealthLogType, url: string, payload: Record<string, unknown>): Promise<SaveOutcome> => {
     const ownerId = verifiedUserIdRef.current;
     if (!ownerId || userId !== ownerId) {
       showNotice('error', 'Cannot record a health log until your authenticated identity is verified.');
-      return false;
+      return 'FAILED';
     }
     let pending: PendingHealthLog;
     try {
@@ -241,9 +253,17 @@ export default function LogPage() {
       const msg =
         err instanceof Error && err.message.includes('randomness')
           ? 'Cannot record log: secure identity and randomness are unavailable.'
-          : 'Cannot record offline log: your user identity is not verified. Please sign in while online.';
+          : err instanceof Error && err.message.includes('identity')
+            ? 'Cannot record offline log: your user identity is not verified. Please sign in while online.'
+            : 'Could not save this log on your device. Your form was not cleared. Please try again.';
       showNotice('error', msg);
-      return false;
+      return 'FAILED';
+    }
+
+    const persisted = await getPendingHealthLogs(ownerId).then((logs) => logs.some((log) => log.id === pending.id)).catch(() => false);
+    if (!persisted) {
+      showNotice('error', 'Could not save this log on your device. Your form was not cleared. Please try again.');
+      return 'FAILED';
     }
 
     appendEntry({
@@ -256,6 +276,17 @@ export default function LogPage() {
     });
 
     claimPendingSync(pending.id);
+    const queuedMessage = 'Queued: saved on this device and waiting to sync when you are back online.';
+    const failedAfterServerMessage = 'The server acknowledged this log, but its local queue state could not be confirmed. Please check your logs before trying again.';
+    const isPendingLocally = async (): Promise<boolean> => {
+      try {
+        const logs = await getPendingHealthLogs(ownerId);
+        return logs.some((log) => log.id === pending.id);
+      } catch {
+        return false;
+      }
+    };
+
     try {
       const res = await fetch(url, {
         method: 'POST',
@@ -264,7 +295,6 @@ export default function LogPage() {
       });
 
       if (res.ok) {
-        await removePendingHealthLog(pending.id);
         const created = await res.json();
         const item: LogItem =
           type === 'CRISIS_LOG'
@@ -275,18 +305,27 @@ export default function LogPage() {
                 label: type === 'SYMPTOM_LOG' ? `Symptom — ${created.symptom}` : 'Hydration',
                 meta: type === 'SYMPTOM_LOG' ? `Severity ${created.severity}/10` : `${created.amountMl} ml`,
                 badge: 'Logged',
-                pending: false,
-              };
-        if (verifiedUserIdRef.current !== ownerId) return false;
+                 pending: false,
+               };
+        await removePendingHealthLog(pending.id);
+        if (verifiedUserIdRef.current !== ownerId) return 'FAILED';
         setEntries((prev) => prev.map((e) => (e.id === pending.id ? item : e)));
-        showNotice('success', 'Logged successfully.');
-        return true;
+        showNotice('success', 'Recorded successfully. The server acknowledged this health log.');
+        return 'SYNCED';
       }
-      showNotice('error', 'Saved on this device. It will sync when you are back online.');
-      return false;
+      if (await isPendingLocally()) {
+        showNotice('warning', queuedMessage);
+        return 'QUEUED';
+      }
+      showNotice('error', 'Could not confirm that this log remains saved on your device. Please check your logs before trying again.');
+      return 'FAILED';
     } catch {
-      showNotice('error', 'Saved on this device. It will sync when you are back online.');
-      return false;
+      if (await isPendingLocally()) {
+        showNotice('warning', queuedMessage);
+        return 'QUEUED';
+      }
+      showNotice('error', failedAfterServerMessage);
+      return 'FAILED';
     } finally {
       releasePendingSync(pending.id);
     }
@@ -294,8 +333,13 @@ export default function LogPage() {
 
   const handleCrisisSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    if (!bodyLocation.trim()) {
-      showNotice('error', 'Body location is required.');
+    if (isSubmitting) return;
+    if (painScore === null) {
+      showNotice('error', 'Choose a pain level from 1 to 10 before saving.');
+      return;
+    }
+    if (!bodyLocation) {
+      showNotice('error', 'Select a painful area or enter an other location.');
       return;
     }
     setIsSubmitting(true);
@@ -308,22 +352,31 @@ export default function LogPage() {
       medicationTaken,
       loggedAt: new Date().toISOString(),
     };
-    await trySync('CRISIS_LOG', '/api/crisis-logs', payload as unknown as Record<string, unknown>);
-    setBodyLocation('');
+    const outcome = await trySync('CRISIS_LOG', '/api/crisis-logs', payload as unknown as Record<string, unknown>);
+    if (outcome === 'FAILED') {
+      setIsSubmitting(false);
+      if (submittedPainScore >= 8) setHighPainAlert({ painScore: submittedPainScore, bodyLocation: submittedLocation, outcome });
+      return;
+    }
+    setSelectedPainRegions([]);
+    setOtherPainLocation('');
     setTrigger('');
     setMedicationTaken(false);
+    setPainScore(null);
     setIsSubmitting(false);
 
     if (submittedPainScore >= 8) {
       setHighPainAlert({
         painScore: submittedPainScore,
         bodyLocation: submittedLocation,
+        outcome,
       });
     }
   };
 
   const handleSymptomSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    if (isSubmitting) return;
     if (!symptom.trim()) {
       showNotice('error', 'Symptom is required.');
       return;
@@ -335,14 +388,17 @@ export default function LogPage() {
       notes: symptomNotes.trim() || undefined,
       loggedAt: new Date().toISOString(),
     };
-    await trySync('SYMPTOM_LOG', '/api/symptom-logs', payload as unknown as Record<string, unknown>);
-    setSymptom('');
-    setSymptomNotes('');
+    const outcome = await trySync('SYMPTOM_LOG', '/api/symptom-logs', payload as unknown as Record<string, unknown>);
+    if (outcome !== 'FAILED') {
+      setSymptom('');
+      setSymptomNotes('');
+    }
     setIsSubmitting(false);
   };
 
   const handleHydrationSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    if (isSubmitting) return;
     const ml = Number(amountMl);
     if (!amountMl.trim() || !Number.isFinite(ml) || ml <= 0) {
       showNotice('error', 'Enter an amount greater than 0 ml.');
@@ -350,8 +406,8 @@ export default function LogPage() {
     }
     setIsSubmitting(true);
     const payload: HydrationPayload = { amountMl: Math.round(ml), loggedAt: new Date().toISOString() };
-    await trySync('HYDRATION_LOG', '/api/hydration-logs', payload as unknown as Record<string, unknown>);
-    setAmountMl('');
+    const outcome = await trySync('HYDRATION_LOG', '/api/hydration-logs', payload as unknown as Record<string, unknown>);
+    if (outcome !== 'FAILED') setAmountMl('');
     setIsSubmitting(false);
   };
 
@@ -385,11 +441,15 @@ export default function LogPage() {
           <div className="high-pain-alert-header">
             <span className="high-pain-alert-icon" aria-hidden="true">⚠️</span>
             <h2 className="high-pain-alert-title">
-              High Pain Severity Recorded ({highPainAlert.painScore}/10)
+               High Pain Severity{highPainAlert.outcome === 'SYNCED' ? ' Recorded' : ''} ({highPainAlert.painScore}/10)
             </h2>
           </div>
           <p className="high-pain-alert-body">
-            Your pain entry for <strong>{highPainAlert.bodyLocation}</strong> has been recorded.
+             {highPainAlert.outcome === 'FAILED'
+               ? <>Your pain entry for <strong>{highPainAlert.bodyLocation}</strong> could not be recorded. Your details remain in the form. </>
+               : highPainAlert.outcome === 'QUEUED'
+                 ? <>Your pain entry for <strong>{highPainAlert.bodyLocation}</strong> was saved on this device and is waiting to sync. </>
+                 : <>Your pain entry for <strong>{highPainAlert.bodyLocation}</strong> was acknowledged by the server. </>}
             You reported a high pain level of {highPainAlert.painScore}/10. If you feel you need prompt medical care or support managing this pain, would you like to view emergency assistance options or contact your saved emergency contacts?
           </p>
           <div className="high-pain-alert-actions">
@@ -431,23 +491,22 @@ export default function LogPage() {
           <h2 className="sc-card-title">Pain Crisis</h2>
 
           <div>
-            <label className="sc-label" htmlFor="painScore">
-              Pain level (1-10)
-            </label>
+             <label className="sc-label" htmlFor="painScore">Pain level (1-10) <span className="required-mark" aria-hidden="true">*</span></label>
             <div className="pain-score-row">
-              <span className="screen-subtitle">1</span>
-              <input className="log-range" id="painScore" type="range" min={1} max={10} step={1} value={painScore} onChange={(e) => setPainScore(Number(e.target.value))} />
-              <span className="screen-subtitle">10</span>
-              <span className="pain-score-value">{painScore}</span>
-            </div>
-          </div>
+               <span className="screen-subtitle">1</span>
+               <input className="log-range" id="painScore" type="range" min={1} max={10} step={1} value={painScore ?? 1} aria-valuetext={painScore === null ? 'Not selected. Choose a pain level from 1 to 10.' : `${painScore} out of 10`} onChange={(e) => setPainScore(Number(e.target.value))} />
+               <span className="screen-subtitle">10</span>
+               <output className={`pain-score-value${painScore === null ? ' pain-score-value--empty' : ''}`} htmlFor="painScore">{painScore ?? '—'}</output>
+             </div>
+             {painScore === null && <p className="screen-subtitle pain-score-prompt">Move the slider to choose your pain level.</p>}
+           </div>
 
-          <div className="sc-input-group">
-            <label className="sc-label" htmlFor="bodyLocation">
-              Body location <span className="required-mark" aria-hidden="true">*</span>
-            </label>
-            <input className="sc-input" id="bodyLocation" name="bodyLocation" type="text" value={bodyLocation} onChange={(e) => setBodyLocation(e.target.value)} placeholder="e.g. Chest, Lower back, Legs" required />
-          </div>
+           <BodyPainMap
+             selectedRegions={selectedPainRegions}
+             onSelectedRegionsChange={setSelectedPainRegions}
+             otherLocation={otherPainLocation}
+             onOtherLocationChange={setOtherPainLocation}
+           />
 
           <div className="sc-input-group">
             <label className="sc-label" htmlFor="trigger">
