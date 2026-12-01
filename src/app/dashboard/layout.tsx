@@ -18,7 +18,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
       <header className="dashboard-header">
         <Link href="/dashboard" className="dashboard-brand-link" aria-label="Go to dashboard home">
           <Image src="/icon.svg" alt="" width={28} height={28} />
-          <span>Sickle Care+</span>
+          <span>SickleCare+</span>
         </Link>
       </header>
 
@@ -26,8 +26,10 @@ export default async function DashboardLayout({ children }: { children: React.Re
         {children}
       </main>
 
-      {session.role === 'WARRIOR' && <SosButton />}
-      <BottomNav role={session.role} />
+      <div className="dashboard-bottom-dock">
+        <BottomNav role={session.role} />
+        {session.role === 'WARRIOR' && <SosButton verifiedUserId={session.userId} />}
+      </div>
       <SyncManager />
     </div>
   );

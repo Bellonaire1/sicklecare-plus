@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { getSession } from '@/lib/auth/session';
 import { prisma } from '@/lib/db';
 import { symptomLogSchema, formatZodError } from '@/lib/validations';
+import { canonicalDate, isUniqueConstraintError, nullableText, sameDate } from '@/lib/healthLogIdempotency';
 
 export async function GET() {
   const session = await getSession();
@@ -35,18 +36,46 @@ export async function POST(req: Request) {
     return NextResponse.json(formatZodError(parseResult.error), { status: 400 });
   }
 
-  const { symptom, severity, notes, loggedAt } = parseResult.data;
+  const { clientLogId, symptom, severity, notes, loggedAt } = parseResult.data;
+  if (clientLogId && !loggedAt) {
+    return NextResponse.json({ code: 'INVALID_INPUT', message: 'loggedAt is required when clientLogId is provided', field: 'loggedAt' }, { status: 400 });
+  }
+  const loggedDate = canonicalDate(loggedAt);
+  if (loggedAt && !loggedDate) {
+    return NextResponse.json({ code: 'INVALID_INPUT', message: 'Invalid date format for loggedAt', field: 'loggedAt' }, { status: 400 });
+  }
+  const normalizedNotes = nullableText(notes);
+  if (clientLogId) {
+    const existing = await prisma.symptomLog.findFirst({ where: { warriorId: session.userId, clientLogId } });
+    if (existing) {
+      if (existing.symptom !== symptom || existing.severity !== severity || existing.notes !== normalizedNotes || !loggedDate || !sameDate(existing.loggedAt, loggedDate)) {
+        return NextResponse.json({ code: 'ID_CONFLICT', message: 'Event ID collision with conflicting symptom payload' }, { status: 409 });
+      }
+      return NextResponse.json(existing, { status: 200 });
+    }
+  }
 
   // Append-only: a symptom log is created and never updated or overwritten.
-  const log = await prisma.symptomLog.create({
-    data: {
-      warriorId: session.userId,
-      symptom,
-      severity,
-      notes: notes || null,
-      loggedAt: loggedAt ? new Date(loggedAt) : new Date(),
-    },
-  });
-
-  return NextResponse.json(log, { status: 201 });
+  try {
+    const log = await prisma.symptomLog.create({
+      data: {
+        warriorId: session.userId,
+        ...(clientLogId ? { clientLogId } : {}),
+        symptom,
+        severity,
+        notes: normalizedNotes,
+        loggedAt: loggedDate ?? new Date(),
+      },
+    });
+    return NextResponse.json(log, { status: 201 });
+  } catch (error: unknown) {
+    if (clientLogId && isUniqueConstraintError(error)) {
+      const existing = await prisma.symptomLog.findFirst({ where: { warriorId: session.userId, clientLogId } });
+      if (existing && existing.symptom === symptom && existing.severity === severity && existing.notes === normalizedNotes && loggedDate && sameDate(existing.loggedAt, loggedDate)) {
+        return NextResponse.json(existing, { status: 200 });
+      }
+      return NextResponse.json({ code: 'ID_CONFLICT', message: 'Event ID collision occurred during concurrent request' }, { status: 409 });
+    }
+    throw error;
+  }
 }

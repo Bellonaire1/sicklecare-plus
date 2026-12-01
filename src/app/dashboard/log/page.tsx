@@ -6,18 +6,20 @@ import {
   savePendingHealthLog,
   removePendingHealthLog,
   getPendingHealthLogs,
+  markEntryAttention,
+  markEntryOutcomeUnknown,
   setActiveUserId,
   HealthLogType,
   PendingHealthLog,
 } from '@/lib/offline/healthLogs';
-import { claimPendingSync, releasePendingSync, SYNC_RESULT_EVENT } from '@/lib/offline/sync';
+import { claimPendingSync, releasePendingSync, syncPendingLogs, SYNC_RESULT_EVENT } from '@/lib/offline/sync';
 import type { SyncResult } from '@/lib/offline/sync';
 import ButtonSpinner from '@/components/ButtonSpinner';
 import BodyPainMap from '@/components/BodyPainMap';
 import '../screens.css';
 
 type LogTab = 'crisis' | 'symptom' | 'hydration';
-type SaveOutcome = 'FAILED' | 'QUEUED' | 'SYNCED';
+type SaveOutcome = 'SAVING' | 'FAILED' | 'QUEUED' | 'UNKNOWN' | 'SYNCED' | 'ACTION_REQUIRED';
 
 interface LogItem {
   id: string;
@@ -26,6 +28,29 @@ interface LogItem {
   meta: string;
   badge: string;
   pending: boolean;
+  needsAttention?: boolean;
+  unknownOutcome?: boolean;
+}
+
+const LOG_AUTH_TIMEOUT_MS = 8000;
+const LOG_POST_TIMEOUT_MS = 10000;
+
+function fetchWithTimeout(
+  input: RequestInfo | URL,
+  init: RequestInit = {},
+  timeoutMs: number = LOG_POST_TIMEOUT_MS,
+): Promise<Response> {
+  const controller = new AbortController();
+  let timeoutId: ReturnType<typeof setTimeout> | undefined;
+  const timeoutPromise = new Promise<never>((_, reject) => {
+    timeoutId = setTimeout(() => {
+      controller.abort();
+      reject(new DOMException('The operation was aborted due to timeout.', 'AbortError'));
+    }, timeoutMs);
+  });
+  return Promise.race([fetch(input, { ...init, signal: controller.signal }), timeoutPromise]).finally(() => {
+    if (timeoutId !== undefined) clearTimeout(timeoutId);
+  });
 }
 
 interface CrisisPayload {
@@ -71,10 +96,14 @@ export default function LogPage() {
   const [userId, setUserId] = useState<string | null>(null);
   const verifiedUserIdRef = useRef<string | null>(null);
   const loadGenerationRef = useRef(0);
+  const entriesMutationVersionRef = useRef(0);
   const [notice, setNotice] = useState<{ kind: string; text: string } | null>(null);
   const [entries, setEntries] = useState<LogItem[]>([]);
+  const [retryingId, setRetryingId] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [highPainAlert, setHighPainAlert] = useState<{ painScore: number; bodyLocation: string; outcome: SaveOutcome } | null>(null);
+  const highPainAlertRef = useRef<HTMLDivElement | null>(null);
+  const highPainDismissedRef = useRef(false);
 
   // Crisis form state
   const [painScore, setPainScore] = useState<number | null>(null);
@@ -98,13 +127,27 @@ export default function LogPage() {
 
   const pendingToItem = useCallback((p: PendingHealthLog): LogItem => {
     const payload = p.payload as { bodyLocation?: string; painScore?: number; symptom?: string; severity?: number; amountMl?: number };
+    const baseMeta =
+      p.type === 'CRISIS_LOG'
+        ? `Pain ${payload.painScore ?? '?'}/10`
+        : p.type === 'SYMPTOM_LOG'
+          ? `Severity ${payload.severity ?? '?'}/10`
+          : `${payload.amountMl ?? '?'} ml`;
+    const needsAttention = Boolean(p.needsAttention);
+    const unknownOutcome = Boolean(p.unknownOutcome) && !needsAttention;
     return {
       id: p.id,
       type: p.type,
       label: p.type === 'CRISIS_LOG' ? `Crisis — ${payload.bodyLocation ?? ''}` : p.type === 'SYMPTOM_LOG' ? `Symptom — ${payload.symptom ?? ''}` : 'Hydration',
-      meta: p.type === 'CRISIS_LOG' ? `Pain ${payload.painScore ?? '?'}/10` : p.type === 'SYMPTOM_LOG' ? `Severity ${payload.severity ?? '?'}/10` : `${payload.amountMl ?? '?'} ml`,
-      badge: 'Pending sync',
+      meta: needsAttention
+        ? `${baseMeta} — ${p.attentionReason ?? 'Action required: could not sync automatically.'}`
+        : unknownOutcome
+          ? `${baseMeta} — Request timed out — check your logs before retrying`
+          : baseMeta,
+      badge: needsAttention ? 'Needs attention' : unknownOutcome ? 'Outcome unconfirmed' : 'Pending sync',
       pending: true,
+      needsAttention,
+      unknownOutcome,
     };
   }, []);
 
@@ -114,9 +157,9 @@ export default function LogPage() {
     // as that would disclose other users' pending records stored on this device.
     if (!ownerId || verifiedUserIdRef.current !== ownerId) return [];
     const responses = await Promise.all([
-      fetch('/api/crisis-logs'),
-      fetch('/api/symptom-logs'),
-      fetch('/api/hydration-logs'),
+      fetchWithTimeout('/api/crisis-logs', {}, LOG_AUTH_TIMEOUT_MS),
+      fetchWithTimeout('/api/symptom-logs', {}, LOG_AUTH_TIMEOUT_MS),
+      fetchWithTimeout('/api/hydration-logs', {}, LOG_AUTH_TIMEOUT_MS),
     ]);
     if (responses.some((r) => r.status === 401)) throw new Error('AUTH_EXPIRED');
     const [pending, serverCrisis, serverSymptom, serverHydration] = await Promise.all([
@@ -161,7 +204,7 @@ export default function LogPage() {
     const requested = params.get('tab');
     const requestedTab: LogTab | null = requested === 'symptom' || requested === 'hydration' || requested === 'crisis' ? requested : null;
 
-    fetch('/api/auth/me')
+    fetchWithTimeout('/api/auth/me', {}, LOG_AUTH_TIMEOUT_MS)
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
         if (!isSubscribed) return;
@@ -180,9 +223,17 @@ export default function LogPage() {
         setActiveUserId(data.id);
 
         // Fetch logs only after verified identity is established
+        const initialEntriesVersion = entriesMutationVersionRef.current;
         buildEntries(data.id)
           .then((items) => {
-            if (isSubscribed && loadGenerationRef.current === loadGeneration && verifiedUserIdRef.current === data.id) setEntries(items);
+            if (
+              isSubscribed &&
+              loadGenerationRef.current === loadGeneration &&
+              verifiedUserIdRef.current === data.id &&
+              entriesMutationVersionRef.current === initialEntriesVersion
+            ) {
+              setEntries(items);
+            }
           })
           .catch((error: unknown) => {
             if (error instanceof Error && error.message === 'AUTH_EXPIRED' && isSubscribed) {
@@ -213,9 +264,16 @@ export default function LogPage() {
         setEntries([]);
         return;
       }
+      const entriesVersionAtStart = entriesMutationVersionRef.current;
       buildEntries(ownerId)
         .then((items) => {
-          if (isSubscribed && verifiedUserIdRef.current === ownerId) setEntries(items);
+          if (
+            isSubscribed &&
+            verifiedUserIdRef.current === ownerId &&
+            entriesMutationVersionRef.current === entriesVersionAtStart
+          ) {
+            setEntries(items);
+          }
         })
         .catch(() => {});
       if (isSubscribed && result.synced > 0) {
@@ -224,6 +282,16 @@ export default function LogPage() {
           text: `Synced ${result.synced} pending log${result.synced === 1 ? '' : 's'}.`,
         });
         window.setTimeout(() => setNotice(null), 5000);
+      } else if (isSubscribed && result.unauthorized) {
+        setNotice({
+          kind: 'warning',
+          text: 'Your session expired before syncing finished. Pending logs remain saved on this device.',
+        });
+      } else if (isSubscribed && (result.needsAttention ?? 0) > 0) {
+        setNotice({
+          kind: 'error',
+          text: 'One or more queued logs need your attention and were kept on this device.',
+        });
       }
     };
     window.addEventListener(SYNC_RESULT_EVENT, handleSyncResult);
@@ -233,11 +301,38 @@ export default function LogPage() {
     };
   }, [buildEntries]);
 
-  const appendEntry = (item: LogItem) => setEntries((prev) => [item, ...prev]);
+  const appendEntry = (item: LogItem) => {
+    entriesMutationVersionRef.current += 1;
+    setEntries((prev) => [item, ...prev.filter((existing) => existing.id !== item.id)]);
+  };
 
   const showNotice = (kind: string, text: string) => {
     setNotice({ kind, text });
     window.setTimeout(() => setNotice(null), 5000);
+  };
+
+  const handleRetryUnknown = async (id: string) => {
+    const ownerId = verifiedUserIdRef.current;
+    if (!ownerId) return;
+    setRetryingId(id);
+    try {
+      // Retry via syncPendingLogs using the existing local entry and original clientLogId.
+      const result = await syncPendingLogs(ownerId);
+      const updated = await buildEntries(ownerId).catch(() => null);
+      if (updated && verifiedUserIdRef.current === ownerId) {
+        entriesMutationVersionRef.current += 1;
+        setEntries(updated);
+      }
+      if (result.synced > 0) {
+        showNotice('success', 'Recorded successfully. The server acknowledged this health log.');
+      } else if ((result.unknownOutcome ?? 0) > 0) {
+        showNotice('warning', 'Could not confirm the server result. This log remains queued on your device; check your logs before retrying.');
+      } else if (result.unauthorized) {
+        showNotice('warning', 'Your session expired. This log remains saved on your device — please sign in again to sync it.');
+      }
+    } finally {
+      setRetryingId((cur) => (cur === id ? null : cur));
+    }
   };
 
   const trySync = async (type: HealthLogType, url: string, payload: Record<string, unknown>): Promise<SaveOutcome> => {
@@ -288,11 +383,15 @@ export default function LogPage() {
     };
 
     try {
-      const res = await fetch(url, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
-      });
+      const res = await fetchWithTimeout(
+        url,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ ...payload, clientLogId: pending.id }),
+        },
+        LOG_POST_TIMEOUT_MS,
+      );
 
       if (res.ok) {
         const created = await res.json();
@@ -305,24 +404,93 @@ export default function LogPage() {
                 label: type === 'SYMPTOM_LOG' ? `Symptom — ${created.symptom}` : 'Hydration',
                 meta: type === 'SYMPTOM_LOG' ? `Severity ${created.severity}/10` : `${created.amountMl} ml`,
                 badge: 'Logged',
-                 pending: false,
-               };
+                pending: false,
+              };
         await removePendingHealthLog(pending.id);
         if (verifiedUserIdRef.current !== ownerId) return 'FAILED';
         setEntries((prev) => prev.map((e) => (e.id === pending.id ? item : e)));
         showNotice('success', 'Recorded successfully. The server acknowledged this health log.');
         return 'SYNCED';
       }
+
+      if (res.status === 401) {
+        showNotice('warning', 'Your session expired. This log remains saved on your device — please sign in again to sync it.');
+        return 'QUEUED';
+      }
+
+      if (res.status === 400 || res.status === 403 || res.status === 409 || res.status === 422) {
+        const reason =
+          res.status === 403
+            ? 'You do not have permission to submit this log. Kept on this device for review.'
+            : res.status === 409
+              ? 'ID conflict detected on server. Kept on this device for your review.'
+              : `Server could not accept this log (HTTP ${res.status}). Kept on this device for your review.`;
+        await markEntryAttention(pending.id, true, ownerId, res.status, reason).catch(() => {});
+        if (verifiedUserIdRef.current === ownerId) {
+          setEntries((prev) =>
+            prev.map((e) =>
+              e.id === pending.id
+                ? { ...e, badge: 'Needs attention', meta: reason, needsAttention: true }
+                : e,
+            ),
+          );
+        }
+        showNotice(
+          'error',
+          res.status === 403
+            ? 'You do not have permission to submit this log. It was kept on this device and was not marked as synced.'
+            : 'This log needs your attention. It was kept on this device and was not marked as synced.',
+        );
+        return 'ACTION_REQUIRED';
+      }
+
       if (await isPendingLocally()) {
         showNotice('warning', queuedMessage);
         return 'QUEUED';
       }
       showNotice('error', 'Could not confirm that this log remains saved on your device. Please check your logs before trying again.');
       return 'FAILED';
-    } catch {
+    } catch (error: unknown) {
       if (await isPendingLocally()) {
-        showNotice('warning', queuedMessage);
-        return 'QUEUED';
+        const unknown =
+          (error instanceof DOMException && error.name === 'AbortError') ||
+          (error instanceof Error && error.name === 'AbortError');
+        if (unknown) {
+          // Persist the ambiguous result before updating the UI. Otherwise a
+          // refresh or background queue reload reverts the badge to Pending sync.
+          const unknownSaved = await markEntryOutcomeUnknown(pending.id, true, ownerId)
+            .then(async () => {
+              const logs = await getPendingHealthLogs(ownerId);
+              return logs.some((log) => log.id === pending.id && log.unknownOutcome === true);
+            })
+            .catch(() => false);
+          if (!unknownSaved) {
+            showNotice('error', 'The server outcome is unconfirmed, but its local status could not be updated. Your form was kept; check your saved logs before retrying.');
+            return 'FAILED';
+          }
+          if (verifiedUserIdRef.current === ownerId) {
+            entriesMutationVersionRef.current += 1;
+            setEntries((prev) =>
+              prev.map((e) =>
+                e.id === pending.id
+                  ? {
+                      ...e,
+                      badge: 'Outcome unconfirmed',
+                      meta: 'Request timed out — check your logs before retrying',
+                      unknownOutcome: true,
+                    }
+                  : e,
+              ),
+            );
+          }
+        }
+        showNotice(
+          'warning',
+          unknown
+            ? 'Could not confirm the server result. This log remains queued on your device; check your logs before retrying.'
+            : queuedMessage,
+        );
+        return unknown ? 'UNKNOWN' : 'QUEUED';
       }
       showNotice('error', failedAfterServerMessage);
       return 'FAILED';
@@ -345,6 +513,18 @@ export default function LogPage() {
     setIsSubmitting(true);
     const submittedPainScore = painScore;
     const submittedLocation = bodyLocation.trim();
+
+    // Surface high-pain (>= 8) guidance immediately without awaiting network or local I/O.
+    if (submittedPainScore >= 8) {
+      highPainDismissedRef.current = false;
+      setHighPainAlert({
+        painScore: submittedPainScore,
+        bodyLocation: submittedLocation,
+        outcome: 'SAVING',
+      });
+      queueMicrotask(() => highPainAlertRef.current?.focus());
+    }
+
     const payload: CrisisPayload = {
       painScore,
       bodyLocation: submittedLocation,
@@ -353,9 +533,11 @@ export default function LogPage() {
       loggedAt: new Date().toISOString(),
     };
     const outcome = await trySync('CRISIS_LOG', '/api/crisis-logs', payload as unknown as Record<string, unknown>);
-    if (outcome === 'FAILED') {
+    if (outcome === 'FAILED' || outcome === 'ACTION_REQUIRED') {
       setIsSubmitting(false);
-      if (submittedPainScore >= 8) setHighPainAlert({ painScore: submittedPainScore, bodyLocation: submittedLocation, outcome });
+      if (submittedPainScore >= 8 && !highPainDismissedRef.current) {
+        setHighPainAlert({ painScore: submittedPainScore, bodyLocation: submittedLocation, outcome });
+      }
       return;
     }
     setSelectedPainRegions([]);
@@ -365,7 +547,7 @@ export default function LogPage() {
     setPainScore(null);
     setIsSubmitting(false);
 
-    if (submittedPainScore >= 8) {
+    if (submittedPainScore >= 8 && !highPainDismissedRef.current) {
       setHighPainAlert({
         painScore: submittedPainScore,
         bodyLocation: submittedLocation,
@@ -389,7 +571,7 @@ export default function LogPage() {
       loggedAt: new Date().toISOString(),
     };
     const outcome = await trySync('SYMPTOM_LOG', '/api/symptom-logs', payload as unknown as Record<string, unknown>);
-    if (outcome !== 'FAILED') {
+    if (outcome !== 'FAILED' && outcome !== 'ACTION_REQUIRED') {
       setSymptom('');
       setSymptomNotes('');
     }
@@ -407,7 +589,7 @@ export default function LogPage() {
     setIsSubmitting(true);
     const payload: HydrationPayload = { amountMl: Math.round(ml), loggedAt: new Date().toISOString() };
     const outcome = await trySync('HYDRATION_LOG', '/api/hydration-logs', payload as unknown as Record<string, unknown>);
-    if (outcome !== 'FAILED') setAmountMl('');
+    if (outcome !== 'FAILED' && outcome !== 'ACTION_REQUIRED') setAmountMl('');
     setIsSubmitting(false);
   };
 
@@ -437,7 +619,7 @@ export default function LogPage() {
       {notice && <div className={`status-banner status-banner--${notice.kind}`}>{notice.text}</div>}
 
       {highPainAlert && (
-        <div className="high-pain-alert-box" role="alert" aria-live="assertive">
+        <div ref={highPainAlertRef} tabIndex={-1} className="high-pain-alert-box" role="alert" aria-live="assertive">
           <div className="high-pain-alert-header">
             <span className="high-pain-alert-icon" aria-hidden="true">⚠️</span>
             <h2 className="high-pain-alert-title">
@@ -445,9 +627,13 @@ export default function LogPage() {
             </h2>
           </div>
           <p className="high-pain-alert-body">
-             {highPainAlert.outcome === 'FAILED'
-               ? <>Your pain entry for <strong>{highPainAlert.bodyLocation}</strong> could not be recorded. Your details remain in the form. </>
-               : highPainAlert.outcome === 'QUEUED'
+             {highPainAlert.outcome === 'SAVING'
+                ? <>Saving your pain entry for <strong>{highPainAlert.bodyLocation}</strong>. </>
+                : highPainAlert.outcome === 'FAILED' || highPainAlert.outcome === 'ACTION_REQUIRED'
+                ? <>Your pain entry for <strong>{highPainAlert.bodyLocation}</strong> could not be recorded. Your details remain in the form. </>
+                : highPainAlert.outcome === 'UNKNOWN'
+                  ? <>We could not confirm whether your pain entry reached the server. It remains queued on this device. </>
+                : highPainAlert.outcome === 'QUEUED'
                  ? <>Your pain entry for <strong>{highPainAlert.bodyLocation}</strong> was saved on this device and is waiting to sync. </>
                  : <>Your pain entry for <strong>{highPainAlert.bodyLocation}</strong> was acknowledged by the server. </>}
             You reported a high pain level of {highPainAlert.painScore}/10. If you feel you need prompt medical care or support managing this pain, would you like to view emergency assistance options or contact your saved emergency contacts?
@@ -457,6 +643,7 @@ export default function LogPage() {
               type="button"
               className="high-pain-sos-btn"
               onClick={() => {
+                highPainDismissedRef.current = true;
                 setHighPainAlert(null);
                 window.dispatchEvent(new CustomEvent('sicklecare:open-sos'));
               }}
@@ -466,7 +653,10 @@ export default function LogPage() {
             <button
               type="button"
               className="high-pain-dismiss-btn"
-              onClick={() => setHighPainAlert(null)}
+              onClick={() => {
+                highPainDismissedRef.current = true;
+                setHighPainAlert(null);
+              }}
             >
               Dismiss / I am okay
             </button>
@@ -487,18 +677,31 @@ export default function LogPage() {
       </div>
 
       {tab === 'crisis' && (
-        <form className="sc-card log-form" onSubmit={handleCrisisSubmit}>
+        <form id="sc-crisis-entry-form" className="sc-card log-form" onSubmit={handleCrisisSubmit}>
           <h2 className="sc-card-title">Pain Crisis</h2>
 
           <div>
-             <label className="sc-label" htmlFor="painScore">Pain level (1-10) <span className="required-mark" aria-hidden="true">*</span></label>
-            <div className="pain-score-row">
-               <span className="screen-subtitle">1</span>
-               <input className="log-range" id="painScore" type="range" min={1} max={10} step={1} value={painScore ?? 1} aria-valuetext={painScore === null ? 'Not selected. Choose a pain level from 1 to 10.' : `${painScore} out of 10`} onChange={(e) => setPainScore(Number(e.target.value))} />
-               <span className="screen-subtitle">10</span>
-               <output className={`pain-score-value${painScore === null ? ' pain-score-value--empty' : ''}`} htmlFor="painScore">{painScore ?? '—'}</output>
-             </div>
-             {painScore === null && <p className="screen-subtitle pain-score-prompt">Move the slider to choose your pain level.</p>}
+            <label className="sc-label" htmlFor="painScore">Pain level (1–10) <span className="required-mark" aria-hidden="true">*</span></label>
+            <div className="pain-score-choices" role="group" aria-label="Choose pain level from 1 to 10">
+              {Array.from({ length: 10 }, (_, index) => index + 1).map((score) => (
+                <button
+                  key={score}
+                  type="button"
+                  className={`pain-score-choice${painScore === score ? ' pain-score-choice--selected' : ''}`}
+                  aria-pressed={painScore === score}
+                  aria-label={`Pain ${score} out of 10`}
+                  onClick={() => setPainScore(score)}
+                >
+                  {score}
+                </button>
+              ))}
+            </div>
+            <div className="pain-score-row pain-score-row--secondary">
+              <label className="screen-subtitle" htmlFor="painScore">Or adjust with slider</label>
+              <input className="log-range" id="painScore" type="range" min={1} max={10} step={1} value={painScore ?? 1} aria-valuetext={painScore === null ? 'Not selected. Choose a pain level from 1 to 10.' : `${painScore} out of 10`} onChange={(e) => setPainScore(Number(e.target.value))} />
+              <output className={`pain-score-value${painScore === null ? ' pain-score-value--empty' : ''}`} htmlFor="painScore" aria-live="polite">{painScore === null ? 'Not set' : `${painScore}/10`}</output>
+            </div>
+            {painScore === null && <p className="screen-subtitle pain-score-prompt">Choose a number above to record your pain.</p>}
            </div>
 
            <BodyPainMap
@@ -520,11 +723,28 @@ export default function LogPage() {
             I took my pain medication for this episode
           </label>
 
-          <button type="submit" className="sc-btn sc-btn--primary" disabled={isSubmitting}>
+          <button type="submit" className="sc-btn sc-btn--primary log-crisis-submit--inline" disabled={isSubmitting}>
             {isSubmitting && <ButtonSpinner />}
             {isSubmitting ? 'Saving…' : 'Log Crisis'}
           </button>
         </form>
+      )}
+
+      {tab === 'crisis' && painScore !== null && (
+        <div className="log-sticky-action" aria-label="Save pain log">
+          <button
+            type="submit"
+            form="sc-crisis-entry-form"
+            className="sc-btn sc-btn--primary"
+            disabled={isSubmitting || !bodyLocation.trim()}
+          >
+            {isSubmitting && <ButtonSpinner />}
+            {isSubmitting ? 'Saving…' : 'Save pain log'}
+          </button>
+          {!bodyLocation.trim() && (
+            <span className="log-sticky-action-hint">Choose a pain area above to enable saving.</span>
+          )}
+        </div>
       )}
 
       {tab === 'symptom' && (
@@ -584,6 +804,11 @@ export default function LogPage() {
       )}
 
       <h2 className="log-history-title">Recent logs</h2>
+      {entries.some((item) => item.needsAttention) && (
+        <div className="status-banner status-banner--error" role="alert">
+          Action required: one or more offline logs could not sync automatically and remain saved on this device for your review.
+        </div>
+      )}
       {entries.length === 0 ? (
         <p className="screen-subtitle">Nothing logged yet.</p>
       ) : (
@@ -594,9 +819,24 @@ export default function LogPage() {
                 <div className="log-item-label">{item.label}</div>
                 <div className="log-item-meta">{item.meta}</div>
               </div>
-              <span className={`log-item-badge${item.pending ? ' log-item-badge--pending' : item.badge === 'Severe' ? ' log-item-badge--severe' : item.badge === 'Moderate' ? ' log-item-badge--moderate' : ' log-item-badge--mild'}`}>
-                {item.badge}
-              </span>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <span
+                  className={`log-item-badge${
+                    item.needsAttention || item.badge === 'Severe'
+                      ? ' log-item-badge--severe'
+                      : item.pending
+                        ? ' log-item-badge--pending'
+                        : item.badge === 'Moderate'
+                          ? ' log-item-badge--moderate'
+                          : ' log-item-badge--mild'
+                  }`}
+                >
+                  {item.badge}
+                </span>
+                {item.needsAttention && (
+                  <span className="log-item-attention-note">Saved on this device — review required</span>
+                )}
+              </div>
             </li>
           ))}
         </ul>

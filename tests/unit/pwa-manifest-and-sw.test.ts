@@ -40,13 +40,13 @@ describe('PWA Foundation, Manifest, and Offline Shell Tests (Prompt 03J / 03J.1 
     it('returns a valid W3C compliant manifest with correct brand identity and standalone display', () => {
       const data = manifest();
 
-      expect(data.name).toBe('Sickle Care+');
+      expect(data.name).toBe('SickleCare+');
       expect(data.short_name).toBe('SickleCare+');
       expect(data.id).toBe('/');
       expect(data.start_url).toBe('/');
       expect(data.display).toBe('standalone');
-      expect(data.background_color).toBe('#fcfcfc');
-      expect(data.theme_color).toBe('#004D40'); // Deep Teal Blue
+      expect(data.background_color).toBe('#F5F7FA');
+      expect(data.theme_color).toBe('#0A1F3C'); // Deep Teal Blue
       expect(data.scope).toBe('/');
 
       expect(Array.isArray(data.icons)).toBe(true);
@@ -79,7 +79,7 @@ describe('PWA Foundation, Manifest, and Offline Shell Tests (Prompt 03J / 03J.1 
       expect(fs.existsSync(publicIconPath)).toBe(true);
       const iconContent = fs.readFileSync(publicIconPath, 'utf-8');
       expect(iconContent).toContain('<svg');
-      expect(iconContent).toContain('#004D40'); // Deep Teal Blue
+      expect(iconContent).toContain('#0A1F3C'); // Deep Teal Blue
 
       // 2. PNG 192x192
       const png192Path = path.join(process.cwd(), 'public', 'icon-192.png');
@@ -110,7 +110,7 @@ describe('PWA Foundation, Manifest, and Offline Shell Tests (Prompt 03J / 03J.1 
       const data = manifest();
 
       // Criteria 1: Name and short_name
-      expect(data.name).toBe('Sickle Care+');
+      expect(data.name).toBe('SickleCare+');
       expect(data.short_name).toBe('SickleCare+');
 
       // Criteria 2: Start URL and standalone display
@@ -408,9 +408,9 @@ describe('PWA Foundation, Manifest, and Offline Shell Tests (Prompt 03J / 03J.1 
       expect(text).not.toContain('care coordination');
 
       // Accurate, restrained claims must be present
-      expect(text).toContain('daily symptom, pain, and hydration tracking');
-      expect(text).toContain('medication reminders');
-      expect(text).toContain('emergency medical identification');
+      expect(text).toContain('Log pain and symptoms');
+      expect(text).toContain('prescribed medicines');
+      expect(text).toContain('emergency information');
     });
   });
 });

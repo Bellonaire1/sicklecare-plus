@@ -2,14 +2,14 @@ import type { MetadataRoute } from 'next';
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: 'Sickle Care+',
+    name: 'SickleCare+',
     short_name: 'SickleCare+',
     description: 'A digital health platform for managing sickle cell disease.',
     id: '/',
     start_url: '/',
     display: 'standalone',
-    background_color: '#fcfcfc',
-    theme_color: '#004D40',
+    background_color: '#F5F7FA',
+    theme_color: '#0A1F3C',
     orientation: 'portrait-primary',
     scope: '/',
     icons: [

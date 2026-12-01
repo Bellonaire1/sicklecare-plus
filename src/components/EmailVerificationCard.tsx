@@ -28,8 +28,6 @@ export function EmailVerificationCard({ userEmail, onVerified, onDismiss }: Emai
   const [snackbar, setSnackbar] = useState<string | null>('Verification Code Sent! Check Email');
   const snackbarTimerRef = useRef<number | null>(null);
 
-  const codeLocked = countdown === 0;
-
   useEffect(() => {
     if (countdown <= 0) return;
     const interval = window.setInterval(() => {
@@ -179,15 +177,12 @@ export function EmailVerificationCard({ userEmail, onVerified, onDismiss }: Emai
             <h2 className="sc-card-title" style={{ margin: 0, color: 'inherit', paddingRight: '36px' }}>
               Verify Your Email Address
             </h2>
-            {!codeLocked && (
-              <p className="text-body" style={{ margin: 0, color: 'inherit', opacity: 0.9 }}>
-                We sent a verification code to {userEmail ? <strong>{userEmail}</strong> : 'your email address'}. Use the code from the latest email (subject: &quot;Verify Your Email — Sickle Care+&quot;). The code is valid for 60 seconds — use it before the timer runs out.
-              </p>
-            )}
+            <p className="text-body" style={{ margin: 0, color: 'inherit', opacity: 0.9 }}>
+              We sent a verification code to {userEmail ? <strong>{userEmail}</strong> : 'your email address'}. Use the latest email. The code is valid for 15 minutes. You can request another code after the resend timer ends.
+            </p>
           </div>
 
-          {!codeLocked && (
-            <span
+          <span
               id="verify-code-status"
               style={{
                 display: 'flex',
@@ -207,9 +202,8 @@ export function EmailVerificationCard({ userEmail, onVerified, onDismiss }: Emai
                   flexShrink: 0,
                 }}
               />
-              {`Code expires in ${formatCountdown(countdown)}`}
-            </span>
-          )}
+              {countdown > 0 ? `Resend available in ${formatCountdown(countdown)}` : 'You can request a new code now'}
+          </span>
 
           {error && (
             <div
@@ -227,39 +221,7 @@ export function EmailVerificationCard({ userEmail, onVerified, onDismiss }: Emai
             </div>
           )}
 
-          {codeLocked ? (
-            <>
-              <button
-                type="button"
-                onClick={handleResendCode}
-                disabled={isResending}
-                className="sc-btn"
-                style={{
-                  alignSelf: 'flex-start',
-                  backgroundColor: 'transparent',
-                  border: '1px solid var(--color-roles-neutral-variant-container)',
-                  color: 'var(--color-roles-on-surface-variant)',
-                }}
-                aria-label={isResending ? "Resending verification code, please wait" : "Resend Verification Code"}
-              >
-                {isResending ? 'Sending...' : 'Resend Code'}
-              </button>
-              <div
-                role="alert"
-                style={{
-                  padding: 'var(--spacing-collection-small-spacing) var(--spacing-collection-medium-spacing)',
-                  borderRadius: 'var(--spacing-collection-small-spacing)',
-                  backgroundColor: 'var(--color-roles-error-container)',
-                  color: 'var(--color-roles-on-error-container)',
-                  fontSize: 'var(--typography-body-medium-fontsize)',
-                  alignSelf: 'flex-start',
-                }}
-              >
-                Your verification code has expired. Request a new one to continue.
-              </div>
-            </>
-          ) : (
-            <form
+          <form
               onSubmit={handleVerify}
               style={{
                 marginTop: 'var(--spacing-collection-large-spacing)',
@@ -306,8 +268,7 @@ export function EmailVerificationCard({ userEmail, onVerified, onDismiss }: Emai
               >
                 {isResending ? 'Sending...' : countdown > 0 ? `Resend in ${countdown}s` : 'Resend Code'}
               </button>
-            </form>
-          )}
+          </form>
         </div>
       )}
 

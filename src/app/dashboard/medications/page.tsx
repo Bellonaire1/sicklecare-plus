@@ -6,12 +6,48 @@ import {
   savePendingHealthLog,
   getPendingHealthLogs,
   removePendingHealthLog,
+  markEntryAttention,
+  markEntryOutcomeUnknown,
+  recordTransientRetry,
   setActiveUserId,
   PendingHealthLog,
 } from '@/lib/offline/healthLogs';
-import { claimPendingSync, releasePendingSync, SYNC_RESULT_EVENT } from '@/lib/offline/sync';
+import {
+  claimPendingSync,
+  releasePendingSync,
+  SYNC_RESULT_EVENT,
+  syncPendingLogs,
+  MAX_TRANSIENT_RETRIES,
+} from '@/lib/offline/sync';
 import { MEDICATION_FREQUENCIES, MedicationFrequency } from '@/lib/validations';
 import '../screens.css';
+
+const MEDICATION_POST_TIMEOUT_MS = 8000;
+
+function isTimeoutError(err: unknown): boolean {
+  return (
+    (err instanceof DOMException && err.name === 'AbortError') ||
+    (err instanceof Error && err.name === 'AbortError')
+  );
+}
+
+function fetchWithTimeout(
+  input: RequestInfo | URL,
+  init: RequestInit = {},
+  timeoutMs: number = MEDICATION_POST_TIMEOUT_MS,
+): Promise<Response> {
+  const controller = new AbortController();
+  let timeoutId: ReturnType<typeof setTimeout> | undefined;
+  const timeoutPromise = new Promise<never>((_, reject) => {
+    timeoutId = setTimeout(() => {
+      controller.abort();
+      reject(new DOMException('The operation was aborted due to timeout.', 'AbortError'));
+    }, timeoutMs);
+  });
+  return Promise.race([fetch(input, { ...init, signal: controller.signal }), timeoutPromise]).finally(() => {
+    if (timeoutId !== undefined) clearTimeout(timeoutId);
+  });
+}
 
 interface MedicationLogItem {
   id: string;
@@ -38,8 +74,18 @@ interface ScheduledDose {
   medicationName: string;
   dosage: string;
   scheduledTime: string; // HH:MM
-  status: 'DUE' | 'UPCOMING' | 'TAKEN' | 'SKIPPED' | 'SNOOZED' | 'PENDING_SYNC';
+  status:
+    | 'DUE'
+    | 'UPCOMING'
+    | 'TAKEN'
+    | 'SKIPPED'
+    | 'SNOOZED'
+    | 'PENDING_SYNC'
+    | 'NEEDS_ATTENTION'
+    | 'UNKNOWN_OUTCOME';
   logId?: string;
+  pendingLogId?: string;
+  attentionReason?: string;
   needsReview?: boolean;
 }
 
@@ -95,6 +141,8 @@ export default function MedicationsPage(): React.JSX.Element {
   const [isLoading, setIsLoading] = useState(true);
   const [activeTab, setActiveTab] = useState<'today' | 'medications' | 'add' | 'history'>('today');
   const [notice, setNotice] = useState<{ kind: 'success' | 'error' | 'info' | 'warning'; text: string } | null>(null);
+  const [attentionBannerDismissed, setAttentionBannerDismissed] = useState(false);
+  const [retryingLogId, setRetryingLogId] = useState<string | null>(null);
 
   // Add Form state
   const [addName, setAddName] = useState('');
@@ -264,7 +312,11 @@ export default function MedicationsPage(): React.JSX.Element {
 
     void runFetch();
 
-    const handleSyncChanged = () => {
+    const handleSyncChanged = (event: Event) => {
+      const detail = (event as CustomEvent<{ needsAttention?: number }>).detail;
+      if (detail?.needsAttention && detail.needsAttention > 0) {
+        setAttentionBannerDismissed(false);
+      }
       if (activeUserIdRef.current) void runFetch();
     };
     window.addEventListener(SYNC_RESULT_EVENT, handleSyncChanged);
@@ -292,16 +344,36 @@ export default function MedicationsPage(): React.JSX.Element {
 
       // For PRN / As Needed without specific times, show a single generic dose row
       if (med.frequency === 'AS_NEEDED' && rawTimes.length === 0) {
+        const matchingPrnPending =
+          pendingLogs.find(
+            (p) => p.payload?.medicationId === med.id && p.payload?.scheduledTime === 'As Needed' && p.needsAttention,
+          ) ||
+          pendingLogs.find(
+            (p) => p.payload?.medicationId === med.id && p.payload?.scheduledTime === 'As Needed' && p.unknownOutcome,
+          ) ||
+          pendingLogs.find(
+            (p) => p.payload?.medicationId === med.id && p.payload?.scheduledTime === 'As Needed',
+          );
         const todayLogs = (med.logs || []).filter((l) => l.loggedAt && l.loggedAt.startsWith(todayYMD));
         const lastLog = todayLogs[0];
+        let prnStatus: ScheduledDose['status'] = lastLog ? (lastLog.status as ScheduledDose['status']) : 'UPCOMING';
+        if (matchingPrnPending) {
+          prnStatus = matchingPrnPending.needsAttention
+            ? 'NEEDS_ATTENTION'
+            : matchingPrnPending.unknownOutcome
+              ? 'UNKNOWN_OUTCOME'
+              : 'PENDING_SYNC';
+        }
         doses.push({
           doseId: `${med.id}_prn`,
           medicationId: med.id,
           medicationName: med.name,
           dosage: med.dosage,
           scheduledTime: 'As Needed',
-          status: lastLog ? (lastLog.status as ScheduledDose['status']) : 'UPCOMING',
+          status: prnStatus,
           logId: lastLog?.id,
+          pendingLogId: matchingPrnPending?.id,
+          attentionReason: matchingPrnPending?.attentionReason,
           needsReview: lastLog?.needsReview,
         });
         return;
@@ -313,10 +385,14 @@ export default function MedicationsPage(): React.JSX.Element {
         const m = parseInt(mStr, 10);
         const schedMins = isNaN(h) || isNaN(m) ? 0 : h * 60 + m;
 
-        // Check pending offline logs first
-        const isPending = pendingLogs.some(
+        // Check pending offline logs first, prioritizing attention-needed and unconfirmed-outcome states
+        const slotPending = pendingLogs.filter(
           (p) => p.payload?.medicationId === med.id && p.payload?.scheduledTime === timeStr,
         );
+        const matchingPending =
+          slotPending.find((p) => p.needsAttention) ||
+          slotPending.find((p) => p.unknownOutcome) ||
+          slotPending[0];
 
         // Find existing server log for today around this scheduled time slot
         const todayLogs = (med.logs || []).filter((l) => {
@@ -330,8 +406,14 @@ export default function MedicationsPage(): React.JSX.Element {
         const matchingLog = todayLogs[0];
 
         let status: ScheduledDose['status'] = 'UPCOMING';
-        if (isPending) {
-          status = 'PENDING_SYNC';
+        if (matchingPending) {
+          if (matchingPending.needsAttention) {
+            status = 'NEEDS_ATTENTION';
+          } else if (matchingPending.unknownOutcome) {
+            status = 'UNKNOWN_OUTCOME';
+          } else {
+            status = 'PENDING_SYNC';
+          }
         } else if (matchingLog) {
           status = matchingLog.status as ScheduledDose['status'];
         } else if (currentMinsTotal >= schedMins) {
@@ -348,6 +430,8 @@ export default function MedicationsPage(): React.JSX.Element {
           scheduledTime: timeStr,
           status,
           logId: matchingLog?.id,
+          pendingLogId: matchingPending?.id,
+          attentionReason: matchingPending?.attentionReason,
           needsReview: matchingLog?.needsReview,
         });
       });
@@ -555,21 +639,27 @@ export default function MedicationsPage(): React.JSX.Element {
       const msg =
         err instanceof Error && err.message.includes('randomness')
           ? 'Cannot record dose: secure identity and randomness are unavailable.'
-          : 'Authentication identity required to log medication doses.';
+          : err instanceof Error && err.message.includes('identity')
+            ? 'Authentication identity required to log medication doses.'
+            : 'Could not save this medication dose on your device. No dose was recorded. Please try again.';
       showNotice('error', msg);
       return;
     }
 
     claimPendingSync(pendingEntry.id);
     try {
-      const res = await fetch(`/api/medications/${encodeURIComponent(medicationId)}/log`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          ...pendingEntry.payload,
-          clientLogId: pendingEntry.id,
-        }),
-      });
+      const res = await fetchWithTimeout(
+        `/api/medications/${encodeURIComponent(medicationId)}/log`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            ...pendingEntry.payload,
+            clientLogId: pendingEntry.id,
+          }),
+        },
+        MEDICATION_POST_TIMEOUT_MS,
+      );
 
       if (res.ok) {
         await removePendingHealthLog(pendingEntry.id);
@@ -586,19 +676,132 @@ export default function MedicationsPage(): React.JSX.Element {
 
         const statusMsg =
           status === 'TAKEN'
-            ? 'Dose recorded as taken.'
+            ? 'Dose recorded as taken and synced.'
             : status === 'SKIPPED'
-              ? 'Dose marked as skipped.'
-              : 'Dose snoozed for 15 minutes (in-app reminder).';
+              ? 'Dose marked as skipped and synced.'
+              : 'Dose snoozed for 15 minutes (synced).';
         showNotice('success', statusMsg);
         return;
       }
 
+      if (res.status === 401) {
+        showNotice(
+          'warning',
+          'Your session expired. This dose log remains saved on this device — please sign in again to sync it.',
+        );
+        return;
+      }
+
+      if (res.status === 400 || res.status === 403 || res.status === 409 || res.status === 422) {
+        const reason =
+          res.status === 403
+            ? 'You do not have permission to log this medication dose (HTTP 403). Your local record is preserved.'
+            : res.status === 409
+              ? 'An ID conflict occurred on the server (HTTP 409). Your local record is preserved for review.'
+              : `The server could not accept this dose log (HTTP ${res.status}). Your local record is preserved for review.`;
+        await markEntryAttention(pendingEntry.id, true, ownerId, res.status, reason).catch(() => {});
+        if (activeUserIdRef.current !== ownerId) return;
+        setPendingLogs((prev) =>
+          prev.map((p) =>
+            p.id === pendingEntry?.id
+              ? { ...p, needsAttention: true, lastErrorStatus: res.status, attentionReason: reason, unknownOutcome: false }
+              : p,
+          ),
+        );
+        setAttentionBannerDismissed(false);
+        showNotice(
+          'error',
+          res.status === 403
+            ? 'Permission denied while syncing this dose log. Your local entry was preserved for your review.'
+            : 'This dose log needs your attention and was not synced. Your local entry was preserved.',
+        );
+        return;
+      }
+
+      if (res.status === 408 || res.status === 429 || (res.status >= 500 && res.status <= 599)) {
+        const retryState = await recordTransientRetry(
+          pendingEntry.id,
+          res.status,
+          ownerId,
+          MAX_TRANSIENT_RETRIES,
+        ).catch(() => ({ retryCount: 1, exhausted: false }));
+        if (activeUserIdRef.current !== ownerId) return;
+        setPendingLogs((prev) =>
+          prev.map((p) =>
+            p.id === pendingEntry?.id
+              ? {
+                  ...p,
+                  retryCount: retryState.retryCount,
+                  lastErrorStatus: res.status,
+                  needsAttention: retryState.exhausted ? true : p.needsAttention,
+                }
+              : p,
+          ),
+        );
+        if (retryState.exhausted) {
+          setAttentionBannerDismissed(false);
+          showNotice('error', 'Automatic sync paused after repeated temporary errors. Your dose log remains saved on this device.');
+        } else {
+          showNotice('warning', 'Temporary server issue. Saved on this device and queued to retry automatically.');
+        }
+        return;
+      }
+
       showNotice('warning', 'Saved on this device. Dose log will sync when connection is restored.');
-    } catch {
+    } catch (err) {
+      if (isTimeoutError(err)) {
+        await markEntryOutcomeUnknown(pendingEntry.id, true, ownerId).catch(() => {});
+        if (activeUserIdRef.current === ownerId) {
+          setPendingLogs((prev) =>
+            prev.map((p) => (p.id === pendingEntry?.id ? { ...p, unknownOutcome: true } : p)),
+          );
+          showNotice(
+            'warning',
+            'Delivery outcome could not be confirmed due to a timeout. Your dose log remains saved on this device — check Activity History or retry safely.',
+          );
+        }
+        return;
+      }
       showNotice('warning', 'Saved on this device. Dose log will sync when connection is restored.');
     } finally {
       if (pendingEntry) releasePendingSync(pendingEntry.id);
+    }
+  };
+
+  // Explicit user retry for attention-needed or unknown-outcome dose logs
+  const handleRetryPendingDose = async (pendingLogId: string) => {
+    const ownerId = activeUserIdRef.current;
+    if (!ownerId) {
+      showNotice('error', 'Authentication identity required to retry synchronization.');
+      return;
+    }
+    setRetryingLogId(pendingLogId);
+    try {
+      await markEntryAttention(pendingLogId, false, ownerId);
+      const syncResult = await syncPendingLogs(ownerId);
+      const updatedPending = await getPendingHealthLogs(ownerId);
+      if (activeUserIdRef.current !== ownerId) return;
+      setPendingLogs(updatedPending.filter((p) => p.type === 'MEDICATION_LOG'));
+
+      if (syncResult.synced > 0) {
+        const res = await fetch('/api/medications');
+        if (res.ok && activeUserIdRef.current === ownerId) {
+          const data = await res.json();
+          setMedications(Array.isArray(data) ? data : []);
+        }
+        showNotice('success', 'Dose log synchronized with the server.');
+      } else if (syncResult.unauthorized) {
+        showNotice('warning', 'Your session expired. Your dose log remains saved on this device — please sign in again to sync.');
+      } else if ((syncResult.unknownOutcome ?? 0) > 0) {
+        showNotice('warning', 'Request timed out again; delivery remains unconfirmed and your dose log stays saved locally.');
+      } else if (syncResult.offline) {
+        showNotice('warning', 'Still offline. Your dose log remains saved on this device.');
+      } else {
+        setAttentionBannerDismissed(false);
+        showNotice('error', 'Could not sync this dose log yet. Your local record remains preserved.');
+      }
+    } finally {
+      setRetryingLogId((current) => (current === pendingLogId ? null : current));
     }
   };
 
@@ -723,7 +926,21 @@ export default function MedicationsPage(): React.JSX.Element {
         </p>
       </div>
 
-      {notice && <div className={`status-banner status-banner--${notice.kind}`}>{notice.text}</div>}
+      {notice && (
+        <div className={`status-banner status-banner--${notice.kind}`} role="status">
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '12px' }}>
+            <span>{notice.text}</span>
+            <button
+              type="button"
+              className="med-btn-sm"
+              aria-label="Dismiss status message"
+              onClick={() => setNotice(null)}
+            >
+              Dismiss
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* Due Doses Foreground In-App Alert Banner */}
       {dueDosesCount > 0 && (
@@ -737,8 +954,10 @@ export default function MedicationsPage(): React.JSX.Element {
         </div>
       )}
 
-      {/* Honest Notification Disclosure & Controls */}
-       <div className="meds-reminder-banner meds-reminder-banner--delivery" role="region" aria-label="Reminder Delivery Status">
+      {/* Reminder settings are available, but do not displace today's medication schedule. */}
+      <details className="meds-reminder-disclosure">
+        <summary>Reminder delivery settings <span>Review alerts and notifications</span></summary>
+        <div className="meds-reminder-banner meds-reminder-banner--delivery" role="region" aria-label="Reminder Delivery Status">
         <h3 className="meds-reminder-title">
           <span aria-hidden="true">🔔</span> In-App Reminder Status &amp; Background Alerts
         </h3>
@@ -869,9 +1088,10 @@ export default function MedicationsPage(): React.JSX.Element {
           </div>
         </div>
       </div>
+      </details>
 
       {/* Navigation Tabs */}
-      <div className="log-tabs" role="tablist" aria-label="Medication sections">
+      <div className="log-tabs meds-tabs--compact" role="tablist" aria-label="Medication sections">
         <button
           type="button"
           role="tab"
@@ -894,16 +1114,35 @@ export default function MedicationsPage(): React.JSX.Element {
           type="button"
           role="tab"
           aria-selected={activeTab === 'add'}
+          aria-label="+ Add Medication"
           className={`log-tab-btn ${activeTab === 'add' ? 'log-tab-btn--active' : ''}`}
           onClick={() => setActiveTab('add')}
         >
-          + Add Medication
+          + Add
         </button>
       </div>
 
       {/* Tab 1: Today's Schedule */}
       {activeTab === 'today' && (
         <section aria-label="Today's Scheduled Doses">
+          {!attentionBannerDismissed && todayDoses.some((d) => d.status === 'NEEDS_ATTENTION') && (
+            <div className="status-banner status-banner--error" role="alert">
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '12px' }}>
+                <div>
+                  <strong>Action required:</strong> One or more medication dose logs could not be synchronized automatically.
+                  Your local records remain safely stored on this device — review the flagged dose below and retry when ready.
+                </div>
+                <button
+                  type="button"
+                  className="med-btn-sm"
+                  aria-label="Dismiss attention notice"
+                  onClick={() => setAttentionBannerDismissed(true)}
+                >
+                  Dismiss
+                </button>
+              </div>
+            </div>
+          )}
           {isLoading ? (
             <p>Loading schedule...</p>
           ) : todayDoses.length === 0 ? (
@@ -930,6 +1169,16 @@ export default function MedicationsPage(): React.JSX.Element {
                     <span className="dose-time">
                       Scheduled: {formatTime12h(dose.scheduledTime)}
                     </span>
+                    {dose.status === 'NEEDS_ATTENTION' && (
+                      <span className="med-conflict-alert" role="alert">
+                        ⚠️ {dose.attentionReason || 'Could not sync automatically. Your local dose log is preserved — check your sign-in or details and retry.'}
+                      </span>
+                    )}
+                    {dose.status === 'UNKNOWN_OUTCOME' && (
+                      <span className="med-conflict-alert" role="status">
+                        ⏱️ Delivery outcome could not be confirmed. Check Activity History or retry safely without duplicating.
+                      </span>
+                    )}
                     {dose.needsReview && (
                       <span className="med-conflict-alert" role="alert">
                         ⚠️ Review heuristic: divergent dose statuses recorded within 15 minutes — review recommended
@@ -937,24 +1186,46 @@ export default function MedicationsPage(): React.JSX.Element {
                     )}
                   </div>
 
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
                     {dose.status === 'TAKEN' && (
-                      <span className="dose-status-badge dose-status-badge--taken">✓ Taken</span>
+                      <span className="dose-status-badge dose-status-badge--taken">✓ Taken · Synced</span>
                     )}
                     {dose.status === 'SKIPPED' && (
-                      <span className="dose-status-badge dose-status-badge--skipped">Skipped</span>
+                      <span className="dose-status-badge dose-status-badge--skipped">Skipped · Synced</span>
                     )}
                     {dose.status === 'SNOOZED' && (
-                      <span className="dose-status-badge dose-status-badge--snoozed">Snoozed (15m)</span>
+                      <span className="dose-status-badge dose-status-badge--snoozed">Snoozed (15m) · Synced</span>
                     )}
                     {dose.status === 'PENDING_SYNC' && (
                       <span className="dose-status-badge dose-status-badge--pending">Pending sync</span>
+                    )}
+                    {dose.status === 'NEEDS_ATTENTION' && (
+                      <span className="dose-status-badge dose-status-badge--attention">Needs attention</span>
+                    )}
+                    {dose.status === 'UNKNOWN_OUTCOME' && (
+                      <span className="dose-status-badge dose-status-badge--unknown">Outcome unconfirmed</span>
                     )}
                     {dose.status === 'DUE' && (
                       <span className="dose-status-badge dose-status-badge--due">Due Now</span>
                     )}
                     {dose.status === 'UPCOMING' && (
                       <span className="dose-status-badge">Upcoming</span>
+                    )}
+
+                    {(dose.status === 'NEEDS_ATTENTION' || dose.status === 'UNKNOWN_OUTCOME') && dose.pendingLogId && (
+                      <button
+                        type="button"
+                        className="med-btn-sm"
+                        disabled={retryingLogId === dose.pendingLogId}
+                        onClick={() => void handleRetryPendingDose(dose.pendingLogId as string)}
+                        aria-label={`Retry syncing ${dose.medicationName} at ${dose.scheduledTime}`}
+                      >
+                        {retryingLogId === dose.pendingLogId
+                          ? 'Retrying...'
+                          : dose.status === 'UNKNOWN_OUTCOME'
+                            ? 'Retry safely'
+                            : 'Retry sync'}
+                      </button>
                     )}
 
                     {/* Quick Logging Action Buttons */}

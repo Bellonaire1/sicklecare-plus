@@ -84,8 +84,8 @@ export default function BodyPainMap({
        <p className="body-pain-map__hint">Choose all areas that apply. This records where you feel pain; it is not a clinical diagnosis.</p>
        <p className="body-pain-map__orientation" aria-live="polite">
          {view === 'front'
-           ? "Front view: the patient's left is on the viewer's right."
-           : "Back view: the patient's left is on the viewer's left."}
+           ? "Front view: your left is on the right side of this picture."
+           : "Back view: your left is on the left side of this picture."}
        </p>
 
       <div className="body-pain-map__views" role="group" aria-label="Pain map view">
@@ -100,6 +100,28 @@ export default function BodyPainMap({
             {mapView === 'front' ? 'Front view' : 'Back view'}
           </button>
         ))}
+      </div>
+
+      <div className="body-pain-map__selected" aria-live="polite">
+        <span className="body-pain-map__selected-title">Selected areas</span>
+        {selectedRegions.length === 0 && !otherLocation.trim() ? (
+          <span className="body-pain-map__empty">None selected</span>
+        ) : (
+          <div className="body-pain-map__chips">
+            {selectedRegions.map((id) => (
+              <span className="body-pain-map__chip" key={id}>
+                {regionLabel(id)}
+                <button type="button" aria-label={`Remove ${regionLabel(id)}`} onClick={() => toggleRegion(id)}>×</button>
+              </span>
+            ))}
+            {otherLocation.trim() && <span className="body-pain-map__chip">Other: {otherLocation.trim()}</span>}
+          </div>
+        )}
+        {(selectedRegions.length > 0 || otherLocation.trim()) && (
+          <button type="button" className="body-pain-map__clear" onClick={() => { onSelectedRegionsChange([]); onOtherLocationChange(''); }}>
+            Clear all locations
+          </button>
+        )}
       </div>
 
       <div className="body-pain-map__illustration-wrap">
@@ -149,28 +171,6 @@ export default function BodyPainMap({
             </button>
           );
         })}
-      </div>
-
-      <div className="body-pain-map__selected" aria-live="polite">
-        <span className="body-pain-map__selected-title">Selected areas</span>
-        {selectedRegions.length === 0 && !otherLocation.trim() ? (
-          <span className="body-pain-map__empty">None selected</span>
-        ) : (
-          <div className="body-pain-map__chips">
-            {selectedRegions.map((id) => (
-              <span className="body-pain-map__chip" key={id}>
-                {regionLabel(id)}
-                <button type="button" aria-label={`Remove ${regionLabel(id)}`} onClick={() => toggleRegion(id)}>×</button>
-              </span>
-            ))}
-            {otherLocation.trim() && <span className="body-pain-map__chip">Other: {otherLocation.trim()}</span>}
-          </div>
-        )}
-        {(selectedRegions.length > 0 || otherLocation.trim()) && (
-          <button type="button" className="body-pain-map__clear" onClick={() => { onSelectedRegionsChange([]); onOtherLocationChange(''); }}>
-            Clear all locations
-          </button>
-        )}
       </div>
 
       <div className="sc-input-group body-pain-map__other">

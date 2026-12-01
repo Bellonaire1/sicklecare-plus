@@ -116,7 +116,7 @@ describe('Medications UI, In-App Reminders & Export/Erasure Safety', () => {
 
     // Switch to Add tab
     const addTabBtn = Array.from(container.querySelectorAll('button[role="tab"]')).find(
-      (b) => b.textContent?.includes('Add Medication'),
+      (b) => b.getAttribute('aria-label') === '+ Add Medication' && b.textContent?.includes('+ Add'),
     );
     expect(addTabBtn).toBeDefined();
 

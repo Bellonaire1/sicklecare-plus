@@ -139,6 +139,7 @@ export const medicalIdSchema = z.object({
 });
 
 export const crisisLogSchema = z.object({
+  clientLogId: z.string().trim().min(1).optional(),
   painScore: z
     .number()
     .int('Pain score must be a whole number')
@@ -154,6 +155,7 @@ export const crisisLogSchema = z.object({
 });
 
 export const symptomLogSchema = z.object({
+  clientLogId: z.string().trim().min(1).optional(),
   symptom: z
     .string()
     .trim()
@@ -168,6 +170,7 @@ export const symptomLogSchema = z.object({
 });
 
 export const hydrationLogSchema = z.object({
+  clientLogId: z.string().trim().min(1).optional(),
   amountMl: z
     .number()
     .int('Amount must be a whole number')

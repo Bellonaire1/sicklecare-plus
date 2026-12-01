@@ -73,7 +73,7 @@ describe('BodyPainMap', () => {
     expect(backRightArm.getAttribute('d')).toContain('M160 78');
     expect((container.querySelector('[aria-label="Left hip, not selected"] ellipse') as SVGEllipseElement).getAttribute('cx')).toBe('101.5');
     expect((container.querySelector('[aria-label="Right hip, not selected"] ellipse') as SVGEllipseElement).getAttribute('cx')).toBe('134.5');
-    expect(container.textContent).toContain("patient's left is on the viewer's left");
+    expect(container.textContent).toContain("Back view: your left is on the left side of this picture.");
     root.unmount();
   });
 

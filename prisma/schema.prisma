@@ -82,12 +82,14 @@ model CrisisLog {
   bodyLocation    String  
   trigger         String?  
   medicationTaken Boolean         @default(false)  
+  clientLogId     String?
   correctsId      String?  
   loggedAt        DateTime  
   syncedAt        DateTime?  
   createdAt       DateTime        @default(now())
 
   @@index([warriorId, loggedAt])  
+  @@unique([warriorId, clientLogId])
 }
 
 model SymptomLog {  
@@ -97,10 +99,12 @@ model SymptomLog {
   symptom    String  
   severity   Int  
   notes      String?  
+  clientLogId String?
   correctsId String?  
   loggedAt   DateTime
 
   @@index([warriorId, loggedAt])  
+  @@unique([warriorId, clientLogId])
 }
 
 model HydrationLog {  
@@ -108,9 +112,11 @@ model HydrationLog {
   warrior   User     @relation(fields: [warriorId], references: [id], onDelete: Cascade)  
   warriorId String  
   amountMl  Int  
+  clientLogId String?
   loggedAt  DateTime
 
   @@index([warriorId, loggedAt])  
+  @@unique([warriorId, clientLogId])
 }
 
 model Medication {  

@@ -106,6 +106,22 @@ export default function ChatPage() {
         <p className="screen-subtitle">Educational guidance only — never medical advice. Chat history is kept only in this browser session and can be cleared anytime.</p>
       </div>
 
+      <div className="chat-emergency-hint">
+        Severe or sudden symptoms? <button type="button" onClick={openEmergencyOptions}>View emergency options</button>.
+      </div>
+      {messages.length === 1 && (
+        <div className="chat-starters" aria-label="Suggested educational questions (scroll horizontally for more)">
+          {[
+            'What is sickle cell disease?',
+            'How can hydration affect well-being?',
+            'What should I ask at a clinic appointment?',
+          ].map((question) => (
+            <button key={question} type="button" className="chat-starter" onClick={() => setInput(question)}>
+              {question}
+            </button>
+          ))}
+        </div>
+      )}
       <div className="chat-messages" ref={scrollRef} role="log" aria-live="polite" aria-label="Chat messages">
         {messages.map((msg) => {
           const bubbleClass =

@@ -551,19 +551,29 @@ describe('Authentication Validation & Medical Claims (Unit Tests)', () => {
       expect(dobInput.classList.contains('is-error')).toBe(false);
     });
 
-    it('ensures Google OAuth button is clearly disabled and marked as coming soon', async () => {
+    it('does not display unavailable Google OAuth controls', async () => {
       currentMode = 'login';
-      const root = createRoot(container);
+      let root = createRoot(container);
+
       await act(async () => {
         root.render(React.createElement(AuthPage));
       });
 
-      const googleBtn = container.querySelector('.auth-google-btn') as HTMLButtonElement;
-      expect(googleBtn).not.toBeNull();
-      expect(googleBtn.disabled).toBe(true);
-      expect(googleBtn.getAttribute('aria-label')).toContain('coming soon');
-      expect(googleBtn.textContent).toContain('coming soon');
-      expect(googleBtn.getAttribute('title')).toContain('coming soon');
+      expect(container.querySelector('.auth-google-btn')).toBeNull();
+
+      await act(async () => {
+        root.unmount();
+      });
+
+      container.innerHTML = '';
+      currentMode = 'register';
+      root = createRoot(container);
+
+      await act(async () => {
+        root.render(React.createElement(AuthPage));
+      });
+
+      expect(container.querySelector('.auth-google-btn')).toBeNull();
     });
   });
 });

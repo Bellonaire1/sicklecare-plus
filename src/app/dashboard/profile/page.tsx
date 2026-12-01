@@ -1,5 +1,7 @@
 'use client';
 
+import ThemePreferences from '@/components/ThemePreferences';
+
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
@@ -363,6 +365,7 @@ export default function ProfilePage() {
         <h1 className="screen-title">Profile</h1>
         <p className="screen-subtitle">Your account, emergency information, and data controls.</p>
       </div>
+      <ThemePreferences />
 
       {notice && <div className={`status-banner status-banner--${notice.kind}`}>{notice.text}</div>}
 
@@ -448,15 +451,17 @@ export default function ProfilePage() {
                 >
                   View Card
                 </Link>
-                <button
-                  type="button"
-                  className="sc-btn sc-btn--outline"
-                  style={{ fontSize: '12px', padding: '6px 12px' }}
-                  onClick={() => setIsEditingMedicalId(true)}
-                  aria-label={profile.medicalId ? 'Edit Medical ID' : 'Set up Medical ID'}
-                >
-                  {profile.medicalId ? 'Edit' : 'Set Up'}
-                </button>
+                {profile.medicalId && (
+                  <button
+                    type="button"
+                    className="sc-btn sc-btn--outline"
+                    style={{ fontSize: '12px', padding: '6px 12px' }}
+                    onClick={() => setIsEditingMedicalId(true)}
+                    aria-label="Edit Medical ID"
+                  >
+                    Edit
+                  </button>
+                )}
               </div>
             )}
           </div>

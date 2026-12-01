@@ -42,7 +42,8 @@ function EmailVerificationBlock({ user, onVerified }: { user: UserData; onVerifi
 
   if (user.emailVerified === false && !dismissed) {
     return (
-      <div style={{ marginTop: 'var(--spacing-collection-large-spacing)' }}>
+      <details className="dashboard-verification-disclosure">
+        <summary>Verify your email <span>Open verification form</span></summary>
         <EmailVerificationCard
           userEmail={user.email}
           onVerified={onVerified}
@@ -55,7 +56,7 @@ function EmailVerificationBlock({ user, onVerified }: { user: UserData; onVerifi
             setDismissed(true);
           }}
         />
-      </div>
+      </details>
     );
   }
   return null;
@@ -100,14 +101,11 @@ function DashboardTopBar({ user }: { user: UserData }) {
   };
 
   return (
-    <div style={{
-      display: 'flex',
-      justifyContent: 'flex-end',
-      alignItems: 'center',
-      paddingBottom: 'var(--spacing-collection-large-spacing)',
-      borderBottom: '1px solid var(--color-roles-surface-variant)',
-      marginBottom: 'var(--spacing-collection-large-spacing)'
-    }}>
+    <div className="dashboard-welcome-bar">
+      <div className="dashboard-welcome-copy">
+        <p className="dashboard-eyebrow">Your care space</p>
+        <h1>Welcome back, {greetingName(user)}</h1>
+      </div>
       <div ref={menuRef} style={{ position: 'relative' }}>
         <button
           type="button"
@@ -157,12 +155,6 @@ function WarriorHome({ user, onVerified }: { user: UserData; onVerified: () => v
     <div>
       <DashboardTopBar user={user} />
 
-      <h1 className="text-headline" style={{ color: 'var(--color-roles-primary)' }}>
-        Welcome back
-      </h1>
-
-      <EmailVerificationBlock user={user} onVerified={onVerified} />
-
       <section className="dashboard-care-start" aria-labelledby="care-start-title">
         <div>
           <p className="dashboard-eyebrow">Today&apos;s care check-in</p>
@@ -171,6 +163,8 @@ function WarriorHome({ user, onVerified }: { user: UserData; onVerified: () => v
         </div>
         <Link href="/dashboard/log?tab=crisis" className="sc-btn sc-btn--primary dashboard-primary-action">Log pain or crisis</Link>
       </section>
+
+      <EmailVerificationBlock user={user} onVerified={onVerified} />
 
       <section className="dashboard-quick-actions" aria-labelledby="quick-actions-title">
         <h2 id="quick-actions-title" className="dashboard-section-heading">Quick actions</h2>
@@ -197,10 +191,6 @@ function CaregiverHome({ user, onVerified }: { user: UserData; onVerified: () =>
     <div>
       <DashboardTopBar user={user} />
 
-      <h1 className="text-headline" style={{ color: 'var(--color-roles-primary)' }}>
-        Welcome back
-      </h1>
-
       <EmailVerificationBlock user={user} onVerified={onVerified} />
 
       <div className="status-banner status-banner--info" style={{ marginTop: 'var(--spacing-collection-large-spacing)' }}>
@@ -223,10 +213,6 @@ function ProviderHome({ user, onVerified }: { user: UserData; onVerified: () => 
   return (
     <div>
       <DashboardTopBar user={user} />
-
-      <h1 className="text-headline" style={{ color: 'var(--color-roles-primary)' }}>
-        Welcome back
-      </h1>
 
       <EmailVerificationBlock user={user} onVerified={onVerified} />
 

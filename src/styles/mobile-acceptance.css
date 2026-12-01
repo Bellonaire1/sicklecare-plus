@@ -1,0 +1,384 @@
+/* Mobile safety acceptance pass — fixes physical overlap, not health behaviour. */
+html.sc-premium .dashboard-container {
+  height: 100vh;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+html.sc-premium .dashboard-content {
+  min-height: 0;
+  flex: 1 1 auto;
+  overflow-x: hidden;
+  overflow-y: auto;
+  padding-bottom: 24px !important;
+}
+html.sc-premium .dashboard-bottom-dock {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex: 0 0 auto;
+  z-index: 40;
+  position: relative;
+  min-height: 72px;
+  padding: 5px max(8px, env(safe-area-inset-right, 0px))
+    max(6px, env(safe-area-inset-bottom, 0px))
+    max(8px, env(safe-area-inset-left, 0px));
+  background: var(--sc-white);
+  border-top: 1px solid var(--sc-border);
+  box-shadow: 0 -2px 10px rgba(10, 31, 60, .05);
+}
+html.sc-premium .dashboard-bottom-dock .bottom-nav {
+  position: relative !important;
+  inset: auto !important;
+  transform: none !important;
+  display: flex;
+  flex: 1 1 auto;
+  width: auto;
+  max-width: none;
+  min-width: 0;
+  min-height: 60px;
+  padding: 0;
+  border: 0;
+  box-shadow: none;
+  background: transparent;
+}
+html.sc-premium .dashboard-bottom-dock .bottom-nav .nav-item {
+  flex: 1 1 0;
+  max-width: none;
+  min-width: 0;
+  min-height: 48px;
+  padding-inline: 1px;
+}
+html.sc-premium .dashboard-bottom-dock .bottom-nav .nav-item-label {
+  font-size: clamp(10px, 2.7vw, 12px);
+  letter-spacing: 0;
+}
+html.sc-premium .dashboard-bottom-dock > .sos-button {
+  position: relative !important;
+  inset: auto !important;
+  transform: none !important;
+  flex: 0 0 56px;
+  width: 56px;
+  height: 56px;
+  min-width: 56px;
+  min-height: 56px;
+  margin: 0;
+  padding: 0;
+  border: 2px solid var(--sc-white);
+  box-shadow: 0 2px 10px rgba(180,35,24,.18);
+}
+html.sc-premium .dashboard-bottom-dock > .sos-button:hover {
+  transform: none !important;
+}
+/* Keep the emergency modal above the dock. Never clip its overlay. */
+html.sc-premium .dashboard-bottom-dock .sos-modal-overlay {
+  position: fixed;
+  z-index: 1000;
+}
+/* Fix the undersized Register control without changing its behavior. */
+html.sc-premium .auth-link-btn {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 10px;
+  line-height: 1.3;
+}
+html.sc-premium .account-menu-trigger { min-width: 44px; min-height: 44px; }
+html.sc-premium .chat-emergency-hint a, html.sc-premium .chat-emergency-hint button {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+}
+/* Persistent, accessible settings on Profile. */
+html.sc-premium .sc-theme-preference {
+  display: grid;
+  gap: 10px;
+  padding: 16px;
+  margin: 16px 0 22px;
+  background: var(--sc-white);
+  border: 1px solid var(--sc-border);
+  border-radius: 16px;
+  color: var(--sc-ink);
+}
+html.sc-premium .sc-theme-preference h2 {
+  font-family: var(--sc-display);
+  font-size: 20px;
+  margin: 0 0 3px;
+}
+html.sc-premium .sc-theme-preference p {
+  margin: 0;
+  color: var(--sc-text-2);
+  font-size: 14px;
+}
+html.sc-premium .sc-theme-preference label { font-weight: 650; font-size: 14px; }
+html.sc-premium .sc-theme-preference select {
+  width: 100%;
+  min-height: 48px;
+  border: 1.5px solid var(--sc-control);
+  border-radius: 12px;
+  padding: 10px 14px;
+  background: var(--sc-white);
+  color: var(--sc-ink);
+  font: inherit;
+  color-scheme: inherit;
+}
+/* Dark mode is a navy-anchored clinical variation, not neon-on-black. */
+html.sc-premium[data-sc-effective='dark'] {
+  color-scheme: dark;
+  --sc-ink: #EDF4FB;
+  --sc-navy: #16365F;
+  --sc-canvas: #0D1B2B;
+  --sc-white: #15283C;
+  --sc-text-2: #CBD9E8;
+  --sc-muted: #AEC3D8;
+  --sc-border: #3B5268;
+  --sc-control: #9CB1C7;
+  --sc-teal-tint: #1E403F;
+  --sc-warning: #42331C;
+  --sc-warning-text: #FFE4AE;
+  --sc-success: #193D30;
+  --sc-success-text: #BBEAD2;
+  --sc-severe: #48231F;
+  --sc-severe-text: #FFE1DA;
+  --color-roles-primary: #0F766E;
+  --color-roles-on-primary: #FFFFFF;
+  --color-roles-primary-container: #1E403F;
+  --color-roles-on-primary-container: #E6F9F5;
+  --color-roles-secondary: #A8BEDD;
+  --color-roles-on-secondary: #0D1B2B;
+  --color-roles-secondary-container: #233A50;
+  --color-roles-on-secondary-container: #EDF4FB;
+  --color-roles-tertiary: #C0B3E5;
+  --color-roles-on-tertiary: #0D1B2B;
+  --color-roles-tertiary-container: #293C52;
+  --color-roles-on-tertiary-container: #EDF4FB;
+  --color-roles-neutral: #CBD9E8;
+  --color-roles-on-neutral: #0D1B2B;
+  --color-roles-neutral-container: #233A50;
+  --color-roles-on-neutral-container: #EDF4FB;
+  --color-roles-neutral-variant: #AEC3D8;
+  --color-roles-on-neutral-variant: #0D1B2B;
+  --color-roles-neutral-variant-container: #233A50;
+  --color-roles-on-neutral-variant-container: #EDF4FB;
+  --color-roles-error: #B42318;
+  --color-roles-on-error: #FFFFFF;
+  --color-roles-error-container: #48231F;
+  --color-roles-on-error-container: #FFE1DA;
+  --color-roles-surface: #0D1B2B;
+  --color-roles-on-surface: #EDF4FB;
+  --color-roles-surface-variant: #22364C;
+  --color-roles-on-surface-variant: #CBD9E8;
+  --color-roles-surface-container-highest: #3B5268;
+  --color-roles-surface-container-high: #253B51;
+  --color-roles-surface-container: #1A3045;
+  --color-roles-surface-container-low: #15283C;
+  --effect-soft-shadow: 0 1px 3px rgba(0,0,0,.2);
+}
+html.sc-premium[data-sc-effective='dark'] body,
+html.sc-premium[data-sc-effective='dark'] .dashboard-container,
+html.sc-premium[data-sc-effective='dark'] .sc-landing {
+  background: var(--sc-canvas);
+  color: var(--sc-ink);
+}
+html.sc-premium[data-sc-effective='dark'] :is(
+  .sc-card, .medical-id-card, .med-card,
+  .dashboard-action-card, .dashboard-tool-card, .log-item,
+  .dashboard-care-start, .dashboard-verification-disclosure,
+  .meds-reminder-disclosure, .chat-bubble--assistant,
+  .sc-landing__feature-card, .sc-landing__preview,
+  .sc-landing__preview-row, .auth-container
+) {
+  background: var(--sc-white);
+  color: var(--sc-ink);
+  border-color: var(--sc-border);
+}
+html.sc-premium[data-sc-effective='dark'] :is(
+  .dashboard-header, .bottom-nav, .sc-landing__header,
+  .dashboard-bottom-dock
+) {
+  background: var(--sc-white);
+  border-color: var(--sc-border);
+}
+html.sc-premium[data-sc-effective='dark'] :is(
+  .screen-title, .dashboard-section-heading, .sc-card-title,
+  .dashboard-welcome-copy h1, .dashboard-care-start h2,
+  .sc-landing__section-head h2, .sc-landing__closing h2,
+  .sc-landing__brand, .sc-landing__feature-card h3,
+  .sc-landing__preview h2
+) { color: var(--sc-ink); }
+html.sc-premium[data-sc-effective='dark'] :is(
+  .screen-subtitle, .dashboard-action-card span, .dashboard-tool-card span,
+  .dashboard-care-start p:not(.dashboard-eyebrow),
+  .sc-landing__feature-card p, .sc-landing__section-head > p:last-child,
+  .sc-landing__closing p:last-child, .profile-row-label,
+  .sc-landing__preview-row small
+) { color: var(--sc-text-2); }
+html.sc-premium[data-sc-effective='dark'] :is(.sc-input, .auth-page .sc-input, .sc-theme-preference select) {
+  background: var(--sc-white);
+  color: var(--sc-ink);
+  border-color: var(--sc-control);
+}
+html.sc-premium[data-sc-effective='dark'] :is(.sc-btn--outline, .med-btn-sm:not(.med-btn-sm--danger), .chat-starter, .pain-score-choice:not(.pain-score-choice--selected)) {
+  background: var(--sc-white);
+  color: var(--sc-ink);
+  border-color: var(--sc-control);
+}
+html.sc-premium[data-sc-effective='dark'] .auth-page {
+  background: var(--sc-canvas);
+  background-image: radial-gradient(circle at 10% 10%, #1D353E 0%, transparent 55%);
+}
+html.sc-premium[data-sc-effective='dark'] :is(.auth-mobile-brand-title, .auth-panel-title, .auth-page .sc-label) { color: var(--sc-ink); }
+html.sc-premium[data-sc-effective='dark'] .auth-brand { background: #0A1F3C; }
+html.sc-premium[data-sc-effective='dark'] .auth-tabs { background: var(--sc-teal-tint); border-color: var(--sc-border); }
+html.sc-premium[data-sc-effective='dark'] .auth-tab:not(.auth-tab--active) { color: var(--sc-ink); }
+html.sc-premium[data-sc-effective='dark'] .sc-landing__hero { background: #0A1F3C; }
+html.sc-premium[data-sc-effective='dark'] .sc-landing__safety { background: var(--sc-teal-tint); }
+html.sc-premium[data-sc-effective='dark'] .sc-landing__safety p { color: var(--sc-ink); }
+html.sc-premium[data-sc-effective='dark'] .bottom-nav .nav-item { color: var(--sc-text-2); }
+html.sc-premium[data-sc-effective='dark'] .bottom-nav .nav-item--active { color: #77D6CA; }
+html.sc-premium[data-sc-effective='dark'] .bottom-nav .nav-item--active .nav-item-label { color: #77D6CA; }
+html.sc-premium[data-sc-effective='dark'] .bottom-nav .nav-item--active .nav-item-indicator { background: var(--sc-teal-tint); color: #77D6CA; }
+html.sc-premium[data-sc-effective='dark'] .chat-bubble--user { background: var(--sc-navy); color: #FFFFFF; }
+html.sc-premium[data-sc-effective='dark'] .pain-score-choice--selected { background: #16365F; color: #FFFFFF; border-color: #77D6CA; }
+html.sc-premium[data-sc-effective='dark'] .body-pain-map__illustration-wrap { background: #203449; border-color: var(--sc-border); }
+html.sc-premium[data-sc-effective='dark'] .body-pain-map__silhouette { fill: #344A60; stroke: #ADC1D7; }
+html.sc-premium[data-sc-effective='dark'] .body-pain-map__selected { background: var(--sc-teal-tint); border-color: var(--sc-border); }
+html.sc-premium[data-sc-effective='dark'] .sos-modal,
+html.sc-premium[data-sc-effective='dark'] .sos-contact-card {
+  background: var(--sc-white);
+  color: var(--sc-ink);
+  border-color: var(--sc-border);
+}
+html.sc-premium[data-sc-effective='dark'] .sos-nigeria-section { background: #1A3045; border-color: var(--sc-border); }
+html.sc-premium[data-sc-effective='dark'] .sos-nigeria-hint { color: var(--sc-text-2); }
+html.sc-premium[data-sc-effective='dark'] .sos-section-title { color: var(--sc-ink); }
+@media (max-width: 370px) {
+  html.sc-premium .dashboard-bottom-dock { gap: 2px; padding-inline: 4px; }
+  html.sc-premium .dashboard-bottom-dock > .sos-button { flex-basis: 52px; width: 52px; height: 52px; min-width: 52px; min-height: 52px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html.sc-premium .dashboard-bottom-dock * { transition: none !important; }
+}
+/* Keep the chat composer in the usable scrolling pane, not under navigation. */
+html.sc-premium .dashboard-content:has(.chat-shell) {
+  display: flex;
+  flex-direction: column;
+}
+html.sc-premium .dashboard-content .chat-shell {
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: 100%;
+}
+html.sc-premium .dashboard-content .chat-messages {
+  min-height: 80px;
+  overflow-y: auto;
+}
+html.sc-premium .dashboard-content .chat-input-row {
+  flex-shrink: 0;
+}
+
+
+/* SICKLECARE_FINAL_MOBILE_POLISH_20261201: measured mobile usability adjustments. */
+/* Medication navigation: all three tabs visible at 360px; no hidden Add action. */
+@media (max-width: 600px) {
+  html.sc-premium .meds-tabs--compact {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 5px;
+    overflow-x: visible;
+  }
+  html.sc-premium .meds-tabs--compact .log-tab-btn {
+    min-width: 0;
+    width: 100%;
+    min-height: 52px;
+    padding: 8px 4px;
+    white-space: normal;
+    text-align: center;
+    font-size: 12px;
+    line-height: 1.2;
+    overflow-wrap: normal;
+  }
+}
+/* Medication status: at least AA contrast on the verified "Due Now" pairing. */
+html.sc-premium .dose-status-badge--due {
+  background: #FFF3E0;
+  color: #7A3500;
+  border-color: #D7A56F;
+}
+html.sc-premium[data-sc-effective='dark'] .dose-status-badge--due {
+  background: #40301E;
+  color: #FFE2AB;
+  border-color: #8B7046;
+}
+/* Skip must be visually interactive, not a disabled grey rectangle. */
+html.sc-premium .dose-action-btn--skip:not(:disabled) {
+  background: var(--sc-white);
+  border: 1.5px solid var(--sc-control);
+  color: var(--sc-ink);
+  font-weight: 700;
+}
+html.sc-premium .dose-action-btn--skip:not(:disabled):focus-visible {
+  outline: 3px solid var(--sc-primary);
+  outline-offset: 2px;
+}
+/* Suggested questions occupy a single horizontal row instead of 3 stacked rows. */
+html.sc-premium .chat-starters {
+  flex: 0 0 auto;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  max-width: 100%;
+  padding-bottom: 5px;
+  margin-bottom: 8px;
+  -webkit-overflow-scrolling: touch;
+}
+html.sc-premium .chat-starter { flex: 0 0 auto; white-space: nowrap; }
+html.sc-premium .chat-emergency-hint { margin-bottom: 8px; }
+html.sc-premium .dashboard-content .chat-messages {
+  flex: 1 1 auto;
+  min-height: min(220px, 28dvh);
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+}
+/* One visible mobile Save submits the EXISTING form and handler. */
+.log-sticky-action { display: none; }
+@media (max-width: 600px) {
+  html.sc-premium .log-crisis-submit--inline { display: none; }
+  html.sc-premium .log-sticky-action {
+    position: fixed;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    bottom: calc(76px + env(safe-area-inset-bottom, 0px));
+    left: max(8px, env(safe-area-inset-left, 0px));
+    right: max(8px, env(safe-area-inset-right, 0px));
+    z-index: 15;
+    padding: 9px 12px;
+    border: 1px solid var(--sc-border);
+    border-radius: 14px;
+    background: var(--sc-white);
+    box-shadow: 0 -1px 12px rgba(10,31,60,.11);
+  }
+  html.sc-premium .log-sticky-action .sc-btn {
+    width: 100%;
+    min-height: 52px;
+    margin: 0;
+    box-sizing: border-box;
+  }
+  html.sc-premium .log-sticky-action .sc-btn:disabled {
+    background: var(--color-roles-surface-container-highest);
+    color: var(--color-roles-on-surface);
+    opacity: 1;
+  }
+  html.sc-premium .log-sticky-action-hint {
+    text-align: center;
+    color: var(--sc-text-2);
+    font-size: 12px;
+    line-height: 1.25;
+  }
+  /* Leave scroll clearance so the final form fields are never hidden. */
+  html.sc-premium .dashboard-content:has(.log-sticky-action) {
+    padding-bottom: calc(240px + env(safe-area-inset-bottom, 0px));
+  }
+}

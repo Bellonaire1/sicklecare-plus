@@ -9,6 +9,8 @@ import { getSession } from '@/lib/auth/session';
 const savePendingHealthLogMock = vi.hoisted(() => vi.fn());
 const getPendingHealthLogsMock = vi.hoisted(() => vi.fn());
 const removePendingHealthLogMock = vi.hoisted(() => vi.fn());
+const markEntryAttentionMock = vi.hoisted(() => vi.fn());
+const dismissPendingHealthLogMock = vi.hoisted(() => vi.fn());
 
 vi.mock('@/lib/db', () => ({
   prisma: {
@@ -27,6 +29,8 @@ vi.mock('@/lib/offline/healthLogs', () => ({
   savePendingHealthLog: savePendingHealthLogMock,
   getPendingHealthLogs: getPendingHealthLogsMock,
   removePendingHealthLog: removePendingHealthLogMock,
+  markEntryAttention: markEntryAttentionMock,
+  dismissPendingHealthLog: dismissPendingHealthLogMock,
   setActiveUserId: vi.fn(),
   HealthLogType: {},
 }));
@@ -92,6 +96,7 @@ describe('Crisis Log API — Severity Derivation (PRD Section 54)', () => {
         bodyLocation: 'Lower Back',
         trigger: null,
         medicationTaken: false,
+        clientLogId: null,
         correctsId: null,
         loggedAt: new Date(),
         syncedAt: null,

@@ -1,7 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
-  <rect width="120" height="120" rx="28" fill="#004D40" />
-  <!-- Medical Cross in Soft Lavender Purple -->
-  <path d="M60 25 V95 M25 60 H95" stroke="#B39DDB" stroke-width="16" stroke-linecap="round" />
-  <!-- S shape in Warm Amber Gold -->
-  <path d="M80 40 C 80 25, 40 25, 40 45 C 40 60, 80 60, 80 75 C 80 95, 40 95, 40 80" fill="none" stroke="#FFC107" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" />
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="SickleCare plus">
+  <rect x="0" y="0" width="120" height="120" rx="27" fill="#0A1F3C"/>
+  <path d="M60 19C52 32 30 54 30 75c0 17 13 30 30 30s30-13 30-30C90 54 68 32 60 19Z" fill="#F4F7FA"/>
+  <path d="M60 55v36M42 73h36" stroke="#0F766E" stroke-width="10" stroke-linecap="round"/>
 </svg>

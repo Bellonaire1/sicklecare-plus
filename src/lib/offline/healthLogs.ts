@@ -8,6 +8,11 @@ export interface PendingHealthLog {
   ownerId?: string;
   payload: Record<string, unknown>;
   timestamp: number;
+  needsAttention?: boolean;
+  attentionReason?: string;
+  lastErrorStatus?: number;
+  retryCount?: number;
+  unknownOutcome?: boolean;
 }
 
 export const ACTIVE_USER_ID_KEY = 'sc_active_user_id';
@@ -90,13 +95,13 @@ export function generateSecureEventId(type: HealthLogType, timestamp: number): s
 
 /**
  * Offline-first write: the entry is stored locally before any network call,
- * so a crisis/symptom/hydration log can be recorded without connectivity.
+ * so a crisis/symptom/hydration/medication log can be recorded without connectivity.
  * Attaches the authenticated ownerId to prevent cross-account replay attacks.
  */
 export async function savePendingHealthLog(
   type: HealthLogType,
   payload: Record<string, unknown>,
-  ownerId?: string
+  ownerId?: string,
 ): Promise<PendingHealthLog> {
   const resolvedOwnerId = ownerId?.trim() || getActiveUserId()?.trim() || undefined;
   if (!resolvedOwnerId) {
@@ -113,17 +118,113 @@ export async function savePendingHealthLog(
   };
 
   const db = await getDB();
-  if (db) {
-    await db.put('syncQueue', entry);
+  if (!db) {
+    throw new Error('Offline health log storage is unavailable: this log was not saved.');
   }
+  await db.put('syncQueue', entry);
   return entry;
 }
 
-export async function removePendingHealthLog(id: string) {
+export async function removePendingHealthLog(id: string): Promise<void> {
   const db = await getDB();
   if (db) {
     await db.delete('syncQueue', id);
   }
+}
+
+/**
+ * Owner-scoped dismissal for entries flagged as needing user attention.
+ * Refuses to delete records owned by another warrior.
+ */
+export async function dismissPendingHealthLog(id: string, ownerId: string): Promise<boolean> {
+  if (!ownerId) return false;
+  const db = await getDB();
+  if (!db) return false;
+  const entry = (await db.get('syncQueue', id)) as PendingHealthLog | undefined;
+  if (!entry || entry.ownerId !== ownerId) return false;
+  await db.delete('syncQueue', id);
+  return true;
+}
+
+/**
+ * Marks a queued entry as needing user review (e.g. permanent 400/403/409/422 error
+ * or exhausted transient retries). Scoped by ownerId when supplied.
+ */
+export async function markEntryAttention(
+  id: string,
+  flag: boolean,
+  ownerId?: string,
+  statusCode?: number,
+  reason?: string,
+): Promise<void> {
+  const db = await getDB();
+  if (!db) return;
+  const entry = (await db.get('syncQueue', id)) as PendingHealthLog | undefined;
+  if (!entry) return;
+  if (ownerId && entry.ownerId !== ownerId) return;
+
+  entry.needsAttention = flag;
+  if (flag) {
+    entry.unknownOutcome = false;
+    if (statusCode !== undefined) entry.lastErrorStatus = statusCode;
+    if (reason !== undefined) entry.attentionReason = reason;
+  } else {
+    delete entry.attentionReason;
+    delete entry.lastErrorStatus;
+    delete entry.unknownOutcome;
+    entry.retryCount = 0;
+  }
+  await db.put('syncQueue', entry);
+}
+
+/**
+ * Records whether a queued entry ended in an unconfirmed timeout state (e.g. AbortError)
+ * so the UI can distinguish unknown delivery outcome from ordinary pending sync.
+ */
+export async function markEntryOutcomeUnknown(
+  id: string,
+  flag: boolean,
+  ownerId?: string,
+): Promise<void> {
+  const db = await getDB();
+  if (!db) return;
+  const entry = (await db.get('syncQueue', id)) as PendingHealthLog | undefined;
+  if (!entry) return;
+  if (ownerId && entry.ownerId !== ownerId) return;
+
+  entry.unknownOutcome = flag;
+  await db.put('syncQueue', entry);
+}
+
+/**
+ * Tracks transient retry attempts (408/429/5xx) in IndexedDB so retries remain
+ * bounded even across page reloads. Once maxRetries is reached, flags the entry
+ * with needsAttention so background sync stops retrying automatically.
+ */
+export async function recordTransientRetry(
+  id: string,
+  statusCode: number,
+  ownerId?: string,
+  maxRetries: number = 3,
+): Promise<{ retryCount: number; exhausted: boolean }> {
+  const db = await getDB();
+  if (!db) return { retryCount: 0, exhausted: false };
+  const entry = (await db.get('syncQueue', id)) as PendingHealthLog | undefined;
+  if (!entry) return { retryCount: 0, exhausted: false };
+  if (ownerId && entry.ownerId !== ownerId) return { retryCount: 0, exhausted: false };
+
+  const nextRetryCount = (entry.retryCount ?? 0) + 1;
+  entry.retryCount = nextRetryCount;
+  entry.lastErrorStatus = statusCode;
+
+  const exhausted = nextRetryCount >= maxRetries;
+  if (exhausted) {
+    entry.needsAttention = true;
+    entry.attentionReason = `Automatic sync stopped after ${nextRetryCount} temporary server errors (HTTP ${statusCode}). Please review and re-enter if needed.`;
+  }
+
+  await db.put('syncQueue', entry);
+  return { retryCount: nextRetryCount, exhausted };
 }
 
 /**
@@ -147,7 +248,7 @@ export async function getPendingHealthLogs(ownerId?: string): Promise<PendingHea
  * Returns honest status reporting whether cleanup succeeded.
  */
 export async function clearLocalHealthLogs(
-  warriorId?: string
+  warriorId?: string,
 ): Promise<{ success: boolean; clearedCount: number; error?: string }> {
   try {
     const db = await getDB();
@@ -156,13 +257,11 @@ export async function clearLocalHealthLogs(
     }
 
     if (!warriorId) {
-      // General purge if no user specified
       const all = await db.getAll('syncQueue');
       await db.clear('syncQueue');
       return { success: true, clearedCount: all.length };
     }
 
-    // Owner-scoped removal: delete only the specific warrior's records
     const all = await db.getAll('syncQueue');
     const userLogs = all.filter((entry) => entry.ownerId === warriorId);
     for (const log of userLogs) {
