@@ -350,18 +350,26 @@ html.sc-premium[data-sc-effective='dark'] .meds-reminder-banner--due {
 html.sc-premium .dashboard-content:has(.chat-shell) {
   display: flex;
   flex-direction: column;
+  overflow: hidden;
 }
 html.sc-premium .dashboard-content .chat-shell {
   flex: 1 1 auto;
   min-height: 0;
   max-height: 100%;
+  height: 100%;
+  overflow: hidden;
 }
 html.sc-premium .dashboard-content .chat-messages {
-  min-height: 80px;
+  min-height: 0;
   overflow-y: auto;
+  max-height: none;
+  padding: 4px 2px 16px;
 }
 html.sc-premium .dashboard-content .chat-input-row {
   flex-shrink: 0;
+  margin-top: 12px;
+  padding: 8px 0 max(8px, env(safe-area-inset-bottom, 0px));
+  background: var(--sc-canvas);
 }
 
 
@@ -423,7 +431,7 @@ html.sc-premium .chat-starter { flex: 0 0 auto; white-space: nowrap; }
 html.sc-premium .chat-emergency-hint { margin-bottom: 8px; }
 html.sc-premium .dashboard-content .chat-messages {
   flex: 1 1 auto;
-  min-height: min(220px, 28dvh);
+  min-height: 0;
   overflow-y: auto;
   overscroll-behavior-y: contain;
 }

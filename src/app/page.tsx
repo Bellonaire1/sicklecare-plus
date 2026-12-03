@@ -3,7 +3,6 @@
 import { useEffect } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import ThemePreferences from '@/components/ThemePreferences';
 import './page.css';
 
 function FeatureIcon({ type }: { type: 'pain' | 'meds' | 'ready' }) {
@@ -41,7 +40,6 @@ export default function MarketingPage() {
           </Link>
           <nav className="sc-landing__nav" aria-label="Main navigation">
             <a href="#features" className="sc-landing__nav-features">Explore features</a>
-            <ThemePreferences variant="compact" />
             <Link href="/auth?mode=login" className="sc-landing__sign-in">Sign in</Link>
             <Link href="/auth?mode=register" className="sc-landing__header-cta">Get started</Link>
           </nav>

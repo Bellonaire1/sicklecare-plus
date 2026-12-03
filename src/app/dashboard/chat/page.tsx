@@ -160,24 +160,27 @@ export default function ChatPage() {
         {isSending && <div className="chat-bubble chat-bubble--assistant">Typing…</div>}
       </div>
 
-      <div className="chat-input-row">
+      <form className="chat-input-row" onSubmit={(event) => { event.preventDefault(); void sendMessage(); }}>
         <input
           className="sc-input"
           type="text"
           value={input}
           onChange={(e) => setInput(e.target.value)}
           onKeyDown={(e) => {
-            if (e.key === 'Enter') sendMessage();
+            if (e.key === 'Enter') {
+              e.preventDefault();
+              e.currentTarget.form?.requestSubmit();
+            }
           }}
           placeholder="Ask a question about sickle cell…"
           aria-label="Message"
           disabled={isSending}
         />
-        <button type="button" className="sc-btn sc-btn--primary" onClick={sendMessage} disabled={isSending}>
+        <button type="submit" className="sc-btn sc-btn--primary" disabled={isSending}>
           {isSending && <ButtonSpinner />}
           {isSending ? 'Sending…' : 'Send'}
         </button>
-      </div>
+      </form>
       <button type="button" className="sc-btn sc-btn--text" onClick={clearChat} style={{ marginTop: '8px' }}>
         Clear chat history
       </button>

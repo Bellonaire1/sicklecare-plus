@@ -63,9 +63,13 @@ html.sc-premium .sc-btn--primary:active:not(:disabled) {background:var(--sc-pres
 html.sc-premium .sc-btn--outline {background:#FFFFFF;border:1.5px solid var(--sc-primary);color:var(--sc-hover);}
 html.sc-premium .sc-btn--outline:hover:not(:disabled) {background:var(--sc-teal-tint);border-color:var(--sc-primary);color:var(--sc-hover);}
 html.sc-premium .sc-btn:disabled {background:#E6EAEF;color:#66768A;border-color:#C9D2DE;opacity:1;box-shadow:none;}
-html.sc-premium .sc-input {min-height:48px;border:1.5px solid var(--sc-control);border-radius:12px;background:#FFFFFF;color:var(--sc-ink);}
+html.sc-premium .sc-input {width:100%;min-height:48px;border:1.5px solid var(--sc-control);border-radius:12px;background:#FFFFFF;color:var(--sc-ink);}
 html.sc-premium .sc-input::placeholder {color:var(--sc-muted);opacity:1;}
 html.sc-premium .sc-input:focus {border-color:var(--sc-primary);outline:3px solid var(--sc-ink);outline-offset:2px;box-shadow:none;}
+html.sc-premium .sc-password-wrapper {width:100%;}
+html.sc-premium .sc-input.sc-input--password {padding-inline:16px 56px;}
+html.sc-premium .sc-password-toggle-btn {right:8px;width:44px;height:44px;min-width:44px;min-height:44px;padding:10px;border-radius:10px;color:var(--sc-control);}
+html.sc-premium .sc-password-toggle-btn:hover {background:var(--sc-teal-tint);color:var(--sc-primary);}
 html.sc-premium .sc-label {color:var(--sc-ink);font-size:14px;font-weight:650;}
 html.sc-premium .status-banner--success {background:var(--sc-success);color:var(--sc-success-text);}
 html.sc-premium .status-banner--warning {background:var(--sc-warning);color:var(--sc-warning-text);}
@@ -107,6 +111,13 @@ html.sc-premium .meds-permission-btn:not(:disabled) {background:var(--sc-primary
 html.sc-premium .meds-permission-btn:disabled {color:#66768A;background:#E6EAEF;opacity:1;}
 html.sc-premium .chat-bubble--assistant {background:#FFFFFF;color:var(--sc-ink);border:1px solid var(--sc-border);}
 html.sc-premium .chat-bubble--user {background:var(--sc-navy);color:#FFFFFF;}
+html.sc-premium .chat-bubble {max-width:min(88%, 680px);padding:14px 16px;border-radius:16px;line-height:1.55;}
+html.sc-premium .chat-bubble--user {border-bottom-right-radius:5px;}
+html.sc-premium .chat-bubble--assistant {border-bottom-left-radius:5px;}
+html.sc-premium .chat-input-row {align-items:stretch;gap:10px;}
+html.sc-premium .chat-input-row .sc-input {flex:1 1 auto;}
+html.sc-premium .chat-input-row .sc-btn {flex:0 0 auto;min-width:76px;}
+html.sc-premium .chat-shell > .sc-btn--text {align-self:flex-start;min-height:44px;padding-inline:4px;}
 html.sc-premium .chat-bubble--emergency {background:var(--sc-severe);color:var(--sc-severe-text);border-color:var(--sc-emergency);}
 html.sc-premium .chat-bubble--ambiguous {background:var(--sc-warning);color:var(--sc-warning-text);border-color:#A66607;}
 html.sc-premium .chat-starter {background:#FFFFFF;border:1px solid var(--sc-control);color:var(--sc-ink);}
@@ -269,6 +280,7 @@ html.sc-premium .sc-theme-toggle svg { width: 20px; height: 20px; fill: none; st
 html.sc-premium .dashboard-theme-control { position: absolute; left: 50%; transform: translateX(-50%); }
 html.sc-premium :is(.sc-input, .sc-select) { min-height: 48px; padding: 12px 16px; }
 html.sc-premium .sc-select { padding-right: 48px; }
+html.sc-premium .sc-theme-preference select { min-width: 0; padding-inline: 16px 44px; }
 html.sc-premium .sc-select-wrapper::after { right: 16px; border-top-color: var(--sc-text-2); }
 html.sc-premium .genotype-fields-card { margin-bottom: var(--spacing-collection-large-spacing); padding: 20px; }
 html.sc-premium .genotype-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; align-items: end; }
@@ -278,6 +290,7 @@ html.sc-premium .genotype-fields .sc-select-wrapper, html.sc-premium .genotype-f
 html.sc-premium .genotype-fields select { box-sizing: border-box; }
 html.sc-premium .auth-form-section { padding: 24px 20px; }
 html.sc-premium .dashboard-content { padding-inline: 16px; }
+html.sc-premium .sc-card { padding: clamp(16px, 3vw, 24px); gap: 16px; }
 html.sc-premium .dashboard-action-card,
 html.sc-premium .dashboard-tool-card { position: relative; overflow: hidden; padding: 16px; }
 html.sc-premium .dashboard-action-card::before,
