@@ -10,6 +10,7 @@ import {
   MEDICAL_ID_SCHEMA_VERSION,
 } from '@/lib/offline/medicalId';
 import { ACTIVE_USER_ID_KEY } from '@/lib/offline/healthLogs';
+import SosButton from '@/components/SosButton';
 import '@/app/emergency/medical-id/medical-id-card.css';
 
 export interface MedicalIdCardData {
@@ -278,6 +279,10 @@ export default function EmergencyMedicalIdCard({
           >
             Edit in Profile
           </Link>
+          <a href="tel:112" className="emergency-card-call-link" aria-label="Call Nigeria emergency services at 112">
+            Call 112
+          </a>
+          <SosButton />
         </nav>
 
         {/* LOADING STATE */}
@@ -339,14 +344,14 @@ export default function EmergencyMedicalIdCard({
             <div className="emergency-state-icon" aria-hidden="true">
               📂
             </div>
-            <h1 className="emergency-state-title">No Offline Record Found</h1>
+            <h1 className="emergency-state-title">No medical details added yet</h1>
             <p className="emergency-state-desc">{viewState.message}</p>
             <div className="emergency-state-actions">
               <button type="button" onClick={handleRetry} className="emergency-btn-primary">
                 Retry Connection
               </button>
               <Link href="/dashboard/profile" className="emergency-btn-outline">
-                Go to Profile
+                Complete Medical ID
               </Link>
             </div>
           </div>

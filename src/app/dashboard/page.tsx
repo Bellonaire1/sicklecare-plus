@@ -1,12 +1,9 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
 import { EmailVerificationCard } from '@/components/EmailVerificationCard';
 import CelebrationConfetti from '@/components/CelebrationConfetti';
-import Avatar from '@/components/Avatar';
-import { clearLocalMedicalId } from '@/lib/offline/medicalId';
 import { setActiveUserId } from '@/lib/offline/healthLogs';
 import './screens.css';
 
@@ -78,88 +75,11 @@ function EmailVerificationBlock({ user, onVerified }: { user: UserData; onVerifi
 }
 
 function DashboardTopBar({ user }: { user: UserData }) {
-  const router = useRouter();
-  const [menuOpen, setMenuOpen] = useState(false);
-  const menuRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (!menuOpen) return;
-    const handlePointerDown = (event: MouseEvent) => {
-      if (menuRef.current && !menuRef.current.contains(event.target as Node)) {
-        setMenuOpen(false);
-      }
-    };
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setMenuOpen(false);
-    };
-    document.addEventListener('pointerdown', handlePointerDown);
-    document.addEventListener('keydown', handleKeyDown);
-    return () => {
-      document.removeEventListener('pointerdown', handlePointerDown);
-      document.removeEventListener('keydown', handleKeyDown);
-    };
-  }, [menuOpen]);
-
-  const handleSignOut = async () => {
-    try {
-      setActiveUserId(null);
-      const clearRes = await clearLocalMedicalId(user?.id);
-      if (!clearRes.success) {
-        console.error('Failed to clear offline medical ID cache on logout:', clearRes.error);
-      }
-      await fetch('/api/auth/logout', { method: 'POST' });
-    } catch {
-      // ignore
-    } finally {
-      router.push('/auth');
-    }
-  };
-
   return (
     <div className="dashboard-welcome-bar">
       <div className="dashboard-welcome-copy">
         <p className="dashboard-eyebrow">Your care space</p>
         <h1>Welcome back, {greetingName(user)}</h1>
-      </div>
-      <div ref={menuRef} style={{ position: 'relative' }}>
-        <button
-          type="button"
-          className="account-menu-trigger"
-          onClick={() => setMenuOpen((prev) => !prev)}
-          aria-haspopup="menu"
-          aria-expanded={menuOpen}
-          aria-label={`Open account menu for ${user.name || greetingName(user)}`}
-        >
-          <Avatar name={user.name || greetingName(user)} size={40} />
-        </button>
-
-        {menuOpen && (
-          <div className="account-menu">
-            <Link
-              href="/dashboard/profile"
-              className="account-menu-item"
-              onClick={() => setMenuOpen(false)}
-            >
-              My Profile
-            </Link>
-            <span className="account-menu-item account-menu-item--disabled" aria-disabled="true">
-              <span>Billing</span>
-              <span className="account-menu-hint">Coming soon</span>
-            </span>
-            <span className="account-menu-item account-menu-item--disabled" aria-disabled="true">
-              <span>Settings</span>
-              <span className="account-menu-hint">Coming soon</span>
-            </span>
-            <div className="account-menu-divider" role="separator" />
-            <button
-              type="button"
-              className="account-menu-item account-menu-item--destructive"
-              onClick={handleSignOut}
-            >
-              Sign Out
-            </button>
-          </div>
-        )}
       </div>
     </div>
   );

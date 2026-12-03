@@ -518,7 +518,7 @@ export default function ProfilePage() {
             ) : (
               <div>
                 <p className="medical-id-missing" style={{ marginBottom: '12px' }}>
-                  You have not set up an Emergency Medical ID yet. Add your critical health details to make them accessible on your profile during an emergency.
+                   No medical details added yet. Add details you choose to keep available on your Medical ID during an emergency.
                 </p>
                 <button
                   type="button"
@@ -527,7 +527,7 @@ export default function ProfilePage() {
                   onClick={() => setIsEditingMedicalId(true)}
                   aria-label="Set up Medical ID"
                 >
-                  Set Up Medical ID
+                   Complete Medical ID
                 </button>
               </div>
             )}

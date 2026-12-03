@@ -2,67 +2,13 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-
-const GENOTYPES = ['AA', 'AS', 'SS', 'AC', 'SC', 'CC'] as const;
-type Genotype = typeof GENOTYPES[number];
-
-interface OffspringResult {
-  genotype: string;
-  probability: number;
-}
-
-function calculateCompatibility(g1: Genotype, g2: Genotype): {
-  results: OffspringResult[];
-  isHighRisk: boolean;
-  message: string;
-} {
-  const alleles1 = g1.split('');
-  const alleles2 = g2.split('');
-  
-  const combos = [
-    `${alleles1[0]}${alleles2[0]}`,
-    `${alleles1[0]}${alleles2[1]}`,
-    `${alleles1[1]}${alleles2[0]}`,
-    `${alleles1[1]}${alleles2[1]}`,
-  ];
-
-  // Normalize order (e.g., SA -> AS, CA -> AC, CS -> SC)
-  const normalized = combos.map(c => {
-    if (c === 'SA') return 'AS';
-    if (c === 'CA') return 'AC';
-    if (c === 'CS') return 'SC';
-    return c;
-  });
-
-  const counts: Record<string, number> = {};
-  normalized.forEach(c => {
-    counts[c] = (counts[c] || 0) + 1;
-  });
-
-  const results: OffspringResult[] = Object.entries(counts).map(([geno, count]) => ({
-    genotype: geno,
-    probability: (count / 4) * 100,
-  })).sort((a, b) => b.probability - a.probability);
-
-  const hasSickleCellRisk = results.some(r => r.genotype === 'SS' || r.genotype === 'SC');
-  
-  let message = 'Low Risk: No chance of having a child with Sickle Cell Disease (SS or SC).';
-  if (hasSickleCellRisk) {
-    message = 'High Risk: There is a chance of having a child with Sickle Cell Disease (SS or SC). Please consult a genetic counselor or healthcare provider for professional guidance.';
-  }
-
-  return {
-    results,
-    isHighRisk: hasSickleCellRisk,
-    message,
-  };
-}
+import { calculateGenotypeOutcomes, GENOTYPES, Genotype } from '@/lib/genotype';
 
 export default function GenotypeCalculatorPage() {
   const [partner1, setPartner1] = useState<Genotype>('AA');
   const [partner2, setPartner2] = useState<Genotype>('AA');
 
-  const { results, isHighRisk, message } = calculateCompatibility(partner1, partner2);
+  const { results, message } = calculateGenotypeOutcomes(partner1, partner2);
 
   return (
     <div style={{ maxWidth: '600px', margin: '0 auto', paddingBottom: 'var(--spacing-collection-very-large-spacing)' }}>
@@ -77,11 +23,13 @@ export default function GenotypeCalculatorPage() {
       </div>
 
       <h1 className="text-headline" style={{ color: 'var(--color-roles-primary)', marginBottom: 'var(--spacing-collection-small-spacing)' }}>
-        Genotype Compatibility
+        Possible Genotype Outcomes
       </h1>
       <p className="text-body" style={{ color: 'var(--color-roles-on-surface-variant)', marginBottom: 'var(--spacing-collection-large-spacing)' }}>
-        Check the possible genotypes of offspring based on two partners&apos; genotypes. 
-        <br/><small><em>Note: This is an educational tool and does not replace professional medical advice.</em></small>
+        Explore possible outcomes from two selected genotypes. AA is typically described as unaffected,
+        AS and AC as trait/carrier outcomes, and SS, SC and CC as haemoglobin genotype results that need
+        clinical interpretation. Probabilities apply independently to each pregnancy.
+        <br/><small><em>Educational information only. Laboratory confirmation and genetic counselling are recommended; this calculator does not diagnose or predict an individual child.</em></small>
       </p>
 
       <div className="sc-card" style={{ marginBottom: 'var(--spacing-collection-large-spacing)', padding: 'var(--spacing-collection-large-spacing)' }}>
@@ -131,20 +79,20 @@ export default function GenotypeCalculatorPage() {
           style={{ 
             padding: 'var(--spacing-collection-medium-spacing)', 
             borderRadius: 'var(--spacing-collection-small-spacing)',
-            backgroundColor: isHighRisk ? 'var(--color-roles-error-container)' : 'var(--color-roles-secondary-container)',
-            color: isHighRisk ? 'var(--color-roles-on-error-container)' : 'var(--color-roles-on-secondary-container)',
+            backgroundColor: 'var(--color-roles-secondary-container)',
+            color: 'var(--color-roles-on-secondary-container)',
             marginBottom: 'var(--spacing-collection-large-spacing)',
-            borderLeft: `4px solid ${isHighRisk ? 'var(--color-roles-error)' : 'var(--color-roles-secondary)'}`
+            borderLeft: '4px solid var(--color-roles-secondary)'
           }}
           role="status"
           aria-live="polite"
         >
-          <strong>{isHighRisk ? '⚠️ High Risk' : '✓ Compatible'}</strong>
+          <strong>Possible genotype outcomes</strong>
           <p style={{ margin: '4px 0 0 0', opacity: 0.9 }}>{message}</p>
         </div>
 
         <h3 style={{ fontSize: 'var(--typography-label-large-fontsize)', color: 'var(--color-roles-on-surface)', marginBottom: 'var(--spacing-collection-small-spacing)' }}>
-          Offspring Probabilities
+          Outcome probabilities
         </h3>
         
         <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--spacing-collection-small-spacing)' }}>

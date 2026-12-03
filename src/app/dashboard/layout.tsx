@@ -5,7 +5,7 @@ import { getSession } from '@/lib/auth/session';
 import { prisma } from '@/lib/db';
 import SosButton from '@/components/SosButton';
 import BottomNav from '@/components/BottomNav';
-import Avatar from '@/components/Avatar';
+import AccountMenu from '@/components/AccountMenu';
 import SyncManager from '@/components/SyncManager';
 import './dashboard.css';
 
@@ -24,9 +24,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
           <Image src="/icon.svg" alt="" width={28} height={28} />
           <span>SickleCare+</span>
         </Link>
-        <Link href="/dashboard/profile" className="dashboard-profile-link" aria-label="Profile and settings">
-          <Avatar name={profileName} size={40} />
-        </Link>
+        <AccountMenu userId={session.userId} name={profileName} />
       </header>
 
       <main className="dashboard-content">

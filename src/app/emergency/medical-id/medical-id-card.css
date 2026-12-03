@@ -23,6 +23,21 @@
   justify-content: space-between;
   align-items: center;
   padding-bottom: var(--spacing-collection-small-spacing, 8px);
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.emergency-card-call-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 8px 14px;
+  border-radius: 8px;
+  background: var(--color-roles-error, #b42318);
+  color: #fff;
+  font-weight: 700;
+  text-decoration: none;
 }
 
 .emergency-card-back-link {

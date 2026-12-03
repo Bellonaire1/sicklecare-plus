@@ -60,6 +60,27 @@ describe('Emergency Medical ID Card (Unit & Integration Tests)', () => {
     ],
   };
 
+  it('keeps Call 112 available on the public emergency page without exposing private data', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({
+      ok: false,
+      status: 401,
+      json: async () => ({ code: 'UNAUTHENTICATED', message: 'Not authenticated' }),
+    }));
+
+    const root = createRoot(container);
+    await act(async () => {
+      root.render(React.createElement(EmergencyMedicalIdPage));
+    });
+
+    const call112 = container.querySelector('a[href="tel:112"]') as HTMLAnchorElement;
+    expect(call112).not.toBeNull();
+    expect(call112.getAttribute('aria-label')).toContain('112');
+    expect(container.querySelector('[data-testid="emergency-contacts"]')).toBeNull();
+    expect(container.textContent).not.toContain('Emeka Kanu');
+    expect(container.textContent).not.toContain('Amara Kanu');
+    root.unmount();
+  });
+
   describe('Formatting Helpers', () => {
     it('formatAllergies handles specific allergies, none known, and not provided', () => {
       expect(formatAllergies('Penicillin')).toEqual({ text: 'Penicillin', state: 'specific' });
@@ -403,7 +424,8 @@ describe('Emergency Medical ID Card (Unit & Integration Tests)', () => {
 
       const noCacheState = container.querySelector('[data-testid="no-cache-state"]');
       expect(noCacheState).not.toBeNull();
-      expect(noCacheState?.textContent).toContain('No Offline Record Found');
+       expect(noCacheState?.textContent).toContain('No medical details added yet');
+       expect(noCacheState?.querySelector('a[href="/dashboard/profile"]')?.textContent).toContain('Complete Medical ID');
       expect(container.querySelector('[data-testid="medical-id-card"]')).toBeNull();
     });
 
