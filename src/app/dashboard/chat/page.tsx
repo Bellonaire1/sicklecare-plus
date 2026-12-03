@@ -16,9 +16,8 @@ interface ChatMessage {
 const WELCOME_MESSAGE: ChatMessage = {
   id: 'welcome',
   role: 'assistant',
-  text: 'Hi! I can answer educational questions about sickle cell disease — for example, what a lab value means or how hydration relates to crises. I am not a doctor and I do not give medical advice.',
+  text: 'Hi! I can answer educational questions about sickle cell disease, such as how hydration relates to well-being or what to ask at a clinic appointment.',
   branch: 'EDUCATIONAL',
-  disclaimer: 'This is educational information, not medical advice. Contact your care team for guidance specific to you.',
 };
 
 function openEmergencyOptions() {
@@ -103,7 +102,7 @@ export default function ChatPage() {
     <div className="chat-shell">
       <div className="screen-header">
         <h1 className="screen-title">AI Assistant</h1>
-        <p className="screen-subtitle">Educational guidance only — never medical advice. Chat history is kept only in this browser session and can be cleared anytime.</p>
+        <p className="screen-subtitle">Educational guidance only — never medical advice. Chat messages are not saved to your account. Leaving this screen may clear the conversation.</p>
       </div>
 
       <div className="chat-emergency-hint">

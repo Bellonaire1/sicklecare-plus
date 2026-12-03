@@ -292,7 +292,7 @@ html.sc-premium .auth-form-section { padding: 24px 20px; }
 html.sc-premium .dashboard-content { padding-inline: 16px; }
 html.sc-premium .sc-card { padding: clamp(16px, 3vw, 24px); gap: 16px; }
 html.sc-premium .dashboard-action-card,
-html.sc-premium .dashboard-tool-card { position: relative; overflow: hidden; padding: 16px; }
+html.sc-premium .dashboard-tool-card { position: relative; overflow: hidden; min-height: 0; padding: 12px 14px; gap: 4px; }
 html.sc-premium .dashboard-action-card::before,
 html.sc-premium .dashboard-tool-card::before { content: ''; position: absolute; inset: 0 auto 0 0; width: 4px; background: var(--card-accent, var(--sc-primary)); }
 html.sc-premium .dashboard-action-card--symptom { --card-accent: #587181; --card-tint: #EEF3F6; background: var(--card-tint); }
@@ -300,8 +300,9 @@ html.sc-premium .dashboard-action-card--hydration { --card-accent: #159A9C; --ca
 html.sc-premium .dashboard-tool-card--medication { --card-accent: #7566A8; --card-tint: #EEEAF8; background: var(--card-tint); }
 html.sc-premium .dashboard-tool-card--medical-id { --card-accent: var(--sc-primary); --card-tint: var(--sc-teal-tint); background: var(--card-tint); }
 html.sc-premium .dashboard-tool-card--genotype { --card-accent: var(--sc-burgundy); --card-tint: #F6E8ED; background: var(--card-tint); }
-html.sc-premium .dashboard-card-icon { display: grid; place-items: center; width: 40px; height: 40px; margin-bottom: 10px; border-radius: 12px; background: var(--card-tint, var(--sc-teal-tint)); color: var(--card-accent, var(--sc-primary)); }
-html.sc-premium .dashboard-card-icon svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+html.sc-premium .dashboard-card-icon { display: grid; place-items: center; width: 32px; height: 32px; margin-bottom: 2px; border-radius: 10px; background: var(--card-tint, var(--sc-teal-tint)); color: var(--card-accent, var(--sc-primary)); }
+html.sc-premium .dashboard-card-icon svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+html.sc-premium .dashboard-action-card strong, html.sc-premium .dashboard-tool-card strong { font-size: 15px; line-height: 1.25; }
 html.sc-premium .profile-row { min-height: 48px; padding-block: 12px; border-bottom: 1px solid var(--sc-border); }
 html.sc-premium .profile-row:last-child { border-bottom: 0; }
 html.sc-premium .profile-section-heading { display: inline-flex; align-items: center; gap: 10px; }

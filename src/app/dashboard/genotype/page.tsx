@@ -24,7 +24,7 @@ export default function GenotypeCalculatorPage() {
       </div>
 
       <h1 className="text-headline" style={{ color: 'var(--color-roles-primary)', marginBottom: 'var(--spacing-collection-small-spacing)' }}>
-        Possible Genotype Outcomes
+        Genotype calculator
       </h1>
       <p className="text-body" style={{ color: 'var(--color-roles-on-surface-variant)', marginBottom: 'var(--spacing-collection-large-spacing)' }}>
         Explore possible outcomes from two selected genotypes. AA is typically described as unaffected,
@@ -62,9 +62,7 @@ export default function GenotypeCalculatorPage() {
       </div>
 
       <div className="sc-card" style={{ padding: 'var(--spacing-collection-large-spacing)' }}>
-        <h2 className="sc-card-title" style={{ marginBottom: 'var(--spacing-collection-medium-spacing)' }}>Results</h2>
-        
-        <div 
+        <div
           style={{ 
             padding: 'var(--spacing-collection-medium-spacing)', 
             borderRadius: 'var(--spacing-collection-small-spacing)',
