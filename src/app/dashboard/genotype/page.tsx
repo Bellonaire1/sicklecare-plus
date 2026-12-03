@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { calculateGenotypeOutcomes, GENOTYPES, Genotype } from '@/lib/genotype';
+import '../screens.css';
 
 export default function GenotypeCalculatorPage() {
   const [partner1, setPartner1] = useState<Genotype>('AA');
@@ -32,41 +33,29 @@ export default function GenotypeCalculatorPage() {
         <br/><small><em>Educational information only. Laboratory confirmation and genetic counselling are recommended; this calculator does not diagnose or predict an individual child.</em></small>
       </p>
 
-      <div className="sc-card" style={{ marginBottom: 'var(--spacing-collection-large-spacing)', padding: 'var(--spacing-collection-large-spacing)' }}>
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 'var(--spacing-collection-large-spacing)' }}>
+       <div className="sc-card genotype-fields-card">
+         <div className="genotype-fields">
           
           <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--spacing-collection-small-spacing)' }}>
             <label htmlFor="partner1-select" style={{ fontWeight: 500, color: 'var(--color-roles-on-surface)' }}>
               Your Genotype
             </label>
-            <select
-              id="partner1-select"
-              value={partner1}
-              onChange={(e) => setPartner1(e.target.value as Genotype)}
-              className="sc-input"
-              aria-label="Select your genotype"
-            >
-              {GENOTYPES.map(g => (
-                <option key={g} value={g}>{g}</option>
-              ))}
-            </select>
+             <div className="sc-select-wrapper">
+               <select id="partner1-select" value={partner1} onChange={(e) => setPartner1(e.target.value as Genotype)} className="sc-input sc-select" aria-label="Select your genotype">
+                 {GENOTYPES.map(g => <option key={g} value={g}>{g}</option>)}
+               </select>
+             </div>
           </div>
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--spacing-collection-small-spacing)' }}>
             <label htmlFor="partner2-select" style={{ fontWeight: 500, color: 'var(--color-roles-on-surface)' }}>
               Partner&apos;s Genotype
             </label>
-            <select
-              id="partner2-select"
-              value={partner2}
-              onChange={(e) => setPartner2(e.target.value as Genotype)}
-              className="sc-input"
-              aria-label="Select partner's genotype"
-            >
-              {GENOTYPES.map(g => (
-                <option key={g} value={g}>{g}</option>
-              ))}
-            </select>
+             <div className="sc-select-wrapper">
+               <select id="partner2-select" value={partner2} onChange={(e) => setPartner2(e.target.value as Genotype)} className="sc-input sc-select" aria-label="Select partner's genotype">
+                 {GENOTYPES.map(g => <option key={g} value={g}>{g}</option>)}
+               </select>
+             </div>
           </div>
 
         </div>

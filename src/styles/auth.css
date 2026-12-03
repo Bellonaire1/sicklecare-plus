@@ -10,7 +10,7 @@
      - Slate Text:            #1E293B (Primary body & form label text)
      - Muted Slate:           #475569 (Secondary text, subtitles, inactive tabs)
      - Border Boundary:       #7A8A99 (Input borders >= 3.5:1 against white)
-     - Warm Accent:           #E49A47 (Used sparingly for subtle alerts / warmth)
+   - Clinical Teal:          var(--color-roles-primary) (Interactive and status accents)
      - Error Crimson:         #991B1B / #DC2626 (Error messages & alert borders)
    ========================================================================== */
 
@@ -429,7 +429,7 @@
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background-color: #E49A47;
+   background-color: var(--color-roles-primary);
 }
 
 /* Label row: Label + Inline action */
