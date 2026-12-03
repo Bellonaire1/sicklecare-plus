@@ -52,13 +52,14 @@ export async function POST(req: Request) {
 
     const { user, verificationCode } = result;
 
+    let verificationEmailSent = false;
     if (verificationCode) {
       // Account creation confirmed (prisma.user.create succeeded) — send the welcome email in the background.
       void sendWelcomeEmail(user.email, user.name);
 
       // The verification code must reach the user or they cannot verify. Await the
       // send so a serverless function cannot be frozen mid-flight and drop it.
-      await sendVerificationEmail(user.email, verificationCode);
+      verificationEmailSent = await sendVerificationEmail(user.email, verificationCode);
     }
 
     // ONLY genuinely newly created accounts receive an authenticated session.
@@ -71,6 +72,11 @@ export async function POST(req: Request) {
         name: user.name,
         role: user.role,
         emailVerified: user.emailVerified,
+        accountCreated: true,
+        verificationEmailSent,
+        message: verificationEmailSent
+          ? 'Account created. Check your email for the verification code; it expires in 15 minutes.'
+          : 'Account created, but the verification email could not be delivered. Request a new code after email delivery is configured.',
       },
       { status: 201 }
     );

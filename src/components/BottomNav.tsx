@@ -4,7 +4,7 @@ import React from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
-export type NavIconType = 'home' | 'meds' | 'log' | 'chat' | 'profile';
+export type NavIconType = 'home' | 'meds' | 'log' | 'chat';
 
 export interface NavItem {
   href: string;
@@ -15,20 +15,17 @@ export interface NavItem {
 export const NAV_ITEMS: Record<string, NavItem[]> = {
   WARRIOR: [
     { href: '/dashboard', label: 'Home', icon: 'home' },
-    { href: '/dashboard/medications', label: 'Meds', icon: 'meds' },
     { href: '/dashboard/log', label: 'Log', icon: 'log' },
+    { href: '/dashboard/medications', label: 'Meds', icon: 'meds' },
     { href: '/dashboard/chat', label: 'AI Chat', icon: 'chat' },
-    { href: '/dashboard/profile', label: 'Profile', icon: 'profile' },
   ],
   CAREGIVER: [
     { href: '/dashboard', label: 'Home', icon: 'home' },
     { href: '/dashboard/chat', label: 'AI Chat', icon: 'chat' },
-    { href: '/dashboard/profile', label: 'Profile', icon: 'profile' },
   ],
   PROVIDER: [
     { href: '/dashboard', label: 'Home', icon: 'home' },
     { href: '/dashboard/chat', label: 'AI Chat', icon: 'chat' },
-    { href: '/dashboard/profile', label: 'Profile', icon: 'profile' },
   ],
 };
 
@@ -121,27 +118,6 @@ function ChatIcon({ active }: { active: boolean }): React.JSX.Element {
   );
 }
 
-function ProfileIcon({ active }: { active: boolean }): React.JSX.Element {
-  return (
-    <svg
-      width="22"
-      height="22"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={active ? '2.25' : '1.75'}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-      focusable="false"
-      className="nav-item-icon"
-    >
-      <circle cx="12" cy="7" r="4" />
-      <path d="M6 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2" />
-    </svg>
-  );
-}
-
 function NavIcon({ type, active }: { type: NavIconType; active: boolean }): React.JSX.Element {
   switch (type) {
     case 'home':
@@ -152,8 +128,6 @@ function NavIcon({ type, active }: { type: NavIconType; active: boolean }): Reac
       return <LogIcon active={active} />;
     case 'chat':
       return <ChatIcon active={active} />;
-    case 'profile':
-      return <ProfileIcon active={active} />;
   }
 }
 

@@ -237,7 +237,7 @@ export default function ForgotPasswordForm({ onBackToSignIn, csrfToken: initialC
       {step === 'code' && (
         <>
           <div className="auth-success" role="status">
-            A reset code has been sent to {email.trim()}. It expires in 15 minutes.
+             If an account exists for {email.trim()}, a reset code may arrive by email. Codes expire in 15 minutes. If you do not receive one, check the address or try again later.
           </div>
 
           <div className="sc-input-group">

@@ -109,7 +109,7 @@ export default function OnboardingStep1() {
             <div className="onboarding-pillar-content">
               <h2 className="onboarding-pillar-title">Offline Emergency ID</h2>
               <p className="onboarding-pillar-desc">
-                Instant access to medical info and contacts—even with zero network.
+                 Access medical information and contacts from this device when offline setup has been completed.
               </p>
             </div>
           </div>
@@ -119,7 +119,7 @@ export default function OnboardingStep1() {
             <div className="onboarding-pillar-content">
               <h2 className="onboarding-pillar-title">Connected Care</h2>
               <p className="onboarding-pillar-desc">
-                Keep family, caregivers, and doctors seamlessly synced.
+                 Share information with family, caregivers, and doctors when the required links and connection are available.
               </p>
             </div>
           </div>

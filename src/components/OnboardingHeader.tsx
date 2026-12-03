@@ -32,7 +32,7 @@ export default function OnboardingHeader() {
   return (
     <nav className="onboarding-header" aria-label="Onboarding header options">
       <div style={{ color: 'var(--color-roles-on-primary)', fontWeight: 700, fontSize: '1.1rem', letterSpacing: '0.02em' }}>
-        Sickle Care+
+         SickleCare+
       </div>
       <button
         type="button"

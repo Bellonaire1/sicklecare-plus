@@ -2,7 +2,7 @@ export const EDUCATIONAL_DISCLAIMER =
   'This is educational information, not medical advice. Contact your care team for guidance specific to you.';
 
 export const EMERGENCY_DISCLAIMER =
-  'Sickle Care+ is not a replacement for emergency medical services. If this is an emergency, get help right away.';
+  'SickleCare+ is not a replacement for emergency medical services. If this is an emergency, get help right away.';
 
 /**
  * System-level guardrails for any hosted LLM backend (PRD Section 22, 44).

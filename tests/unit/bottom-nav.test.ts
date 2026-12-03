@@ -32,25 +32,34 @@ describe('BottomNav Component', () => {
     vi.clearAllMocks();
   });
 
-  it('renders all 5 required navigation items for WARRIOR role', async () => {
+  it('renders the four primary navigation items for WARRIOR role', async () => {
     await act(async () => {
       root.render(React.createElement(BottomNav, { role: 'WARRIOR' }));
     });
 
     const links = Array.from(container.querySelectorAll('a.nav-item'));
-    expect(links).toHaveLength(5);
+    expect(links).toHaveLength(4);
 
     const labels = links.map((l) => l.querySelector('.nav-item-label')?.textContent?.trim());
-    expect(labels).toEqual(['Home', 'Meds', 'Log', 'AI Chat', 'Profile']);
+    expect(labels).toEqual(['Home', 'Log', 'Meds', 'AI Chat']);
 
     const hrefs = links.map((l) => l.getAttribute('href'));
     expect(hrefs).toEqual([
       '/dashboard',
-      '/dashboard/medications',
       '/dashboard/log',
+      '/dashboard/medications',
       '/dashboard/chat',
-      '/dashboard/profile',
     ]);
+    expect(labels).not.toContain('Profile');
+  });
+
+  it('keeps Profile out of the dock so it can remain a header action', async () => {
+    await act(async () => {
+      root.render(React.createElement(BottomNav, { role: 'WARRIOR' }));
+    });
+
+    expect(container.querySelector('a[href="/dashboard/profile"]')).toBeNull();
+    expect(container.querySelectorAll('a.nav-item')).toHaveLength(4);
   });
 
   it('renders only permitted destinations for CAREGIVER role (no Meds or Log)', async () => {
@@ -59,10 +68,10 @@ describe('BottomNav Component', () => {
     });
 
     const links = Array.from(container.querySelectorAll('a.nav-item'));
-    expect(links).toHaveLength(3);
+    expect(links).toHaveLength(2);
 
     const labels = links.map((l) => l.querySelector('.nav-item-label')?.textContent?.trim());
-    expect(labels).toEqual(['Home', 'AI Chat', 'Profile']);
+    expect(labels).toEqual(['Home', 'AI Chat']);
     expect(labels).not.toContain('Meds');
     expect(labels).not.toContain('Log');
   });
@@ -73,10 +82,10 @@ describe('BottomNav Component', () => {
     });
 
     const links = Array.from(container.querySelectorAll('a.nav-item'));
-    expect(links).toHaveLength(3);
+    expect(links).toHaveLength(2);
 
     const labels = links.map((l) => l.querySelector('.nav-item-label')?.textContent?.trim());
-    expect(labels).toEqual(['Home', 'AI Chat', 'Profile']);
+    expect(labels).toEqual(['Home', 'AI Chat']);
     expect(labels).not.toContain('Meds');
     expect(labels).not.toContain('Log');
   });

@@ -24,6 +24,14 @@ import '../screens.css';
 
 const MEDICATION_POST_TIMEOUT_MS = 8000;
 
+function MedicationIcon({ type }: { type: 'clock' | 'bell' | 'alert' | 'info' }): React.JSX.Element {
+  const common = { width: 18, height: 18, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.9, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const, 'aria-hidden': true };
+  if (type === 'clock') return <svg {...common}><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>;
+  if (type === 'bell') return <svg {...common}><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9ZM10 21h4" /></svg>;
+  if (type === 'info') return <svg {...common}><circle cx="12" cy="12" r="9" /><path d="M12 10v6M12 7h.01" /></svg>;
+  return <svg {...common}><path d="m12 3 9 17H3L12 3Z" /><path d="M12 9v5M12 17h.01" /></svg>;
+}
+
 function isTimeoutError(err: unknown): boolean {
   return (
     (err instanceof DOMException && err.name === 'AbortError') ||
@@ -543,7 +551,7 @@ export default function MedicationsPage(): React.JSX.Element {
 
       setBackgroundSubscribed(true);
       setPreferencesEnabled(true);
-      showNotice('success', 'Background reminders enabled! You will receive scheduled dose notifications.');
+      showNotice('success', 'Background reminder requests are enabled. Delivery depends on network availability, browser support, and background processing.');
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : 'Failed to enable background reminders';
       showNotice('error', msg);
@@ -946,7 +954,7 @@ export default function MedicationsPage(): React.JSX.Element {
       {dueDosesCount > 0 && (
         <div className="meds-reminder-banner meds-reminder-banner--due" role="alert" aria-live="polite">
           <h2 className="meds-reminder-title">
-            <span aria-hidden="true">⏰</span> {dueDosesCount} Medication {dueDosesCount === 1 ? 'Dose is' : 'Doses are'} Due Today
+            <MedicationIcon type="clock" /> {dueDosesCount} Medication {dueDosesCount === 1 ? 'Dose is' : 'Doses are'} Due Today
           </h2>
           <p className="meds-reminder-desc">
             You have doses scheduled for today that have not yet been recorded. Please review today&apos;s schedule below.
@@ -959,10 +967,10 @@ export default function MedicationsPage(): React.JSX.Element {
         <summary>Reminder delivery settings <span>Review alerts and notifications</span></summary>
         <div className="meds-reminder-banner meds-reminder-banner--delivery" role="region" aria-label="Reminder Delivery Status">
         <h3 className="meds-reminder-title">
-          <span aria-hidden="true">🔔</span> In-App Reminder Status &amp; Background Alerts
+          <MedicationIcon type="bell" /> In-App Reminder Status &amp; Background Alerts
         </h3>
         <p className="meds-reminder-desc">
-          Due dose alerts are surfaced inside Sickle Care+ while your application is active. Background push notifications to a locked or closed device depend on network availability and browser background processing, and cannot guarantee delivery.
+          Due dose alerts are surfaced inside SickleCare+ while your application is active. Background push notifications to a locked or closed device depend on network availability, browser support, and background processing, so delivery is not guaranteed.
         </p>
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginTop: '8px' }}>
@@ -1171,17 +1179,17 @@ export default function MedicationsPage(): React.JSX.Element {
                     </span>
                     {dose.status === 'NEEDS_ATTENTION' && (
                       <span className="med-conflict-alert" role="alert">
-                        ⚠️ {dose.attentionReason || 'Could not sync automatically. Your local dose log is preserved — check your sign-in or details and retry.'}
+                        <MedicationIcon type="alert" /> {dose.attentionReason || 'Could not sync automatically. Your local dose log is preserved — check your sign-in or details and retry.'}
                       </span>
                     )}
                     {dose.status === 'UNKNOWN_OUTCOME' && (
                       <span className="med-conflict-alert" role="status">
-                        ⏱️ Delivery outcome could not be confirmed. Check Activity History or retry safely without duplicating.
+                        <MedicationIcon type="clock" /> Delivery outcome could not be confirmed. Check Activity History or retry safely without duplicating.
                       </span>
                     )}
                     {dose.needsReview && (
                       <span className="med-conflict-alert" role="alert">
-                        ⚠️ Review heuristic: divergent dose statuses recorded within 15 minutes — review recommended
+                        <MedicationIcon type="alert" /> Review heuristic: divergent dose statuses recorded within 15 minutes — review recommended
                       </span>
                     )}
                   </div>
@@ -1409,7 +1417,7 @@ export default function MedicationsPage(): React.JSX.Element {
 
             <div className="status-banner status-banner--info" style={{ margin: '0' }}>
               <p style={{ margin: 0, fontSize: '13px' }}>
-                ℹ️ <strong>Safety Notice:</strong> Sickle Care+ never prescribes, calculates, or changes medication dosages. All changes must be explicitly entered by you.
+                <MedicationIcon type="info" /> <strong>Safety Notice:</strong> SickleCare+ never prescribes, calculates, or changes medication dosages. All changes must be explicitly entered by you.
               </p>
             </div>
 

@@ -192,7 +192,7 @@ describe('PWA Foundation, Manifest, and Offline Shell Tests (Prompt 03J / 03J.1 
       expect(fallbackHtml).toContain('Health Logging (Open Tabs Only)');
       expect(fallbackHtml).toContain('Emergency Medical ID (Identity-Locked)');
       expect(fallbackHtml).toContain('remains locked on cold offline start');
-      expect(fallbackHtml).toContain('Sickle Care+ does not provide automatic emergency dispatch');
+       expect(fallbackHtml).toContain('SickleCare+ does not provide automatic emergency dispatch');
     });
 
     it('handles navigation requests via network-first returning standalone fallback on failure without caching navigation responses', () => {

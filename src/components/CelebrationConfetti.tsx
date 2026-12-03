@@ -182,7 +182,7 @@ export default function CelebrationConfetti() {
           🎉
         </span>
         <div>
-          <h3 style={{ margin: 0, fontSize: '1.1rem', fontWeight: 700 }}>Welcome to Sickle Care+!</h3>
+          <h3 style={{ margin: 0, fontSize: '1.1rem', fontWeight: 700 }}>Welcome to SickleCare+!</h3>
           <p style={{ margin: 0, fontSize: '0.9rem', color: 'var(--color-roles-on-surface-variant)' }}>
             Your account is set up and ready to go.
           </p>

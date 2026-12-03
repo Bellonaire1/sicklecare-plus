@@ -103,7 +103,7 @@ export default function OnboardingStep2() {
               {/* Was "Immutable Event Logs" — replaced with patient-friendly language (H2 fix) */}
               <h2 className="onboarding-pillar-title">Permanent Health Records</h2>
               <p className="onboarding-pillar-desc">
-                Your medical history is tamper-proof and always accurate for your hematologist.
+                Your entries are retained as a record for review with your hematologist; keep them accurate and discuss medical decisions with your care team.
               </p>
             </div>
           </div>

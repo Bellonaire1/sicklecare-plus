@@ -100,7 +100,7 @@ const STANDALONE_FALLBACK_HTML = `<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <title>Offline | Sickle Care+</title>
+    <title>Offline | SickleCare+</title>
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
   <meta http-equiv="Pragma" content="no-cache">
@@ -179,7 +179,7 @@ const STANDALONE_FALLBACK_HTML = `<!DOCTYPE html>
   <main class="card" role="main" aria-label="Offline Mode">
     <div class="icon" aria-hidden="true">📵</div>
     <h1>You're Currently Offline</h1>
-    <p class="desc">Sickle Care+ detected no internet connection. To protect your data and privacy, new screens cannot be opened until your connection is restored.</p>
+    <p class="desc">SickleCare+ detected no internet connection. To protect your data and privacy, new screens cannot be opened until your connection is restored.</p>
     <div class="features" aria-label="Offline Feature Availability">
       <div class="feature-item">
         <span class="feature-icon" aria-hidden="true">📝</span>
@@ -208,7 +208,7 @@ const STANDALONE_FALLBACK_HTML = `<!DOCTYPE html>
       <button type="button" id="retry-btn" class="btn btn-primary" onclick="verifyAndRecover(true)">Retry Connection</button>
       <button type="button" id="back-btn" class="btn btn-outline" onclick="handleGoBack()">Return to Previous Screen</button>
     </div>
-    <p class="disclaimer">Notice: Emergency Medical ID is not accessible from a locked phone. Sickle Care+ does not provide automatic emergency dispatch or ambulance services.</p>
+    <p class="disclaimer">Notice: Emergency Medical ID is not accessible from a locked phone. SickleCare+ does not provide automatic emergency dispatch or ambulance services.</p>
   </main>
   <script>
     (function() {

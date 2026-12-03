@@ -10,6 +10,18 @@ import { DM_Sans } from 'next/font/google';
 import ServiceWorkerRegister from '@/components/ServiceWorkerRegister';
 import { ThemeInitializer } from '@/components/ThemePreferences';
 
+const themeBootstrap = `(() => {
+  try {
+    const key = 'sicklecare:appearance';
+    const preference = localStorage.getItem(key) === 'dark' || localStorage.getItem(key) === 'light'
+      ? localStorage.getItem(key)
+      : 'system';
+    const dark = preference === 'dark' || (preference === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
+    document.documentElement.setAttribute('data-sc-theme', preference);
+    document.documentElement.setAttribute('data-sc-effective', dark ? 'dark' : 'light');
+  } catch {}
+})();`;
+
 const dmSans = DM_Sans({
   subsets: ['latin'],
   display: 'swap',
@@ -58,6 +70,9 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en" className={`${dmSans.variable} sc-premium`}>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeBootstrap }} />
+      </head>
       <body>
         <ThemeInitializer />
         <ServiceWorkerRegister />

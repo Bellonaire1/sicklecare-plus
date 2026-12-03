@@ -61,14 +61,15 @@ export async function POST(req: Request) {
 
       const sent = await sendPasswordResetEmail(user.email, resetCode);
       if (!sent) {
-        return NextResponse.json(
-          { code: 'EMAIL_SEND_FAILED', message: 'We could not send the reset email right now. Please try again in a moment.' },
-          { status: 502 }
-        );
+        // Keep the response indistinguishable from an unknown account. This
+        // prevents delivery failures from becoming an account-enumeration oracle.
+        return NextResponse.json({
+          message: 'If an account exists for that email, a reset code may be sent. If you do not receive one, try again later.',
+        }, { status: 202 });
       }
     }
 
-    return NextResponse.json({ message: 'If an account exists for that email, a password reset code is on its way.' });
+    return NextResponse.json({ message: 'If an account exists for that email, a reset code may be sent. If you do not receive one, try again later.' });
   } catch (error) {
     console.error(error);
     return NextResponse.json({ code: 'INTERNAL_ERROR', message: 'An internal error occurred' }, { status: 500 });

@@ -113,7 +113,7 @@ export default function OfflinePage(): React.JSX.Element {
           </h1>
 
           <p className="offline-desc" data-testid="offline-desc">
-            Sickle Care+ detected no internet connection. To protect your data and privacy, new screens cannot be
+             SickleCare+ detected no internet connection. To protect your data and privacy, new screens cannot be
             opened until your connection is restored.
           </p>
 
@@ -195,8 +195,8 @@ export default function OfflinePage(): React.JSX.Element {
           </div>
 
           <p className="offline-disclaimer" data-testid="offline-disclaimer">
-            Notice: Emergency Medical ID is not accessible from a locked phone. Sickle Care+ does not provide automatic
-            emergency dispatch or ambulance services.
+             Notice: Emergency Medical ID is not accessible from a locked phone. SickleCare+ does not provide automatic
+             emergency dispatch or ambulance services.
           </p>
         </article>
       </main>

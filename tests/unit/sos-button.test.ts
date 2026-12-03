@@ -46,6 +46,8 @@ describe('SosButton Component (Phase 1 Emergency Assistance)', () => {
     const btn = container.querySelector('.sos-button') as HTMLButtonElement;
     expect(btn).not.toBeNull();
     expect(btn.getAttribute('aria-label')).toBe('Open Emergency Assistance Options');
+    expect(btn.classList.contains('sos-button')).toBe(true);
+    expect(btn.textContent).toContain('SOS');
     expect(btn.getAttribute('aria-haspopup')).toBe('dialog');
     expect(btn.getAttribute('aria-expanded')).toBe('false');
 
@@ -86,7 +88,7 @@ describe('SosButton Component (Phase 1 Emergency Assistance)', () => {
 
     // Dialog must clearly state no automated alert was sent
     expect(container.textContent).toContain('No automated alert was sent');
-    expect(container.textContent).toContain('Sickle Care+ does not automatically dial numbers or dispatch emergency services');
+    expect(container.textContent).toContain('SickleCare+ does not automatically dial numbers or dispatch emergency services');
   });
 
   it('fetches and displays saved contacts with user-initiated tel: links and never auto-dials', async () => {

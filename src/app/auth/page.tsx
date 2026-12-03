@@ -396,9 +396,17 @@ function AuthFormContent() {
         body: JSON.stringify({ email, password, name, firstName, middleName, lastName, role, dateOfBirth }),
       });
 
-      if (res.ok) {
-        /* Send all newly created accounts through the 3-step onboarding flow */
-        router.push('/onboarding/step-1');
+       if (res.ok) {
+         const data = await res.json();
+         if (data.verificationEmailSent === false) {
+           try {
+             sessionStorage.setItem('sc_verification_delivery_warning', '1');
+           } catch {
+             // The API response remains truthful even when browser storage is unavailable.
+           }
+         }
+         /* Send all newly created accounts through the 3-step onboarding flow */
+         router.push('/onboarding/step-1');
       } else {
         const data = await res.json();
         setError(data.message || 'Registration failed');

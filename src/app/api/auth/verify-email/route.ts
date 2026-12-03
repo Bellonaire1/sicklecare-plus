@@ -66,7 +66,7 @@ export async function POST(req: Request) {
       return NextResponse.json(
         {
           code: 'INVALID_CODE',
-          message: `That code does not match the code on file for ${user.email}. Open the most recent email from Sickle Care+ sent to this exact address (subject: "Verify Your Email — Sickle Care+") and use its code, or request a new one.`,
+          message: `That code does not match the code on file for ${user.email}. Open the most recent email from SickleCare+ sent to this exact address (subject: "Verify Your Email — SickleCare+") and use its code, or request a new one.`,
           field: 'code',
         },
         { status: 400 }

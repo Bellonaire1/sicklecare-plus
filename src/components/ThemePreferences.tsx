@@ -64,7 +64,7 @@ function subscribeThemePreference(onChange: () => void): () => void {
   };
 }
 
-export default function ThemePreferences() {
+export default function ThemePreferences({ variant = 'profile' }: { variant?: 'profile' | 'compact' }) {
   const preference = useSyncExternalStore<ThemePreference>(
     subscribeThemePreference,
     resolvePreference,
@@ -81,22 +81,30 @@ export default function ThemePreferences() {
     window.dispatchEvent(new Event('sicklecare:appearance-updated'));
   };
 
+  const compact = variant === 'compact';
+
   return (
-    <section className="sc-theme-preference" aria-labelledby="sc-theme-heading">
-      <div>
+    <section
+      className={`sc-theme-preference${compact ? ' sc-theme-preference--compact' : ''}`}
+      aria-label={compact ? 'Appearance' : undefined}
+      aria-labelledby={compact ? undefined : 'sc-theme-heading'}
+    >
+      {!compact && <div>
         <h2 id="sc-theme-heading">Appearance</h2>
         <p>Choose how SickleCare+ looks on this device.</p>
-      </div>
-      <label htmlFor="sc-theme-select">Theme</label>
+      </div>}
+      <label htmlFor={compact ? 'sc-theme-select-compact' : 'sc-theme-select'}>
+        {compact ? 'Appearance' : 'Theme'}
+      </label>
       <select
-        id="sc-theme-select"
+        id={compact ? 'sc-theme-select-compact' : 'sc-theme-select'}
         aria-label="Appearance theme"
         value={preference}
         onChange={(event) => update(event.target.value as ThemePreference)}
       >
-        <option value="system">System default</option>
-        <option value="light">Light mode</option>
-        <option value="dark">Dark mode</option>
+        <option value="system">System</option>
+        <option value="light">Light</option>
+        <option value="dark">Dark</option>
       </select>
     </section>
   );

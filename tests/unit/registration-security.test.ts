@@ -45,8 +45,8 @@ const createMock = prisma.user.create as unknown as ReturnType<typeof vi.fn>;
 const findUniqueMock = prisma.user.findUnique as unknown as ReturnType<typeof vi.fn>;
 
 vi.mock('@/lib/notifications/email', () => ({
-  sendWelcomeEmail: vi.fn().mockResolvedValue(undefined),
-  sendVerificationEmail: vi.fn().mockResolvedValue(undefined),
+  sendWelcomeEmail: vi.fn().mockResolvedValue(true),
+  sendVerificationEmail: vi.fn().mockResolvedValue(true),
 }));
 
 function p2002Error(): Prisma.PrismaClientKnownRequestError {
@@ -152,6 +152,26 @@ describe('Registration Security Gate & Duplicate Account Contract (Route Level)'
     const decrypted = await decrypt(sessionCookie!.value);
     expect(decrypted?.userId).toBe('usr_new_2');
     expect(decrypted?.role).toBe('WARRIOR');
+  });
+
+  it('reports account creation separately when verification email delivery fails', async () => {
+    createMock.mockResolvedValueOnce({
+      id: 'usr_mail_failed',
+      email: 'newuser@example.com',
+      name: 'New Warrior',
+      role: 'WARRIOR',
+      emailVerified: false,
+    });
+    (sendVerificationEmail as unknown as ReturnType<typeof vi.fn>).mockResolvedValueOnce(false);
+
+    const res = await registerHandler(makeRegisterRequest(validRegistrationPayload, validCsrf.token, validCsrf.cookieValue));
+    const data = await res.json();
+
+    expect(res.status).toBe(201);
+    expect(data.accountCreated).toBe(true);
+    expect(data.verificationEmailSent).toBe(false);
+    expect(data.message).toContain('Account created');
+    expect(cookieJar.get('session')).toBeDefined();
   });
 
   it('3. Existing email + incorrect password: NO session and returns 409 Conflict', async () => {

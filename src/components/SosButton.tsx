@@ -319,7 +319,7 @@ export default function SosButton({ verifiedUserId }: SosButtonProps): React.JSX
             <div className="sos-alert-banner" role="alert">
               <p className="sos-alert-headline">No automated alert was sent.</p>
               <p className="sos-alert-body">
-                Sickle Care+ does not automatically dial numbers or dispatch emergency services.
+                SickleCare+ does not automatically dial numbers or dispatch emergency services.
                 If you are in immediate life-threatening danger, proceed to the nearest hospital
                 or contact local emergency services immediately.
               </p>
@@ -335,7 +335,7 @@ export default function SosButton({ verifiedUserId }: SosButtonProps): React.JSX
               >
                 Call 112
               </a>
-              <p className="sos-nigeria-hint">Tap to place a call. Sickle Care+ will not call automatically.</p>
+              <p className="sos-nigeria-hint">Tap to place a call. SickleCare+ will not call automatically.</p>
             </div>
 
             <div className="sos-contacts-section">

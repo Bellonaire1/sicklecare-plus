@@ -123,17 +123,51 @@ html.sc-premium .sc-theme-preference select {
   font: inherit;
   color-scheme: inherit;
 }
+html.sc-premium .sc-theme-preference--compact {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+}
+html.sc-premium .sc-theme-preference--compact label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+html.sc-premium .sc-theme-preference--compact select {
+  width: auto;
+  min-width: 92px;
+  min-height: 44px;
+  padding: 8px 28px 8px 10px;
+  border-radius: 10px;
+  background: var(--sc-white);
+}
 /* Dark mode is a navy-anchored clinical variation, not neon-on-black. */
 html.sc-premium[data-sc-effective='dark'] {
   color-scheme: dark;
   --sc-ink: #EDF4FB;
   --sc-navy: #16365F;
+  --sc-primary: #5EC8BD;
+  --sc-hover: #6FD6CA;
+  --sc-pressed: #49B8AD;
   --sc-canvas: #0D1B2B;
   --sc-white: #15283C;
+  --sc-elevated: #1D3550;
   --sc-text-2: #CBD9E8;
   --sc-muted: #AEC3D8;
   --sc-border: #3B5268;
   --sc-control: #9CB1C7;
+  --sc-focus: #FFD166;
   --sc-teal-tint: #1E403F;
   --sc-warning: #42331C;
   --sc-warning-text: #FFE4AE;
@@ -141,8 +175,11 @@ html.sc-premium[data-sc-effective='dark'] {
   --sc-success-text: #BBEAD2;
   --sc-severe: #48231F;
   --sc-severe-text: #FFE1DA;
-  --color-roles-primary: #0F766E;
-  --color-roles-on-primary: #FFFFFF;
+  --sc-emergency: #D92D20;
+  --sc-emergency-hover: #B42318;
+  --sc-emergency-text: #FF8A7A;
+  --color-roles-primary: #5EC8BD;
+  --color-roles-on-primary: #06201E;
   --color-roles-primary-container: #1E403F;
   --color-roles-on-primary-container: #E6F9F5;
   --color-roles-secondary: #A8BEDD;
@@ -182,6 +219,33 @@ html.sc-premium[data-sc-effective='dark'] .sc-landing {
   color: var(--sc-ink);
 }
 html.sc-premium[data-sc-effective='dark'] :is(
+  .sc-btn--primary, .sc-landing__button--primary, .sc-landing__header-cta,
+  .auth-submit-btn, .meds-permission-btn, .log-tab-btn--active,
+  .body-pain-map__view--active, .body-pain-map__region-control--selected
+) {
+  background: var(--sc-primary);
+  border-color: var(--sc-primary);
+  color: #06201E;
+}
+html.sc-premium[data-sc-effective='dark'] :is(
+  .sc-btn--primary:hover:not(:disabled), .sc-landing__button--primary:hover,
+  .sc-landing__header-cta:hover, .auth-submit-btn:hover:not(:disabled),
+  .meds-permission-btn:hover:not(:disabled), .log-tab-btn--active:hover
+) {
+  background: #7DD8CE;
+  border-color: #7DD8CE;
+  color: #06201E;
+}
+html.sc-premium[data-sc-effective='dark'] :is(
+  .sc-landing__nav a, .sc-landing__sign-in, .sc-landing__section-eyebrow,
+  .sc-landing__preview-kicker, .sc-landing__preview-pill,
+  .sc-landing__feature-icon, .sc-landing__preview-icon,
+  .dashboard-care-start .dashboard-eyebrow, .med-btn-sm:not(.med-btn-sm--danger)
+) { color: #6FD6CA; }
+html.sc-premium[data-sc-effective='dark'] :is(button, a, input, select, textarea, summary):focus-visible {
+  outline-color: #FFD166;
+}
+html.sc-premium[data-sc-effective='dark'] :is(
   .sc-card, .medical-id-card, .med-card,
   .dashboard-action-card, .dashboard-tool-card, .log-item,
   .dashboard-care-start, .dashboard-verification-disclosure,
@@ -214,6 +278,7 @@ html.sc-premium[data-sc-effective='dark'] :is(
   .sc-landing__closing p:last-child, .profile-row-label,
   .sc-landing__preview-row small
 ) { color: var(--sc-text-2); }
+html.sc-premium[data-sc-effective='dark'] .sc-landing__footer { background: var(--sc-white); color: var(--sc-text-2); }
 html.sc-premium[data-sc-effective='dark'] :is(.sc-input, .auth-page .sc-input, .sc-theme-preference select) {
   background: var(--sc-white);
   color: var(--sc-ink);
@@ -236,9 +301,9 @@ html.sc-premium[data-sc-effective='dark'] .sc-landing__hero { background: #0A1F3
 html.sc-premium[data-sc-effective='dark'] .sc-landing__safety { background: var(--sc-teal-tint); }
 html.sc-premium[data-sc-effective='dark'] .sc-landing__safety p { color: var(--sc-ink); }
 html.sc-premium[data-sc-effective='dark'] .bottom-nav .nav-item { color: var(--sc-text-2); }
-html.sc-premium[data-sc-effective='dark'] .bottom-nav .nav-item--active { color: #77D6CA; }
-html.sc-premium[data-sc-effective='dark'] .bottom-nav .nav-item--active .nav-item-label { color: #77D6CA; }
-html.sc-premium[data-sc-effective='dark'] .bottom-nav .nav-item--active .nav-item-indicator { background: var(--sc-teal-tint); color: #77D6CA; }
+html.sc-premium[data-sc-effective='dark'] .bottom-nav .nav-item--active { background: #16365F; color: #FFFFFF; }
+html.sc-premium[data-sc-effective='dark'] .bottom-nav .nav-item--active .nav-item-label { color: #FFFFFF; }
+html.sc-premium[data-sc-effective='dark'] .bottom-nav .nav-item--active .nav-item-indicator { background: transparent; color: #FFFFFF; }
 html.sc-premium[data-sc-effective='dark'] .chat-bubble--user { background: var(--sc-navy); color: #FFFFFF; }
 html.sc-premium[data-sc-effective='dark'] .pain-score-choice--selected { background: #16365F; color: #FFFFFF; border-color: #77D6CA; }
 html.sc-premium[data-sc-effective='dark'] .body-pain-map__illustration-wrap { background: #203449; border-color: var(--sc-border); }
@@ -253,9 +318,19 @@ html.sc-premium[data-sc-effective='dark'] .sos-contact-card {
 html.sc-premium[data-sc-effective='dark'] .sos-nigeria-section { background: #1A3045; border-color: var(--sc-border); }
 html.sc-premium[data-sc-effective='dark'] .sos-nigeria-hint { color: var(--sc-text-2); }
 html.sc-premium[data-sc-effective='dark'] .sos-section-title { color: var(--sc-ink); }
+html.sc-premium[data-sc-effective='dark'] .sos-modal-title { color: var(--sc-emergency-text); }
+html.sc-premium[data-sc-effective='dark'] .sos-button:focus-visible { outline-color: #FFD166; }
+html.sc-premium[data-sc-effective='dark'] .meds-reminder-banner--due {
+  background: #40301E;
+  border-color: #8B7046;
+  color: #FFE2AB;
+}
 @media (max-width: 370px) {
   html.sc-premium .dashboard-bottom-dock { gap: 2px; padding-inline: 4px; }
   html.sc-premium .dashboard-bottom-dock > .sos-button { flex-basis: 52px; width: 52px; height: 52px; min-width: 52px; min-height: 52px; }
+}
+@media (max-width: 520px) {
+  html.sc-premium .sc-theme-preference--compact select { min-width: 82px; }
 }
 @media (prefers-reduced-motion: reduce) {
   html.sc-premium .dashboard-bottom-dock * { transition: none !important; }

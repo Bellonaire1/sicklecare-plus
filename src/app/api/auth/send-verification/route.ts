@@ -38,7 +38,7 @@ export async function POST() {
     const sent = await sendVerificationEmail(user.email, verificationCode);
     if (!sent) {
       return NextResponse.json(
-        { code: 'EMAIL_SEND_FAILED', message: 'We could not send the verification email right now. Please try again in a moment.' },
+        { code: 'EMAIL_SEND_FAILED', message: 'We could not confirm delivery of the verification email. Please try again after email delivery is available.' },
         { status: 502 }
       );
     }

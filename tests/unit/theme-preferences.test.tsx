@@ -65,4 +65,17 @@ describe('SickleCare+ appearance preferences', () => {
     expect(window.localStorage.getItem(THEME_STORAGE_KEY)).toBe('light');
     expect(document.documentElement.getAttribute('data-sc-effective')).toBe('light');
   });
+
+  it('provides the same persisted choices in the compact public control', async () => {
+    await act(async () => root.render(<ThemePreferences variant="compact" />));
+    const select = container.querySelector('#sc-theme-select-compact') as HTMLSelectElement;
+    expect(select).not.toBeNull();
+    expect(Array.from(select.options).map((option) => option.value)).toEqual(['system', 'light', 'dark']);
+    await act(async () => {
+      select.value = 'dark';
+      select.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+    expect(window.localStorage.getItem(THEME_STORAGE_KEY)).toBe('dark');
+    expect(document.documentElement.getAttribute('data-sc-effective')).toBe('dark');
+  });
 });

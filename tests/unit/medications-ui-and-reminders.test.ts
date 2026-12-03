@@ -124,7 +124,7 @@ describe('Medications UI, In-App Reminders & Export/Erasure Safety', () => {
       addTabBtn?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
     });
 
-    expect(container.textContent).toContain('Sickle Care+ never prescribes, calculates, or changes medication dosages');
+     expect(container.textContent).toContain('SickleCare+ never prescribes, calculates, or changes medication dosages');
   });
 
   it('displays honest in-app reminder disclosure explaining background push limitations', async () => {
@@ -143,7 +143,7 @@ describe('Medications UI, In-App Reminders & Export/Erasure Safety', () => {
 
     expect(container.textContent).toContain('In-App Reminder Status');
     expect(container.textContent).toContain(
-      'Due dose alerts are surfaced inside Sickle Care+ while your application is active. Background push notifications to a locked or closed device depend on network availability and browser background processing, and cannot guarantee delivery.',
+       'Due dose alerts are surfaced inside SickleCare+ while your application is active. Background push notifications to a locked or closed device depend on network availability, browser support, and background processing, so delivery is not guaranteed.',
     );
   });
 

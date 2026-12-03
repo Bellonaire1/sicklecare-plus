@@ -24,8 +24,8 @@ export function EmailVerificationCard({ userEmail, onVerified, onDismiss }: Emai
   // (sent at registration or via resend) is usable for 60 seconds. Once it lapses,
   // the only action is to request a new code.
   const [countdown, setCountdown] = useState(RESEND_COOLDOWN_SECONDS);
-  // The snackbar appears as soon as the form does, since a code was just sent.
-  const [snackbar, setSnackbar] = useState<string | null>('Verification Code Sent! Check Email');
+  // Do not show a success banner until an actual send or resend succeeds.
+  const [snackbar, setSnackbar] = useState<string | null>(null);
   const snackbarTimerRef = useRef<number | null>(null);
 
   useEffect(() => {
@@ -178,7 +178,7 @@ export function EmailVerificationCard({ userEmail, onVerified, onDismiss }: Emai
               Verify Your Email Address
             </h2>
             <p className="text-body" style={{ margin: 0, color: 'inherit', opacity: 0.9 }}>
-              We sent a verification code to {userEmail ? <strong>{userEmail}</strong> : 'your email address'}. Use the latest email. The code is valid for 15 minutes. You can request another code after the resend timer ends.
+              Check {userEmail ? <strong>{userEmail}</strong> : 'your email address'} for the latest verification code if delivery was confirmed. Codes are valid for 15 minutes. You can request another code after the resend timer ends.
             </p>
           </div>
 

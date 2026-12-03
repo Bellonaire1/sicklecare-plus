@@ -39,10 +39,24 @@ function EmailVerificationBlock({ user, onVerified }: { user: UserData; onVerifi
       return false;
     }
   });
+  const [deliveryWarning] = useState(() => {
+    if (typeof window === 'undefined') return false;
+    try {
+      return sessionStorage.getItem('sc_verification_delivery_warning') === '1';
+    } catch {
+      return false;
+    }
+  });
 
   if (user.emailVerified === false && !dismissed) {
     return (
-      <details className="dashboard-verification-disclosure">
+      <>
+        {deliveryWarning && (
+          <div className="status-banner status-banner--error" role="alert">
+            Your account was created, but delivery of the verification email was not confirmed. Request a new code below after email delivery is available.
+          </div>
+        )}
+        <details className="dashboard-verification-disclosure">
         <summary>Verify your email <span>Open verification form</span></summary>
         <EmailVerificationCard
           userEmail={user.email}
@@ -56,7 +70,8 @@ function EmailVerificationBlock({ user, onVerified }: { user: UserData; onVerifi
             setDismissed(true);
           }}
         />
-      </details>
+        </details>
+      </>
     );
   }
   return null;
