@@ -79,6 +79,14 @@ function roleLabel(role: string): string {
   return role;
 }
 
+function ProfileSectionIcon({ type }: { type: 'account' | 'medical' | 'offline' | 'privacy' }): React.JSX.Element {
+  const shared = { viewBox: '0 0 24 24', 'aria-hidden': true, focusable: false };
+  if (type === 'medical') return <svg {...shared}><path d="M7 3h10v18H7z" /><path d="M9 7h6M9 11h6M9 15h3" /></svg>;
+  if (type === 'offline') return <svg {...shared}><path d="M5 18a7 7 0 0 1 14 0" /><path d="M12 4v10M9 11l3 3 3-3" /></svg>;
+  if (type === 'privacy') return <svg {...shared}><path d="M12 3 5 6v5c0 4.5 3 7.8 7 10 4-2.2 7-5.5 7-10V6l-7-3Z" /><path d="M9 12h6M12 9v6" /></svg>;
+  return <svg {...shared}><circle cx="12" cy="8" r="3" /><path d="M5 20c.7-3.2 3.1-5 7-5s6.3 1.8 7 5" /></svg>;
+}
+
 export default function ProfilePage() {
   const router = useRouter();
   const [profile, setProfile] = useState<MeResponse | null>(null);
@@ -411,7 +419,7 @@ export default function ProfilePage() {
       )}
 
       <div className="sc-card">
-        <h2 className="sc-card-title">Account</h2>
+         <h2 className="sc-card-title profile-section-heading"><ProfileSectionIcon type="account" />Account</h2>
         <div className="profile-row">
           <span className="profile-row-label">Name</span>
           <span className="profile-row-value">{profile.name}</span>
@@ -440,7 +448,7 @@ export default function ProfilePage() {
               margin: 'var(--spacing-collection-large-spacing) 0 var(--spacing-collection-small-spacing) 0',
             }}
           >
-            <h2 className="profile-section-title" style={{ margin: 0 }}>Emergency Medical ID</h2>
+             <h2 className="profile-section-title profile-section-heading" style={{ margin: 0 }}><ProfileSectionIcon type="medical" />Emergency Medical ID</h2>
             {!isEditingMedicalId && (
               <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
                 <Link
@@ -557,7 +565,7 @@ export default function ProfilePage() {
           />
 
           <div className="sc-card" style={{ marginTop: 'var(--spacing-collection-large-spacing)' }}>
-            <h2 className="profile-section-title" style={{ margin: '0 0 4px 0' }}>Offline Emergency Access</h2>
+             <h2 className="profile-section-title profile-section-heading" style={{ margin: '0 0 4px 0' }}><ProfileSectionIcon type="offline" />Offline Emergency Access</h2>
             <p className="screen-subtitle" style={{ margin: '0 0 12px 0', fontSize: '0.875rem' }}>
               Keep a local copy of your Emergency Medical ID on this device so it can be viewed during a network outage.
             </p>
@@ -634,7 +642,7 @@ export default function ProfilePage() {
         </>
       )}
 
-      <h2 className="profile-section-title">Data &amp; Privacy</h2>
+       <h2 className="profile-section-title profile-section-heading"><ProfileSectionIcon type="privacy" />Data &amp; Privacy</h2>
       <div className="sc-card">
         <p className="screen-subtitle" style={{ marginBottom: 'var(--spacing-collection-medium-spacing)' }}>
           You own your data. Export a copy anytime, or erase your account and all associated records.

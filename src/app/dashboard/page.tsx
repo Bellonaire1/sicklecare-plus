@@ -85,6 +85,15 @@ function DashboardTopBar({ user }: { user: UserData }) {
   );
 }
 
+function CareToolIcon({ type }: { type: 'symptom' | 'hydration' | 'medication' | 'medical-id' | 'genotype' }): React.JSX.Element {
+  const shared = { viewBox: '0 0 24 24', 'aria-hidden': true, focusable: false };
+  if (type === 'hydration') return <svg {...shared}><path d="M12 3s6 6.2 6 11a6 6 0 0 1-12 0c0-4.8 6-11 6-11Z" /><path d="M9 16c.5 1.2 1.5 1.8 3 1.8" /></svg>;
+  if (type === 'medication') return <svg {...shared}><path d="m7 4 13 13a4.2 4.2 0 0 1-6 6L1 10a4.2 4.2 0 0 1 6-6Z" /><path d="m5 8 6 6" /></svg>;
+  if (type === 'medical-id') return <svg {...shared}><path d="M7 3h10v18H7z" /><path d="M9 7h6M9 11h6M9 15h3" /><path d="M9 3V2h6v1" /></svg>;
+  if (type === 'genotype') return <svg {...shared}><circle cx="7" cy="7" r="2" /><circle cx="17" cy="17" r="2" /><path d="M9 7h6a2 2 0 0 1 2 2v6M15 17H9a2 2 0 0 1-2-2V9" /></svg>;
+  return <svg {...shared}><path d="M5 4h14v16H5z" /><path d="M8 8h8M8 12h8M8 16h5" /></svg>;
+}
+
 function WarriorHome({ user, onVerified }: { user: UserData; onVerified: () => void }) {
   return (
     <div>
@@ -104,17 +113,17 @@ function WarriorHome({ user, onVerified }: { user: UserData; onVerified: () => v
       <section className="dashboard-quick-actions" aria-labelledby="quick-actions-title">
         <h2 id="quick-actions-title" className="dashboard-section-heading">Quick actions</h2>
         <div className="dashboard-action-grid">
-          <Link href="/dashboard/log?tab=symptom" className="dashboard-action-card"><strong>Log symptom</strong><span>Capture what feels different.</span></Link>
-          <Link href="/dashboard/log?tab=hydration" className="dashboard-action-card"><strong>Log hydration</strong><span>Record water or fluids.</span></Link>
+           <Link href="/dashboard/log?tab=symptom" className="dashboard-action-card dashboard-action-card--symptom"><span className="dashboard-card-icon"><CareToolIcon type="symptom" /></span><strong>Log symptom</strong><span>Capture what feels different.</span></Link>
+           <Link href="/dashboard/log?tab=hydration" className="dashboard-action-card dashboard-action-card--hydration"><span className="dashboard-card-icon"><CareToolIcon type="hydration" /></span><strong>Log hydration</strong><span>Record water or fluids.</span></Link>
         </div>
       </section>
 
       <section className="dashboard-tools" aria-labelledby="tools-title">
         <h2 id="tools-title" className="dashboard-section-heading">Care tools</h2>
         <div className="dashboard-tools-grid">
-          <Link href="/dashboard/medications" className="dashboard-tool-card"><strong>Today&apos;s medication</strong><span>View your schedule and recorded activity.</span></Link>
-          <Link href="/emergency/medical-id" className="dashboard-tool-card"><strong>Emergency Medical ID</strong><span>Keep critical information ready.</span></Link>
-          <Link href="/dashboard/genotype" className="dashboard-tool-card"><strong>Genotype calculator</strong><span>Educational information only.</span></Link>
+           <Link href="/dashboard/medications" className="dashboard-tool-card dashboard-tool-card--medication"><span className="dashboard-card-icon"><CareToolIcon type="medication" /></span><strong>Today&apos;s medication</strong><span>View your schedule and recorded activity.</span></Link>
+           <Link href="/emergency/medical-id" className="dashboard-tool-card dashboard-tool-card--medical-id"><span className="dashboard-card-icon"><CareToolIcon type="medical-id" /></span><strong>Emergency Medical ID</strong><span>Keep critical information ready.</span></Link>
+           <Link href="/dashboard/genotype" className="dashboard-tool-card dashboard-tool-card--genotype"><span className="dashboard-card-icon"><CareToolIcon type="genotype" /></span><strong>Genotype calculator</strong><span>Educational information only.</span></Link>
         </div>
       </section>
     </div>

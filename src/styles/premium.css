@@ -85,9 +85,9 @@ html.sc-premium .dashboard-action-card strong,html.sc-premium .dashboard-tool-ca
 html.sc-premium .dashboard-action-card span,html.sc-premium .dashboard-tool-card span {color:var(--sc-text-2);}
 html.sc-premium .dashboard-verification-disclosure {background:#FFFFFF;border:1px solid var(--sc-border);border-radius:12px;}
 html.sc-premium .bottom-nav {background:#FFFFFF;border-top:1px solid var(--sc-border);box-shadow:0 -2px 10px rgba(10,31,60,.03);}
-html.sc-premium .bottom-nav .nav-item--active {background:var(--sc-navy);color:#FFFFFF;}
-html.sc-premium .bottom-nav .nav-item--active .nav-item-indicator {background:transparent;color:#FFFFFF;}
-html.sc-premium .bottom-nav .nav-item--active .nav-item-label {color:#FFFFFF;}
+html.sc-premium .bottom-nav .nav-item--active {background:transparent;color:var(--sc-primary);}
+html.sc-premium .bottom-nav .nav-item--active .nav-item-indicator {background:transparent;color:var(--sc-primary);}
+html.sc-premium .bottom-nav .nav-item--active .nav-item-label {color:var(--sc-primary);font-weight:700;}
 html.sc-premium .log-tab-btn--active,html.sc-premium .body-pain-map__view--active {background:var(--sc-primary);color:#FFFFFF;border-color:var(--sc-primary);}
 html.sc-premium .pain-score-choice {background:#FFFFFF;border:1.5px solid var(--sc-control);color:var(--sc-ink);border-radius:12px;}
 html.sc-premium .pain-score-choice--selected {background:var(--sc-navy);color:#FFFFFF;border:2px solid var(--sc-navy);}
@@ -278,6 +278,21 @@ html.sc-premium .genotype-fields .sc-select-wrapper, html.sc-premium .genotype-f
 html.sc-premium .genotype-fields select { box-sizing: border-box; }
 html.sc-premium .auth-form-section { padding: 24px 20px; }
 html.sc-premium .dashboard-content { padding-inline: 16px; }
+html.sc-premium .dashboard-action-card,
+html.sc-premium .dashboard-tool-card { position: relative; overflow: hidden; padding: 16px; }
+html.sc-premium .dashboard-action-card::before,
+html.sc-premium .dashboard-tool-card::before { content: ''; position: absolute; inset: 0 auto 0 0; width: 4px; background: var(--card-accent, var(--sc-primary)); }
+html.sc-premium .dashboard-action-card--symptom { --card-accent: #587181; --card-tint: #EEF3F6; background: var(--card-tint); }
+html.sc-premium .dashboard-action-card--hydration { --card-accent: #159A9C; --card-tint: #E3F5F4; background: var(--card-tint); }
+html.sc-premium .dashboard-tool-card--medication { --card-accent: #7566A8; --card-tint: #EEEAF8; background: var(--card-tint); }
+html.sc-premium .dashboard-tool-card--medical-id { --card-accent: var(--sc-primary); --card-tint: var(--sc-teal-tint); background: var(--card-tint); }
+html.sc-premium .dashboard-tool-card--genotype { --card-accent: var(--sc-burgundy); --card-tint: #F6E8ED; background: var(--card-tint); }
+html.sc-premium .dashboard-card-icon { display: grid; place-items: center; width: 40px; height: 40px; margin-bottom: 10px; border-radius: 12px; background: var(--card-tint, var(--sc-teal-tint)); color: var(--card-accent, var(--sc-primary)); }
+html.sc-premium .dashboard-card-icon svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+html.sc-premium .profile-row { min-height: 48px; padding-block: 12px; border-bottom: 1px solid var(--sc-border); }
+html.sc-premium .profile-row:last-child { border-bottom: 0; }
+html.sc-premium .profile-section-heading { display: inline-flex; align-items: center; gap: 10px; }
+html.sc-premium .profile-section-heading svg { width: 20px; height: 20px; flex: 0 0 20px; fill: none; stroke: var(--sc-primary); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 @media (max-width: 520px) {
   html.sc-premium .genotype-fields { gap: 12px; }
   html.sc-premium .genotype-fields-card { padding: 16px; }

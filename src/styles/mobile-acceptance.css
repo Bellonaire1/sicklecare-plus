@@ -307,9 +307,9 @@ html.sc-premium[data-sc-effective='dark'] .sc-landing__hero { background: #0B152
 html.sc-premium[data-sc-effective='dark'] .sc-landing__safety { background: var(--sc-teal-tint); }
 html.sc-premium[data-sc-effective='dark'] .sc-landing__safety p { color: var(--sc-ink); }
 html.sc-premium[data-sc-effective='dark'] .bottom-nav .nav-item { color: var(--sc-text-2); }
-html.sc-premium[data-sc-effective='dark'] .bottom-nav .nav-item--active { background: #2A445A; color: #FFFFFF; }
-html.sc-premium[data-sc-effective='dark'] .bottom-nav .nav-item--active .nav-item-label { color: #FFFFFF; }
-html.sc-premium[data-sc-effective='dark'] .bottom-nav .nav-item--active .nav-item-indicator { background: transparent; color: #FFFFFF; }
+html.sc-premium[data-sc-effective='dark'] .bottom-nav .nav-item--active { background: transparent; color: var(--sc-primary); }
+html.sc-premium[data-sc-effective='dark'] .bottom-nav .nav-item--active .nav-item-label { color: var(--sc-primary); font-weight: 700; }
+html.sc-premium[data-sc-effective='dark'] .bottom-nav .nav-item--active .nav-item-indicator { background: transparent; color: var(--sc-primary); }
 html.sc-premium[data-sc-effective='dark'] .chat-bubble--user { background: var(--sc-navy); color: #FFFFFF; }
 html.sc-premium[data-sc-effective='dark'] .pain-score-choice--selected { background: #58D8C8; color: #082C2C; border-color: #58D8C8; }
 html.sc-premium[data-sc-effective='dark'] .body-pain-map__illustration-wrap { background: #203449; border-color: var(--sc-border); }
@@ -326,6 +326,11 @@ html.sc-premium[data-sc-effective='dark'] .sos-nigeria-hint { color: var(--sc-te
 html.sc-premium[data-sc-effective='dark'] .sos-section-title { color: var(--sc-ink); }
 html.sc-premium[data-sc-effective='dark'] .sos-modal-title { color: var(--sc-emergency-text); }
 html.sc-premium[data-sc-effective='dark'] .sos-button:focus-visible { outline-color: var(--sc-primary); }
+html.sc-premium[data-sc-effective='dark'] .dashboard-action-card--symptom { background: #1B2E3D; }
+html.sc-premium[data-sc-effective='dark'] .dashboard-action-card--hydration { background: #173B3F; }
+html.sc-premium[data-sc-effective='dark'] .dashboard-tool-card--medication { background: #2A2946; }
+html.sc-premium[data-sc-effective='dark'] .dashboard-tool-card--medical-id { background: #183B40; }
+html.sc-premium[data-sc-effective='dark'] .dashboard-tool-card--genotype { background: #412536; }
 html.sc-premium[data-sc-effective='dark'] .meds-reminder-banner--due {
   background: #40301E;
   border-color: #8B7046;

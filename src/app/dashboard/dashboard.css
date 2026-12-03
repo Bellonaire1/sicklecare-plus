@@ -350,8 +350,8 @@
 }
 
 .bottom-nav .nav-item--active .nav-item-indicator {
-  background-color: var(--color-roles-primary-container);
-  color: var(--color-roles-on-primary-container);
+  background-color: transparent;
+  color: var(--color-roles-primary);
 }
 
 .bottom-nav .nav-item--active .nav-item-label {
