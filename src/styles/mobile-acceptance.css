@@ -10,7 +10,7 @@ html.sc-premium .dashboard-content {
   flex: 1 1 auto;
   overflow-x: hidden;
   overflow-y: auto;
-  padding-bottom: 24px !important;
+  padding-bottom: var(--sc-dock-clearance);
 }
 html.sc-premium .dashboard-bottom-dock {
   display: flex;
@@ -350,6 +350,7 @@ html.sc-premium[data-sc-effective='dark'] .meds-reminder-banner--due {
   border-color: #8B7046;
   color: #FFE2AB;
 }
+html.sc-premium[data-sc-effective='dark'] .meds-reminder-disclosure > .meds-reminder-banner--delivery { background:var(--sc-white); border-top-color:var(--sc-border); }
 @media (max-width: 370px) {
   html.sc-premium .dashboard-bottom-dock { gap: 2px; padding-inline: 4px; }
   html.sc-premium .dashboard-bottom-dock > .sos-button { flex-basis: 52px; width: 52px; height: 52px; min-width: 52px; min-height: 52px; }
@@ -392,7 +393,7 @@ html.sc-premium .dashboard-content .chat-input-row {
 @media (max-width: 600px) {
   html.sc-premium .meds-tabs--compact {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
     gap: 5px;
     overflow-x: visible;
   }
@@ -401,12 +402,13 @@ html.sc-premium .dashboard-content .chat-input-row {
     width: 100%;
     min-height: 52px;
     padding: 8px 4px;
-    white-space: normal;
+    white-space: nowrap;
     text-align: center;
     font-size: 12px;
     line-height: 1.2;
     overflow-wrap: normal;
   }
+  html.sc-premium .meds-tabs--compact .medication-add-action { min-width: 64px; padding-inline: 8px; }
 }
 /* Medication status: at least AA contrast on the verified "Due Now" pairing. */
 html.sc-premium .dose-status-badge--due {

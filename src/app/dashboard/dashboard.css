@@ -149,8 +149,8 @@
 .dashboard-content {
   flex: 1;
   overflow-y: auto;
-  padding: var(--spacing-collection-base-spacing-2);
-  padding-bottom: calc(140px + env(safe-area-inset-bottom, 0px)); /* Space for bottom nav and SOS button clearance */
+  padding: var(--sc-page-top, var(--spacing-collection-base-spacing-2)) var(--sc-page-gutter, var(--spacing-collection-base-spacing-2));
+  padding-bottom: var(--sc-dock-clearance, var(--spacing-collection-base-spacing-2));
 }
 
 .dashboard-care-start {
@@ -410,8 +410,8 @@
    ========================================== */
 @media (max-width: 480px) {
   .dashboard-content {
-    padding: var(--spacing-collection-small-spacing);
-    padding-bottom: calc(150px + env(safe-area-inset-bottom, 0px));
+    padding: var(--sc-page-top, var(--spacing-collection-small-spacing)) var(--sc-page-gutter, var(--spacing-collection-base-spacing-2));
+    padding-bottom: var(--sc-dock-clearance, var(--spacing-collection-base-spacing-2));
   }
 
   .dashboard-content .text-headline {
@@ -442,8 +442,8 @@
   }
 
   .dashboard-content {
-    padding: var(--spacing-collection-large-spacing) 40px;
-    padding-bottom: calc(140px + env(safe-area-inset-bottom, 0px));
+    padding: var(--sc-page-top, var(--spacing-collection-large-spacing)) var(--sc-page-gutter, 40px);
+    padding-bottom: var(--sc-dock-clearance, var(--spacing-collection-base-spacing-2));
   }
 
   .bottom-nav {

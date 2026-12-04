@@ -10,7 +10,6 @@ import {
   MEDICAL_ID_SCHEMA_VERSION,
 } from '@/lib/offline/medicalId';
 import { ACTIVE_USER_ID_KEY } from '@/lib/offline/healthLogs';
-import SosButton from '@/components/SosButton';
 import '@/app/emergency/medical-id/medical-id-card.css';
 
 export interface MedicalIdCardData {
@@ -282,8 +281,7 @@ export default function EmergencyMedicalIdCard({
           <a href="tel:112" className="emergency-card-call-link" aria-label="Call Nigeria emergency services at 112">
             Call 112
           </a>
-          <SosButton />
-        </nav>
+          </nav>
 
         {/* LOADING STATE */}
         {viewState.status === 'loading' && (

@@ -1118,14 +1118,13 @@ export default function MedicationsPage(): React.JSX.Element {
         >
           My Medications ({medications.length})
         </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={activeTab === 'add'}
-          aria-label="+ Add Medication"
-          className={`log-tab-btn ${activeTab === 'add' ? 'log-tab-btn--active' : ''}`}
-          onClick={() => setActiveTab('add')}
-        >
+          <button
+            type="button"
+            aria-pressed={activeTab === 'add'}
+            aria-label="+ Add Medication"
+            className={`log-tab-btn medication-add-action ${activeTab === 'add' ? 'log-tab-btn--active' : ''}`}
+            onClick={() => setActiveTab('add')}
+          >
           + Add
         </button>
       </div>

@@ -505,6 +505,13 @@
   white-space: nowrap;
 }
 
+.meds-tabs--compact .medication-add-action {
+  flex: 0 0 auto;
+  border: 1px solid var(--color-roles-secondary);
+  color: var(--color-roles-secondary);
+  white-space: nowrap;
+}
+
 /* ==========================================
    Profile
    ========================================== */
