@@ -401,7 +401,7 @@ describe('LogPage High Pain-Score Safety Prompt (PRD Section 23)', () => {
     root.unmount();
   });
 
-  it('dismisses high pain prompt when user clicks Dismiss / I am okay without calling emergency event', async () => {
+  it('dismisses high pain prompt when user clicks Dismiss warning without calling emergency event', async () => {
     const { root } = await renderLog();
 
     const painRange = container.querySelector('#painScore') as HTMLInputElement;

@@ -658,7 +658,7 @@ export default function LogPage() {
                 setHighPainAlert(null);
               }}
             >
-              Dismiss / I am okay
+                Dismiss warning
             </button>
           </div>
         </div>

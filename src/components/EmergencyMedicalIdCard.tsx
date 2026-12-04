@@ -534,7 +534,7 @@ export default function EmergencyMedicalIdCard({
               {/* UX Advisory & Disclaimer Notices */}
               <section className="emergency-notices-section" aria-label="Important notices and disclaimers">
                 <p className="emergency-notice-text" data-testid="dialer-notice">
-                  <strong>Device Dialer:</strong> Tapping a phone number opens your device&apos;s phone dialer. It does
+                  <strong>Device Dialer:</strong>{' '}Tapping a phone number opens your device&apos;s phone dialer. It does
                   not automatically place a call or dispatch emergency medical services.
                 </p>
                 <p className="emergency-notice-text" data-testid="disclaimer-notice">

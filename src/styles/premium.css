@@ -300,7 +300,18 @@ html.sc-premium .sc-theme-toggle svg { width: 20px; height: 20px; fill: none; st
 html.sc-premium .dashboard-theme-control { position: absolute; left: 50%; transform: translateX(-50%); }
 html.sc-premium :is(.sc-input, .sc-select) { min-height: 48px; padding: 12px 16px; }
 html.sc-premium .sc-select { padding-right: 48px; }
-html.sc-premium .sc-theme-preference select { min-width: 0; padding-inline: 16px 44px; }
+html.sc-premium .sc-theme-preference select {
+  min-width: 0;
+  appearance: none;
+  padding-inline: 16px 48px;
+  background-repeat: no-repeat;
+  background-position: right 16px center;
+  background-size: 16px 16px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%234C6677' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+}
+html.sc-premium[data-sc-effective='dark'] .sc-theme-preference select {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23B9CBD6' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+}
 html.sc-premium .sc-select-wrapper::after { right: 16px; border-top-color: var(--sc-text-2); }
 html.sc-premium .genotype-fields-card { margin-bottom: var(--spacing-collection-large-spacing); padding: 20px; }
 html.sc-premium .genotype-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; align-items: end; }

@@ -20,9 +20,9 @@ html.sc-premium .dashboard-bottom-dock {
   z-index: 40;
   position: relative;
   min-height: 72px;
-  padding: 5px max(8px, env(safe-area-inset-right, 0px))
+  padding: 5px max(12px, env(safe-area-inset-right, 0px))
     max(6px, env(safe-area-inset-bottom, 0px))
-    max(8px, env(safe-area-inset-left, 0px));
+    max(12px, env(safe-area-inset-left, 0px));
   background: var(--sc-white);
   border-top: 1px solid var(--sc-border);
   box-shadow: 0 -2px 10px rgba(10, 31, 60, .05);
@@ -352,7 +352,7 @@ html.sc-premium[data-sc-effective='dark'] .meds-reminder-banner--due {
 }
 html.sc-premium[data-sc-effective='dark'] .meds-reminder-disclosure > .meds-reminder-banner--delivery { background:var(--sc-white); border-top-color:var(--sc-border); }
 @media (max-width: 370px) {
-  html.sc-premium .dashboard-bottom-dock { gap: 2px; padding-inline: 4px; }
+  html.sc-premium .dashboard-bottom-dock { gap: 2px; padding-inline: 12px; }
   html.sc-premium .dashboard-bottom-dock > .sos-button { flex-basis: 52px; width: 52px; height: 52px; min-width: 52px; min-height: 52px; }
 }
 @media (max-width: 520px) {
