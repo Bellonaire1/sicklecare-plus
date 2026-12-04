@@ -435,7 +435,7 @@
 /* Label row: Label + Inline action */
 .sc-label-row {
   display: flex;
-  align-items: center;
+  align-items: flex-end;
   justify-content: space-between;
   gap: 8px;
   margin-bottom: 6px;
