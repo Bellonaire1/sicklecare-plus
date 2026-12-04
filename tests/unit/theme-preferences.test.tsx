@@ -78,4 +78,13 @@ describe('SickleCare+ appearance preferences', () => {
     expect(document.documentElement.getAttribute('data-sc-effective')).toBe('dark');
     expect(toggle.getAttribute('aria-label')).toBe('Switch to light mode');
   });
+
+  it('renders when matchMedia is unavailable', async () => {
+    window.matchMedia = undefined as unknown as typeof window.matchMedia;
+
+    await act(async () => root.render(<ThemePreferences />));
+
+    expect(container.querySelector('#sc-theme-select')).not.toBeNull();
+    expect((container.querySelector('#sc-theme-select') as HTMLSelectElement).value).toBe('system');
+  });
 });

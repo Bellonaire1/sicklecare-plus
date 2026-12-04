@@ -696,12 +696,13 @@ export default function LogPage() {
                 </button>
               ))}
             </div>
-            <div className="pain-score-row pain-score-row--secondary">
-              <label className="screen-subtitle" htmlFor="painScore">Or adjust with slider</label>
+            <div className="pain-score-slider">
+              <div className="pain-score-slider-header">
+                <label className="screen-subtitle" htmlFor="painScore">Or adjust with slider</label>
+                <output className={`pain-score-value${painScore === null ? ' pain-score-value--empty' : ''}`} htmlFor="painScore" aria-live="polite">{painScore === null ? 'Not set' : `${painScore}/10`}</output>
+              </div>
               <input className="log-range" id="painScore" type="range" min={1} max={10} step={1} value={painScore ?? 1} aria-valuetext={painScore === null ? 'Not selected. Choose a pain level from 1 to 10.' : `${painScore} out of 10`} onChange={(e) => setPainScore(Number(e.target.value))} />
-              <output className={`pain-score-value${painScore === null ? ' pain-score-value--empty' : ''}`} htmlFor="painScore" aria-live="polite">{painScore === null ? 'Not set' : `${painScore}/10`}</output>
             </div>
-            {painScore === null && <p className="screen-subtitle pain-score-prompt">Choose a number above to record your pain.</p>}
            </div>
 
            <BodyPainMap
@@ -728,23 +729,6 @@ export default function LogPage() {
             {isSubmitting ? 'Saving…' : 'Log Crisis'}
           </button>
         </form>
-      )}
-
-      {tab === 'crisis' && painScore !== null && (
-        <div className="log-sticky-action" aria-label="Save pain log">
-          <button
-            type="submit"
-            form="sc-crisis-entry-form"
-            className="sc-btn sc-btn--primary"
-            disabled={isSubmitting || !bodyLocation.trim()}
-          >
-            {isSubmitting && <ButtonSpinner />}
-            {isSubmitting ? 'Saving…' : 'Save pain log'}
-          </button>
-          {!bodyLocation.trim() && (
-            <span className="log-sticky-action-hint">Choose a pain area above to enable saving.</span>
-          )}
-        </div>
       )}
 
       {tab === 'symptom' && (

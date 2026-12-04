@@ -103,6 +103,19 @@
   gap: var(--spacing-collection-medium-spacing);
 }
 
+.pain-score-slider {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.pain-score-slider-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
 .pain-score-value {
   font-size: 24px;
   font-weight: 700;
@@ -113,10 +126,6 @@
 
 .pain-score-value--empty {
   color: var(--color-roles-on-surface-variant);
-}
-
-.pain-score-prompt {
-  margin-top: 4px;
 }
 
 .log-range {

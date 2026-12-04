@@ -644,23 +644,27 @@ export default function ProfilePage() {
 
        <h2 className="profile-section-title profile-section-heading"><ProfileSectionIcon type="privacy" />Data &amp; Privacy</h2>
       <div className="sc-card">
-        <p className="screen-subtitle" style={{ marginBottom: 'var(--spacing-collection-medium-spacing)' }}>
-          You own your data. Export a copy anytime, or erase your account and all associated records.
-        </p>
-        <div className="profile-actions">
-          <button type="button" className="sc-btn sc-btn--outline profile-action-btn" onClick={handleExport} disabled={isExporting}>
-            {isExporting && <ButtonSpinner />}
-            {isExporting ? 'Preparing export…' : 'Export My Data'}
-          </button>
-          <button type="button" className="sc-btn sc-btn--outline profile-action-btn profile-action-btn--danger" onClick={handleErase} disabled={isErasing}>
-            {isErasing && <ButtonSpinner />}
-            {isErasing ? 'Erasing…' : 'Erase My Account'}
-          </button>
-          <button type="button" className="sc-btn sc-btn--outline profile-action-btn" onClick={handleLogout}>
-            Sign Out
-          </button>
-        </div>
-      </div>
+         <p className="screen-subtitle" style={{ marginBottom: 'var(--spacing-collection-medium-spacing)' }}>
+           You own your data. Export a copy anytime, or erase your account and all associated records.
+         </p>
+         <div className="profile-actions">
+           <button type="button" className="sc-btn sc-btn--outline profile-action-btn" onClick={handleExport} disabled={isExporting}>
+             {isExporting && <ButtonSpinner />}
+             {isExporting ? 'Preparing export…' : 'Export My Data'}
+           </button>
+           <button type="button" className="sc-btn sc-btn--outline profile-action-btn" onClick={handleLogout}>
+             Sign Out
+           </button>
+         </div>
+         <div className="profile-danger-zone">
+           <p className="profile-danger-zone__title">Danger zone</p>
+           <p className="profile-danger-zone__description">Permanently erase your account and associated records. This action cannot be undone.</p>
+           <button type="button" className="sc-btn sc-btn--outline profile-action-btn profile-action-btn--danger" onClick={handleErase} disabled={isErasing}>
+             {isErasing && <ButtonSpinner />}
+             {isErasing ? 'Erasing…' : 'Erase My Account'}
+           </button>
+         </div>
+       </div>
     </div>
   );
 }

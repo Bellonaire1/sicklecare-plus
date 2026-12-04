@@ -71,14 +71,16 @@ function resolveEffectiveTheme(): 'light' | 'dark' {
 }
 
 function subscribeEffectiveTheme(onChange: () => void): () => void {
-  const query = window.matchMedia('(prefers-color-scheme: dark)');
+  const query = typeof window.matchMedia === 'function'
+    ? window.matchMedia('(prefers-color-scheme: dark)')
+    : null;
   window.addEventListener('sicklecare:appearance-updated', onChange);
   window.addEventListener('storage', onChange);
-  query.addEventListener?.('change', onChange);
+  query?.addEventListener?.('change', onChange);
   return () => {
     window.removeEventListener('sicklecare:appearance-updated', onChange);
     window.removeEventListener('storage', onChange);
-    query.removeEventListener?.('change', onChange);
+    query?.removeEventListener?.('change', onChange);
   };
 }
 

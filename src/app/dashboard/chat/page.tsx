@@ -30,6 +30,7 @@ export default function ChatPage() {
   const [input, setInput] = useState('');
   const [isSending, setIsSending] = useState(false);
   const scrollRef = useRef<HTMLDivElement | null>(null);
+  const hasInitializedScroll = useRef(false);
 
   useEffect(() => {
     fetch('/api/auth/me')
@@ -40,7 +41,19 @@ export default function ChatPage() {
   }, [router]);
 
   useEffect(() => {
-    scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: 'smooth' });
+    const frame = window.requestAnimationFrame(() => {
+      const messagesElement = scrollRef.current;
+      if (!messagesElement) return;
+      if (!hasInitializedScroll.current) {
+        hasInitializedScroll.current = true;
+        messagesElement.scrollTop = 0;
+        return;
+      }
+      const distanceFromBottom = messagesElement.scrollHeight - messagesElement.scrollTop - messagesElement.clientHeight;
+      if (distanceFromBottom > 96) return;
+      messagesElement.scrollTo({ top: messagesElement.scrollHeight, behavior: 'smooth' });
+    });
+    return () => window.cancelAnimationFrame(frame);
   }, [messages]);
 
   const sendMessage = async () => {
@@ -171,7 +184,7 @@ export default function ChatPage() {
               e.currentTarget.form?.requestSubmit();
             }
           }}
-          placeholder="Ask a question about sickle cell…"
+          placeholder="Ask about sickle cell…"
           aria-label="Message"
           disabled={isSending}
         />

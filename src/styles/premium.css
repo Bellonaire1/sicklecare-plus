@@ -123,6 +123,10 @@ html.sc-premium .chat-bubble--ambiguous {background:var(--sc-warning);color:var(
 html.sc-premium .chat-starter {background:#FFFFFF;border:1px solid var(--sc-control);color:var(--sc-ink);}
 html.sc-premium .chat-emergency-hint {background:var(--sc-warning);border-left:4px solid #AC6B0B;color:var(--sc-warning-text);}
 html.sc-premium .chat-shell .sc-input {min-width:0;}
+html.sc-premium .sos-nigeria-call {font-size:17px;font-weight:800;letter-spacing:.01em;border:2px solid var(--sc-emergency);box-shadow:0 2px 8px rgba(180,35,24,.18);}
+html.sc-premium .profile-danger-zone {margin-top:16px;padding:14px;border:1px solid var(--sc-emergency);border-radius:12px;background:var(--sc-severe);}
+html.sc-premium .profile-danger-zone__title {margin:0 0 4px;color:var(--sc-severe-text);font-size:14px;font-weight:800;}
+html.sc-premium .profile-danger-zone__description {margin:0 0 10px;color:var(--sc-severe-text);font-size:13px;line-height:1.45;}
 html.sc-premium .profile-row-label {color:var(--sc-text-2);font-size:14px;}
 /* Emergency: red only for SOS and Call 112, not routine actions. */
 html.sc-premium .sos-button {background:var(--sc-emergency);color:#FFFFFF;border:2px solid #FFFFFF;box-shadow:0 3px 12px rgba(180,35,24,.20);width:56px;height:56px;}
@@ -307,6 +311,7 @@ html.sc-premium .profile-row { min-height: 48px; padding-block: 12px; border-bot
 html.sc-premium .profile-row:last-child { border-bottom: 0; }
 html.sc-premium .profile-section-heading { display: inline-flex; align-items: center; gap: 10px; }
 html.sc-premium .profile-section-heading svg { width: 20px; height: 20px; flex: 0 0 20px; fill: none; stroke: var(--sc-primary); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+html.sc-premium .profile-danger-zone .profile-action-btn--danger { background: transparent; }
 @media (max-width: 520px) {
   html.sc-premium .genotype-fields { gap: 12px; }
   html.sc-premium .genotype-fields-card { padding: 16px; }
