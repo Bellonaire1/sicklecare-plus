@@ -255,6 +255,34 @@ describe('Authentication Validation & Medical Claims (Unit Tests)', () => {
       expect(global.fetch).not.toHaveBeenCalledWith('/api/auth/register', expect.anything());
     });
 
+    it('keeps public registration Warrior-only without exposing a redundant role selector', async () => {
+      currentMode = 'register';
+      const root = createRoot(container);
+      await act(async () => {
+        root.render(React.createElement(AuthPage));
+      });
+
+      expect(container.querySelector('#reg-role')).toBeNull();
+
+      await act(async () => {
+        setInputValue(container.querySelector('#reg-name') as HTMLInputElement, 'Amara Osei');
+        setInputValue(container.querySelector('#reg-email') as HTMLInputElement, 'amara@example.com');
+        setInputValue(container.querySelector('#reg-password') as HTMLInputElement, 'ValidPassword123#');
+        setInputValue(container.querySelector('#reg-dob') as HTMLInputElement, '2000-01-01');
+      });
+
+      await act(async () => {
+        (container.querySelector('#panel-register') as HTMLFormElement).dispatchEvent(
+          new Event('submit', { bubbles: true, cancelable: true }),
+        );
+      });
+
+      expect(global.fetch).toHaveBeenCalledWith('/api/auth/register', expect.objectContaining({
+        method: 'POST',
+        body: expect.stringContaining('"role":"WARRIOR"'),
+      }));
+    });
+
     it('clears registration name error once a two-word name is provided', async () => {
       currentMode = 'register';
       const root = createRoot(container);

@@ -58,7 +58,7 @@ function AuthFormContent() {
   const paramMode = searchParams.get('mode');
   const [error, setError] = useState('');
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
-  const [regValues, setRegValues] = useState({ name: '', email: '', password: '', dateOfBirth: '', role: 'WARRIOR' });
+  const [regValues, setRegValues] = useState({ name: '', email: '', password: '', dateOfBirth: '' });
   const [loginValues, setLoginValues] = useState({ email: '', password: '' });
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [csrfToken, setCsrfToken] = useState('');
@@ -323,7 +323,6 @@ function AuthFormContent() {
     const email = regValues.email.trim();
     const password = regValues.password;
     const dateOfBirth = regValues.dateOfBirth.trim();
-    const role = regValues.role.trim();
 
     const newErrors: Record<string, string> = {};
 
@@ -354,10 +353,6 @@ function AuthFormContent() {
       newErrors.dateOfBirth = 'Date of Birth cannot be empty';
     }
 
-    if (!role) {
-      newErrors.role = 'Role cannot be empty';
-    }
-
     if (Object.keys(newErrors).length > 0) {
       setFieldErrors(newErrors);
       const firstInvalidId = newErrors.name
@@ -366,9 +361,7 @@ function AuthFormContent() {
           ? 'reg-email'
           : newErrors.password
             ? 'reg-password'
-            : newErrors.dateOfBirth
-              ? 'reg-dob'
-              : 'reg-role';
+              : 'reg-dob';
       document.getElementById(firstInvalidId)?.focus();
       return;
     }
@@ -393,7 +386,7 @@ function AuthFormContent() {
       const res = await fetch('/api/auth/register', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': token },
-        body: JSON.stringify({ email, password, name, firstName, middleName, lastName, role, dateOfBirth }),
+        body: JSON.stringify({ email, password, name, firstName, middleName, lastName, role: 'WARRIOR', dateOfBirth }),
       });
 
        if (res.ok) {
@@ -548,7 +541,7 @@ function AuthFormContent() {
             {mode === 'login'
               ? 'Sign in to continue managing your care.'
               : mode === 'register'
-                ? 'Join the SickleCare+ community today.'
+                ? 'Registration is currently open to adults (18+) living with sickle cell disease.'
                 : "We'll email you a code to reset your password."}
           </p>
           {mode !== 'forgot' && <p className="auth-form-note">Fields marked with * are required.</p>}
@@ -771,35 +764,6 @@ function AuthFormContent() {
                   </span>
                 ) : (
                   <span id="reg-dob-hint" className="auth-input-hint">Participants must be aged 18 or older for this testing cohort</span>
-                )}
-              </div>
-
-              <div className="sc-input-group">
-                <label htmlFor="reg-role" className="sc-label">I am a... <span className="required-mark" aria-hidden="true">*</span></label>
-                <div className="sc-select-wrapper">
-                  <select
-                    id="reg-role"
-                    name="role"
-                    className={`sc-input sc-select${fieldErrors.role ? ' is-error' : ''}`}
-                    required
-                    value={regValues.role}
-                    suppressHydrationWarning
-                    aria-describedby={fieldErrors.role ? 'reg-role-error' : 'reg-role-hint'}
-                    aria-invalid={Boolean(fieldErrors.role)}
-                    onBlur={(e) => handleBlur(e, 'Role')}
-                    onChange={handleRegFieldChange('role')}
-                  >
-                    <option value="WARRIOR">Warrior — I live with sickle cell disease</option>
-                    <option value="CAREGIVER" disabled>Caregiver (Invitation only — verification required)</option>
-                    <option value="PROVIDER" disabled>Healthcare Provider (Institutional verification required)</option>
-                  </select>
-                </div>
-                {fieldErrors.role ? (
-                  <span id="reg-role-error" className="auth-input-hint" style={{ color: 'var(--color-roles-error)' }} role="alert">
-                    {fieldErrors.role}
-                  </span>
-                ) : (
-                  <span id="reg-role-hint" className="auth-input-hint">Public registration is limited to Warriors during external testing</span>
                 )}
               </div>
 
