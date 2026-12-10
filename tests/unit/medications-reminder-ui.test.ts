@@ -1,6 +1,7 @@
 import { describe, expect, it, vi, beforeEach, afterEach } from 'vitest';
 import React, { act } from 'react';
-import { createRoot } from 'react-dom/client';
+import { createRoot, hydrateRoot } from 'react-dom/client';
+import { renderToString } from 'react-dom/server';
 import MedicationsPage from '@/app/dashboard/medications/page';
 
 vi.mock('@/lib/db', () => ({
@@ -170,6 +171,100 @@ describe('Medications Background Reminder UI State Transitions (Prompt 03BC)', (
     const enableBtn = container.querySelector('button[aria-label="Enable Background Medication Reminders"]') as HTMLButtonElement;
     expect(enableBtn).toBeDefined();
     expect(enableBtn?.disabled).toBe(true);
+  });
+
+  it('keeps the initial permission state deterministic when Notification is unavailable', async () => {
+    const fetchMock = vi.fn().mockImplementation((url: string) => {
+      if (url === '/api/auth/me') {
+        return Promise.resolve({ ok: true, json: () => Promise.resolve({ id: 'w1', role: 'WARRIOR' }) });
+      }
+      return Promise.resolve({ ok: true, json: () => Promise.resolve([]) });
+    });
+    vi.stubGlobal('fetch', fetchMock);
+
+    const hadNotification = 'Notification' in window;
+    const originalNotification = window.Notification;
+    Reflect.deleteProperty(window, 'Notification');
+
+    try {
+      const root = createRoot(container);
+      await act(async () => {
+        root.render(React.createElement(MedicationsPage));
+      });
+
+      expect(container.textContent).not.toContain('Notifications Blocked in Browser');
+      expect(container.textContent).not.toContain('Enable In-App Alerts');
+      expect(container.querySelector('button[aria-label="Enable Background Medication Reminders"]')).toBeNull();
+      root.unmount();
+    } finally {
+      if (hadNotification) {
+        Object.defineProperty(window, 'Notification', {
+          value: originalNotification,
+          configurable: true,
+        });
+      }
+    }
+  });
+
+  it.each([
+    { label: 'denied', permission: 'denied' },
+    { label: 'default', permission: 'default' },
+    { label: 'unavailable', permission: null },
+  ])('hydrates without mismatch when Notification is $label', async ({ permission }) => {
+    const fetchMock = vi.fn().mockImplementation((url: string) => {
+      if (url === '/api/auth/me') {
+        return Promise.resolve({ ok: true, json: () => Promise.resolve({ id: 'w1', role: 'WARRIOR' }) });
+      }
+      return Promise.resolve({ ok: true, json: () => Promise.resolve([]) });
+    });
+    vi.stubGlobal('fetch', fetchMock);
+
+    const hadNotification = 'Notification' in window;
+    const originalNotification = window.Notification;
+    if (permission === null) {
+      Reflect.deleteProperty(window, 'Notification');
+    } else {
+      Object.defineProperty(window, 'Notification', {
+        value: { permission, requestPermission: vi.fn() },
+        configurable: true,
+      });
+    }
+
+    const hydrationErrors: unknown[][] = [];
+    const consoleErrorSpy = vi.spyOn(console, 'error').mockImplementation((...args: unknown[]) => {
+      hydrationErrors.push(args);
+    });
+
+    try {
+      const serverMarkup = renderToString(React.createElement(MedicationsPage));
+      container.innerHTML = serverMarkup;
+
+      let root: ReturnType<typeof hydrateRoot> | undefined;
+      await act(async () => {
+        root = hydrateRoot(container, React.createElement(MedicationsPage));
+      });
+
+      expect(hydrationErrors).toEqual([]);
+      expect(container.innerHTML).toContain('Reminder delivery settings');
+      if (permission === 'denied') {
+        expect(container.textContent).toContain('Notifications Blocked in Browser');
+      } else if (permission === 'default') {
+        expect(container.textContent).toContain('Enable In-App Alerts');
+      } else {
+        expect(container.textContent).not.toContain('Notifications Blocked in Browser');
+        expect(container.textContent).not.toContain('Enable In-App Alerts');
+      }
+
+      root?.unmount();
+    } finally {
+      consoleErrorSpy.mockRestore();
+      if (hadNotification) {
+        Object.defineProperty(window, 'Notification', {
+          value: originalNotification,
+          configurable: true,
+        });
+      }
+    }
   });
 
   it('never claims reminders active when subscription exists but preference is false', async () => {
