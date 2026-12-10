@@ -97,6 +97,67 @@ describe('Medications UI, In-App Reminders & Export/Erasure Safety', () => {
     expect(container.textContent).toContain('Caregiver medication viewing and dose coordination will be available once caregiver-warrior account linking is activated');
   });
 
+  it('supports roving keyboard focus and activation across medication tabs', async () => {
+    const fetchMock = vi.fn().mockImplementation((url: string) => {
+      if (url === '/api/auth/me') {
+        return Promise.resolve({ ok: true, json: () => Promise.resolve({ id: 'w1', role: 'WARRIOR' }) });
+      }
+      return Promise.resolve({ ok: true, json: () => Promise.resolve([]) });
+    });
+    vi.stubGlobal('fetch', fetchMock);
+
+    const root = createRoot(container);
+    await act(async () => {
+      root.render(React.createElement(MedicationsPage));
+    });
+
+    const tabs = Array.from(container.querySelectorAll<HTMLButtonElement>('[role="tab"]'));
+    expect(tabs).toHaveLength(3);
+    expect(tabs[0].tabIndex).toBe(0);
+    expect(tabs[1].tabIndex).toBe(-1);
+
+    await act(async () => {
+      tabs[0].focus();
+      tabs[0].dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
+    });
+    expect(document.activeElement).toBe(tabs[1]);
+    expect(tabs[0].getAttribute('aria-selected')).toBe('true');
+    expect(tabs[1].getAttribute('aria-selected')).toBe('false');
+
+    await act(async () => {
+      tabs[1].dispatchEvent(new KeyboardEvent('keydown', { key: ' ', bubbles: true }));
+    });
+    expect(tabs[1].getAttribute('aria-selected')).toBe('true');
+    expect(container.querySelector('#medication-panel-list')).not.toBeNull();
+    expect(container.querySelector('#medication-panel-list')?.getAttribute('aria-labelledby')).toBe('medication-tab-list');
+
+    const updatedTabs = Array.from(container.querySelectorAll<HTMLButtonElement>('[role="tab"]'));
+    await act(async () => {
+      updatedTabs[1].focus();
+      updatedTabs[1].dispatchEvent(new KeyboardEvent('keydown', { key: 'End', bubbles: true }));
+    });
+    expect(document.activeElement).toBe(updatedTabs[2]);
+
+    await act(async () => {
+      updatedTabs[2].dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true }));
+    });
+    expect(document.activeElement).toBe(updatedTabs[1]);
+
+    await act(async () => {
+      updatedTabs[1].dispatchEvent(new KeyboardEvent('keydown', { key: 'Home', bubbles: true }));
+    });
+    expect(document.activeElement).toBe(updatedTabs[0]);
+
+    await act(async () => {
+      updatedTabs[2].focus();
+      updatedTabs[2].dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    });
+    expect(container.querySelector('#medication-panel-add')).not.toBeNull();
+    expect(container.querySelector('#medication-panel-add')?.getAttribute('aria-labelledby')).toBe('medication-tab-add');
+
+    root.unmount();
+  });
+
   it('displays non-diagnostic safety notice in Add Medication form', async () => {
     const fetchMock = vi.fn().mockImplementation((url: string) => {
       if (url === '/api/auth/me') {

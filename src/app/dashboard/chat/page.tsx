@@ -112,15 +112,15 @@ export default function ChatPage() {
   const clearChat = () => setMessages([WELCOME_MESSAGE]);
 
   return (
-    <div className="chat-shell">
+    <section className="chat-shell" aria-labelledby="chat-page-title">
       <div className="screen-header">
-        <h1 className="screen-title">AI Assistant</h1>
+        <h1 id="chat-page-title" className="screen-title">AI Assistant</h1>
         <p className="screen-subtitle">Educational guidance only — never medical advice. Chat messages are not saved to your account. Leaving this screen may clear the conversation.</p>
       </div>
 
-      <div className="chat-emergency-hint">
+      <aside className="chat-emergency-hint" aria-label="Emergency support">
         Severe or sudden symptoms? <button type="button" onClick={openEmergencyOptions}>View emergency options</button>.
-      </div>
+      </aside>
       {messages.length === 1 && (
         <div className="chat-starters" aria-label="Suggested educational questions (scroll horizontally for more)">
           {[
@@ -196,6 +196,6 @@ export default function ChatPage() {
       <button type="button" className="sc-btn sc-btn--text" onClick={clearChat} style={{ marginTop: '8px' }}>
         Clear chat history
       </button>
-    </div>
+    </section>
   );
 }

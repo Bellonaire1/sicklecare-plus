@@ -106,6 +106,9 @@ const FREQUENCY_LABELS: Record<string, string> = {
   AS_NEEDED: 'As Needed (PRN)',
 };
 
+const MEDICATION_TABS = ['today', 'medications', 'add'] as const;
+type MedicationTab = (typeof MEDICATION_TABS)[number];
+
 function formatTime12h(time24: string): string {
   if (!time24 || !time24.includes(':')) return time24 || '';
   const [hStr, mStr] = time24.split(':');
@@ -148,6 +151,11 @@ export default function MedicationsPage(): React.JSX.Element {
   const [pendingLogs, setPendingLogs] = useState<PendingHealthLog[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [activeTab, setActiveTab] = useState<'today' | 'medications' | 'add' | 'history'>('today');
+  const medicationTabRefs = useRef<Record<MedicationTab, HTMLButtonElement | null>>({
+    today: null,
+    medications: null,
+    add: null,
+  });
   const [notice, setNotice] = useState<{ kind: 'success' | 'error' | 'info' | 'warning'; text: string } | null>(null);
   const [attentionBannerDismissed, setAttentionBannerDismissed] = useState(false);
   const [retryingLogId, setRetryingLogId] = useState<string | null>(null);
@@ -170,12 +178,8 @@ export default function MedicationsPage(): React.JSX.Element {
   const [historyMedId, setHistoryMedId] = useState<string | null>(null);
 
   // Notification permission state
-  const [notificationPermission, setNotificationPermission] = useState<string>(() => {
-    if (typeof window !== 'undefined' && 'Notification' in window) {
-      return Notification.permission;
-    }
-    return 'unsupported';
-  });
+  // Read browser permission after mount so SSR and the first client render match.
+  const [notificationPermission, setNotificationPermission] = useState<string>('unsupported');
 
   // Background push reminder state
   const [pushSupported, setPushSupported] = useState<boolean>(false);
@@ -191,6 +195,32 @@ export default function MedicationsPage(): React.JSX.Element {
   const showNotice = useCallback((kind: 'success' | 'error' | 'info' | 'warning', text: string) => {
     setNotice({ kind, text });
   }, []);
+
+  const handleMedicationTabKeyDown = (event: React.KeyboardEvent<HTMLButtonElement>, currentTab: MedicationTab) => {
+    const currentIndex = MEDICATION_TABS.indexOf(currentTab);
+    let nextIndex: number | null = null;
+
+    if (event.key === 'ArrowRight') {
+      nextIndex = (currentIndex + 1) % MEDICATION_TABS.length;
+    } else if (event.key === 'ArrowLeft') {
+      nextIndex = (currentIndex - 1 + MEDICATION_TABS.length) % MEDICATION_TABS.length;
+    } else if (event.key === 'Home') {
+      nextIndex = 0;
+    } else if (event.key === 'End') {
+      nextIndex = MEDICATION_TABS.length - 1;
+    }
+
+    if (nextIndex !== null) {
+      event.preventDefault();
+      medicationTabRefs.current[MEDICATION_TABS[nextIndex]]?.focus();
+      return;
+    }
+
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      setActiveTab(currentTab);
+    }
+  };
 
   useEffect(() => {
     let isSubscribed = true;
@@ -1103,7 +1133,12 @@ export default function MedicationsPage(): React.JSX.Element {
         <button
           type="button"
           role="tab"
+          id="medication-tab-today"
+          aria-controls="medication-panel-today"
           aria-selected={activeTab === 'today'}
+          tabIndex={activeTab === 'today' ? 0 : -1}
+          ref={(element) => { medicationTabRefs.current.today = element; }}
+          onKeyDown={(event) => handleMedicationTabKeyDown(event, 'today')}
           className={`log-tab-btn ${activeTab === 'today' ? 'log-tab-btn--active' : ''}`}
           onClick={() => setActiveTab('today')}
         >
@@ -1112,7 +1147,12 @@ export default function MedicationsPage(): React.JSX.Element {
         <button
           type="button"
           role="tab"
+          id="medication-tab-list"
+          aria-controls="medication-panel-list"
           aria-selected={activeTab === 'medications'}
+          tabIndex={activeTab === 'medications' ? 0 : -1}
+          ref={(element) => { medicationTabRefs.current.medications = element; }}
+          onKeyDown={(event) => handleMedicationTabKeyDown(event, 'medications')}
           className={`log-tab-btn ${activeTab === 'medications' ? 'log-tab-btn--active' : ''}`}
           onClick={() => setActiveTab('medications')}
         >
@@ -1120,7 +1160,13 @@ export default function MedicationsPage(): React.JSX.Element {
         </button>
           <button
             type="button"
-            aria-pressed={activeTab === 'add'}
+            role="tab"
+            id="medication-tab-add"
+            aria-controls="medication-panel-add"
+            aria-selected={activeTab === 'add'}
+            tabIndex={activeTab === 'add' ? 0 : -1}
+            ref={(element) => { medicationTabRefs.current.add = element; }}
+            onKeyDown={(event) => handleMedicationTabKeyDown(event, 'add')}
             aria-label="+ Add Medication"
             className={`log-tab-btn medication-add-action ${activeTab === 'add' ? 'log-tab-btn--active' : ''}`}
             onClick={() => setActiveTab('add')}
@@ -1131,7 +1177,7 @@ export default function MedicationsPage(): React.JSX.Element {
 
       {/* Tab 1: Today's Schedule */}
       {activeTab === 'today' && (
-        <section aria-label="Today's Scheduled Doses">
+         <section id="medication-panel-today" role="tabpanel" aria-labelledby="medication-tab-today" tabIndex={0} aria-label="Today's Scheduled Doses">
           {!attentionBannerDismissed && todayDoses.some((d) => d.status === 'NEEDS_ATTENTION') && (
             <div className="status-banner status-banner--error" role="alert">
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '12px' }}>
@@ -1274,7 +1320,7 @@ export default function MedicationsPage(): React.JSX.Element {
 
       {/* Tab 2: Active Medications List */}
       {activeTab === 'medications' && (
-        <section aria-label="Active Medications">
+         <section id="medication-panel-list" role="tabpanel" aria-labelledby="medication-tab-list" tabIndex={0} aria-label="Active Medications">
           {medications.length === 0 ? (
             <div className="sc-card" style={{ padding: '24px', textAlign: 'center' }}>
               <p style={{ margin: '0 0 12px 0', color: 'var(--color-roles-on-surface-variant)' }}>
@@ -1407,7 +1453,7 @@ export default function MedicationsPage(): React.JSX.Element {
 
       {/* Tab 3: Add Medication Form */}
       {activeTab === 'add' && (
-        <section aria-label="Add Medication Form">
+        <section id="medication-panel-add" role="tabpanel" aria-labelledby="medication-tab-add" tabIndex={0} aria-label="Add Medication Form">
           <form className="sc-card log-form" onSubmit={handleAddMedication}>
             <h2 className="sc-card-title">Add Prescribed Medication</h2>
             <p className="screen-subtitle">

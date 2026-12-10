@@ -7,7 +7,6 @@ import SosButton from '@/components/SosButton';
 import BottomNav from '@/components/BottomNav';
 import AccountMenu from '@/components/AccountMenu';
 import SyncManager from '@/components/SyncManager';
-import ThemePreferences from '@/components/ThemePreferences';
 import './dashboard.css';
 
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
@@ -25,7 +24,6 @@ export default async function DashboardLayout({ children }: { children: React.Re
           <Image src="/icon.svg" alt="" width={28} height={28} />
           <span>SickleCare+</span>
         </Link>
-        <div className="dashboard-theme-control"><ThemePreferences variant="compact" /></div>
         <AccountMenu userId={session.userId} name={profileName} />
       </header>
 

@@ -368,9 +368,9 @@ export default function ProfilePage() {
   const isWarrior = profile.role === 'WARRIOR';
 
   return (
-    <div>
+    <div className="profile-page" role="region" aria-labelledby="profile-page-title">
       <div className="screen-header">
-        <h1 className="screen-title">Profile</h1>
+        <h1 id="profile-page-title" className="screen-title">Profile</h1>
         <p className="screen-subtitle">Your account, emergency information, and data controls.</p>
       </div>
       <ThemePreferences />

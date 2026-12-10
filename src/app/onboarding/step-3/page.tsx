@@ -111,24 +111,24 @@ export default function OnboardingStep3() {
   /* Show a branded loading skeleton while the auth check is in flight */
   if (!userRole) {
     return (
-      <div className="onboarding-page" aria-busy="true" aria-label="Loading, please wait">
+      <main className="onboarding-page" aria-busy="true" aria-label="Loading, please wait">
         <OnboardingHeader />
         <div className="onboarding-card" style={{ minHeight: '420px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
           <p className="onboarding-subtitle" style={{ opacity: 0.5 }}>Loading your profile…</p>
         </div>
-      </div>
+      </main>
     );
   }
 
   return (
-    <div className="onboarding-page">
+    <main className="onboarding-page">
       <OnboardingHeader />
 
       <div className="onboarding-card">
         {/* Card Top Bar */}
         <div className="onboarding-top-bar">
           <span className="onboarding-badge onboarding-badge--accent">Emergency Contact</span>
-          <div className="onboarding-steps" aria-label="Step 3 of 3">
+          <div className="onboarding-steps" role="group" aria-label="Step 3 of 3">
             <span className="onboarding-step-dot onboarding-step-dot--complete" />
             <span className="onboarding-step-dot onboarding-step-dot--complete" />
             <span className="onboarding-step-dot onboarding-step-dot--active" aria-current="step" />
@@ -194,7 +194,7 @@ export default function OnboardingStep3() {
         </div>
 
         {/* Feature Highlights */}
-        <div className="onboarding-pillars" aria-label="Key features">
+        <div className="onboarding-pillars" role="group" aria-label="Key features">
           <div className="onboarding-pillar-card">
             <div className="onboarding-pillar-icon onboarding-pillar-icon--secondary" aria-hidden="true">📞</div>
             <div className="onboarding-pillar-content">
@@ -319,6 +319,6 @@ export default function OnboardingStep3() {
           </div>
         </form>
       </div>
-    </div>
+    </main>
   );
 }

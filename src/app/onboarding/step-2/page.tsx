@@ -74,24 +74,24 @@ export default function OnboardingStep2() {
   /* Show a branded loading skeleton while the auth check is in flight */
   if (!userRole) {
     return (
-      <div className="onboarding-page" aria-busy="true" aria-label="Loading, please wait">
+      <main className="onboarding-page" aria-busy="true" aria-label="Loading, please wait">
         <OnboardingHeader />
         <div className="onboarding-card" style={{ minHeight: '420px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
           <p className="onboarding-subtitle" style={{ opacity: 0.5 }}>Loading your profile…</p>
         </div>
-      </div>
+      </main>
     );
   }
 
   return (
-    <div className="onboarding-page">
+    <main className="onboarding-page">
       <OnboardingHeader />
 
       <div className="onboarding-card">
         {/* Card Top Bar */}
         <div className="onboarding-top-bar">
           <span className="onboarding-badge onboarding-badge--secondary">Education & AI</span>
-          <div className="onboarding-steps" aria-label="Step 2 of 3">
+          <div className="onboarding-steps" role="group" aria-label="Step 2 of 3">
             <span className="onboarding-step-dot onboarding-step-dot--complete" />
             <span className="onboarding-step-dot onboarding-step-dot--active" aria-current="step" />
             <span className="onboarding-step-dot" />
@@ -115,7 +115,7 @@ export default function OnboardingStep2() {
         </p>
 
         {/* Educational Highlights — patient-friendly, non-diagnostic copy */}
-        <div className="onboarding-pillars" aria-label="AI and wellness features">
+        <div className="onboarding-pillars" role="group" aria-label="AI and wellness features">
           <div className="onboarding-pillar-card">
             <div className="onboarding-pillar-icon onboarding-pillar-icon--tertiary" aria-hidden="true">💡</div>
             <div className="onboarding-pillar-content">
@@ -238,6 +238,6 @@ export default function OnboardingStep2() {
           Skip onboarding &amp; go to Dashboard
         </button>
       </div>
-    </div>
+    </main>
   );
 }

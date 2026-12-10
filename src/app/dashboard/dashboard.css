@@ -47,6 +47,13 @@
   text-decoration: none;
   color: var(--color-roles-primary);
   font-weight: 700;
+  min-width: 0;
+}
+
+.dashboard-brand-link span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .dashboard-brand-link:focus-visible {
@@ -428,6 +435,12 @@
     width: 52px;
     height: 52px;
   }
+}
+
+@media (max-width: 360px) {
+  .dashboard-header { padding-inline: 8px; }
+  .dashboard-brand-link { gap: 4px; font-size: 0.94rem; }
+  .dashboard-brand-link img { width: 24px; height: 24px; }
 }
 
 /* ==========================================

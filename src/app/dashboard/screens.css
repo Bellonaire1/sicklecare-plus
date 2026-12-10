@@ -430,15 +430,20 @@
   flex-direction: column;
   gap: var(--spacing-collection-small-spacing);
   padding-bottom: var(--spacing-collection-medium-spacing);
+  min-height: 220px;
+  max-height: min(52dvh, 620px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
 .chat-bubble {
-  max-width: 85%;
-  padding: 12px 16px;
-  border-radius: 14px;
-  font-size: 14px;
+  max-width: min(78ch, 88%);
+  padding: 14px 16px;
+  border-radius: 16px;
+  font-size: 15px;
   line-height: 1.5;
   white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 
 .chat-bubble--user {
@@ -487,12 +492,17 @@
 .chat-input-row {
   display: flex;
   gap: 8px;
-  margin-top: var(--spacing-collection-medium-spacing);
+  margin-top: auto;
+  padding-top: var(--spacing-collection-medium-spacing);
+  position: sticky;
+  bottom: 0;
+  background: var(--color-roles-surface);
 }
 
 .chat-input-row .sc-input {
   flex: 1;
   min-width: 0;
+  width: 100%;
 }
 
 .meds-tabs--compact {
@@ -510,6 +520,20 @@
   border: 1px solid var(--color-roles-secondary);
   color: var(--color-roles-secondary);
   white-space: nowrap;
+}
+
+.profile-page .profile-section-heading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+@media (max-width: 480px) {
+  .chat-starters { overflow-x: auto; flex-wrap: nowrap; padding-bottom: 4px; }
+  .chat-starter { flex: 0 0 auto; max-width: 82vw; }
+  .chat-bubble { max-width: 94%; }
+  .chat-input-row { gap: 6px; }
+  .chat-input-row .sc-btn { padding-inline: 12px; }
 }
 
 /* ==========================================
