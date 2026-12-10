@@ -12,6 +12,7 @@ import {
   verifyCsrfToken,
   DEV_FALLBACK_CSRF_SECRET,
 } from '@/lib/auth/csrf';
+import { shouldUseSecureCookies } from '@/lib/auth/cookies';
 
 function setNodeEnv(value: string) {
   (process.env as Record<string, string | undefined>).NODE_ENV = value;
@@ -129,6 +130,41 @@ describe('Authentication & Session Secret Security Gate', () => {
       const { token } = createCsrfToken();
       expect(token).toBeDefined();
       expect(verifyCsrfToken(token, token)).toBe(true);
+    });
+  });
+
+  describe('Cookie transport security', () => {
+    it('does not mark cookies secure for explicit loopback HTTP production QA', () => {
+      setNodeEnv('production');
+      process.env.NEXTAUTH_URL = 'http://localhost:3000';
+      process.env.ALLOW_INSECURE_LOCAL_COOKIES = 'true';
+
+      expect(shouldUseSecureCookies()).toBe(false);
+    });
+
+    it('keeps cookies secure unless local HTTP is explicitly opted into', () => {
+      setNodeEnv('production');
+      process.env.NEXTAUTH_URL = 'http://localhost:3000';
+
+      expect(shouldUseSecureCookies()).toBe(true);
+    });
+
+    it('keeps cookies secure for HTTPS production', () => {
+      setNodeEnv('production');
+      process.env.NEXTAUTH_URL = 'https://sicklecare.example';
+      process.env.ALLOW_INSECURE_LOCAL_COOKIES = 'true';
+
+      expect(shouldUseSecureCookies()).toBe(true);
+    });
+
+    it('fails closed to secure cookies when production URL is absent or invalid', () => {
+      setNodeEnv('production');
+      delete process.env.NEXTAUTH_URL;
+      process.env.ALLOW_INSECURE_LOCAL_COOKIES = 'true';
+      expect(shouldUseSecureCookies()).toBe(true);
+
+      process.env.NEXTAUTH_URL = 'not-a-url';
+      expect(shouldUseSecureCookies()).toBe(true);
     });
   });
 });

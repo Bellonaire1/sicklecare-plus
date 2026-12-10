@@ -1,5 +1,6 @@
 import { SignJWT, jwtVerify } from 'jose';
 import { cookies } from 'next/headers';
+import { shouldUseSecureCookies } from '@/lib/auth/cookies';
 
 export interface SessionPayload {
   userId: string;
@@ -54,7 +55,7 @@ export async function setSession(userId: string, role: string) {
   (await cookies()).set('session', session, {
     expires: new Date(expires),
     httpOnly: true,
-    secure: process.env.NODE_ENV === 'production',
+    secure: shouldUseSecureCookies(),
     sameSite: 'lax',
   });
 }
