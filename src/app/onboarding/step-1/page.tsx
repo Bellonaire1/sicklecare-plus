@@ -6,7 +6,7 @@ import OnboardingHeader from '@/components/OnboardingHeader';
 import '../../../styles/onboarding.css';
 
 const FOCUS_OPTIONS = [
-  { id: 'crisis', label: '🛡️ Crisis Prevention' },
+  { id: 'crisis', label: '🛡️ Pain & Symptom Logs' },
   { id: 'hydration', label: '💧 Hydration & Pain' },
   { id: 'sos', label: '⚡ Emergency ID' },
   { id: 'caregiver', label: '🤝 Caregiver Sync' },
@@ -87,19 +87,19 @@ export default function OnboardingStep1() {
         {/* Step counter for screen readers and visual consistency */}
         <p className="onboarding-step-text" aria-live="polite">Step 1 of 3</p>
 
-        <h1 className="onboarding-title">Proactive Care, Simplified</h1>
+        <h1 className="onboarding-title">Daily Care, Simplified</h1>
         <p className="onboarding-subtitle">
-          Your intelligent companion for crisis prevention, care coordination, and emergency safety.
+          Log pain and symptoms, track daily hydration, review personal patterns, and access emergency information in one place.
         </p>
 
-        {/* Short, Punchy Marketing Pillars */}
+        {/* Feature Overview Pillars */}
         <div className="onboarding-pillars" aria-label="Key features">
           <div className="onboarding-pillar-card">
             <div className="onboarding-pillar-icon" aria-hidden="true">🛡️</div>
             <div className="onboarding-pillar-content">
-              <h2 className="onboarding-pillar-title">Crisis Prevention</h2>
+              <h2 className="onboarding-pillar-title">Pain &amp; Symptom Logging</h2>
               <p className="onboarding-pillar-desc">
-                Log pain, symptoms, and hydration in seconds. Catch triggers early.
+                Record pain, symptoms, and daily hydration in seconds, and review your logged patterns over time.
               </p>
             </div>
           </div>

@@ -5,10 +5,23 @@ import { useRouter } from 'next/navigation';
 import OnboardingHeader from '@/components/OnboardingHeader';
 import '../../../styles/onboarding.css';
 
+const HYDRATION_GOAL_PRESETS = [1.5, 2.0, 2.5, 3.0, 3.5, 4.0, 4.5, 5.0] as const;
+
 export default function OnboardingStep2() {
   const router = useRouter();
   const [userRole, setUserRole] = useState<string | null>(null);
-  const [hydrationGoal, setHydrationGoal] = useState<number>(3.0);
+  const [hydrationGoal, setHydrationGoal] = useState<number | null>(() => {
+    if (typeof window === 'undefined') return null;
+    const savedGoal = localStorage.getItem('sc_hydration_goal');
+    if (savedGoal !== null) {
+      const parsed = parseFloat(savedGoal);
+      if (Number.isFinite(parsed) && parsed > 0) {
+        return parsed;
+      }
+    }
+    return null;
+  });
+  const [hasExplicitGoalChange, setHasExplicitGoalChange] = useState<boolean>(false);
   const [enableReminders, setEnableReminders] = useState<boolean>(true);
 
   useEffect(() => {
@@ -23,9 +36,25 @@ export default function OnboardingStep2() {
       .catch(() => router.push('/auth?mode=login'));
   }, [router]);
 
+  const handleSelectHydrationGoal = (goal: number) => {
+    setHasExplicitGoalChange(true);
+    setHydrationGoal(prev => (prev === goal ? null : goal));
+  };
+
+  const handleClearHydrationGoal = () => {
+    setHasExplicitGoalChange(true);
+    setHydrationGoal(null);
+  };
+
   const handleNext = () => {
     if (typeof window !== 'undefined') {
-      localStorage.setItem('sc_hydration_goal', hydrationGoal.toString());
+      if (hasExplicitGoalChange) {
+        if (hydrationGoal !== null) {
+          localStorage.setItem('sc_hydration_goal', hydrationGoal.toString());
+        } else {
+          localStorage.removeItem('sc_hydration_goal');
+        }
+      }
       localStorage.setItem('sc_enable_reminders', enableReminders ? 'true' : 'false');
     }
     router.push('/onboarding/step-3');
@@ -80,19 +109,19 @@ export default function OnboardingStep2() {
         {/* Step counter for screen readers and visual consistency */}
         <p className="onboarding-step-text" aria-live="polite">Step 2 of 3</p>
 
-        <h1 className="onboarding-title">Smart AI & Wellness</h1>
+        <h1 className="onboarding-title">Educational AI &amp; Wellness</h1>
         <p className="onboarding-subtitle">
-          Evidence-based health guidance backed by clinical safety guardrails.
+          General sickle cell education, your recorded health-log history, and quick access to emergency options.
         </p>
 
-        {/* Short, Punchy Educational Highlights — using patient-friendly language */}
+        {/* Educational Highlights — patient-friendly, non-diagnostic copy */}
         <div className="onboarding-pillars" aria-label="AI and wellness features">
           <div className="onboarding-pillar-card">
             <div className="onboarding-pillar-icon onboarding-pillar-icon--tertiary" aria-hidden="true">💡</div>
             <div className="onboarding-pillar-content">
-              <h2 className="onboarding-pillar-title">AI Health Assistant</h2>
+              <h2 className="onboarding-pillar-title">Educational AI Assistant</h2>
               <p className="onboarding-pillar-desc">
-                Instant educational answers on pain, hydration, and weather triggers.
+                General educational information on hydration, pain topics, and everyday triggers — never medical advice or diagnosis.
               </p>
             </div>
           </div>
@@ -100,10 +129,9 @@ export default function OnboardingStep2() {
           <div className="onboarding-pillar-card">
             <div className="onboarding-pillar-icon" aria-hidden="true">🔒</div>
             <div className="onboarding-pillar-content">
-              {/* Was "Immutable Event Logs" — replaced with patient-friendly language (H2 fix) */}
-              <h2 className="onboarding-pillar-title">Permanent Health Records</h2>
+              <h2 className="onboarding-pillar-title">Recorded Health History</h2>
               <p className="onboarding-pillar-desc">
-                Your entries are retained as a record for review with your hematologist; keep them accurate and discuss medical decisions with your care team.
+                Review your logged pain, symptoms, and hydration history with your hematologist or care team when discussing your care.
               </p>
             </div>
           </div>
@@ -111,10 +139,9 @@ export default function OnboardingStep2() {
           <div className="onboarding-pillar-card">
             <div className="onboarding-pillar-icon onboarding-pillar-icon--secondary" aria-hidden="true">🚨</div>
             <div className="onboarding-pillar-content">
-              {/* Was "3-Branch Safety Escalation" — replaced with patient-friendly language (H2 fix) */}
-              <h2 className="onboarding-pillar-title">Smart Distress Detection</h2>
+              <h2 className="onboarding-pillar-title">Access to Emergency Options</h2>
               <p className="onboarding-pillar-desc">
-                Detects distress language and surfaces an immediate SOS alert when you need help.
+                Open your saved emergency contacts, Medical ID, and manual calling options whenever you choose during urgent moments.
               </p>
             </div>
           </div>
@@ -122,27 +149,49 @@ export default function OnboardingStep2() {
 
         {/* Interactive Routine Preview */}
         <div className="onboarding-interactive-section">
-          <span className="onboarding-interactive-label" id="wellness-label">Wellness Goal Preview</span>
-          
+          <span className="onboarding-interactive-label" id="wellness-label">Wellness Preferences</span>
+
           <div className="onboarding-field" style={{ marginBottom: '12px' }}>
-            <label className="onboarding-label" htmlFor="hydration-goal">
-              Hydration Goal: <strong>{hydrationGoal.toFixed(1)} L/day</strong>
-            </label>
-            <input
-              id="hydration-goal"
-              type="range"
-              min="1.5"
-              max="5.0"
-              step="0.5"
-              value={hydrationGoal}
-              onChange={(e) => setHydrationGoal(parseFloat(e.target.value))}
-              aria-label={`Daily hydration goal: ${hydrationGoal.toFixed(1)} litres per day`}
-              aria-valuemin={1.5}
-              aria-valuemax={5.0}
-              aria-valuenow={hydrationGoal}
-              aria-valuetext={`${hydrationGoal.toFixed(1)} litres per day`}
-              style={{ width: '100%', cursor: 'pointer', accentColor: 'var(--color-roles-primary)' }}
-            />
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+              <span className="onboarding-label" id="hydration-goal-label" aria-live="polite">
+                Personal Hydration Goal (optional):{' '}
+                <strong>{hydrationGoal !== null ? `${hydrationGoal.toFixed(1)} L/day` : 'Not set'}</strong>
+              </span>
+              {hydrationGoal !== null && (
+                <button
+                  type="button"
+                  onClick={handleClearHydrationGoal}
+                  className="onboarding-header-skip-btn"
+                  aria-label="Clear selected hydration goal"
+                >
+                  Clear goal
+                </button>
+              )}
+            </div>
+            <p className="onboarding-field-hint" style={{ margin: '2px 0 6px' }}>
+              Hydration needs are individual. Follow the fluid guidance recommended by your healthcare team, or leave this unset.
+            </p>
+            <div
+              className="onboarding-pills"
+              role="group"
+              aria-labelledby="hydration-goal-label"
+            >
+              {HYDRATION_GOAL_PRESETS.map(val => {
+                const isSelected = hydrationGoal === val;
+                return (
+                  <button
+                    key={val}
+                    type="button"
+                    onClick={() => handleSelectHydrationGoal(val)}
+                    className={`onboarding-pill-btn ${isSelected ? 'onboarding-pill-btn--active' : ''}`}
+                    aria-pressed={isSelected}
+                    aria-label={`${isSelected ? 'Deselect' : 'Select'} ${val.toFixed(1)} litres per day hydration goal`}
+                  >
+                    {val.toFixed(1)} L
+                  </button>
+                );
+              })}
+            </div>
           </div>
 
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>

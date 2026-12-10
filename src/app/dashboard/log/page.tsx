@@ -771,7 +771,7 @@ export default function LogPage() {
       {tab === 'hydration' && (
         <form className="sc-card log-form" onSubmit={handleHydrationSubmit}>
           <h2 className="sc-card-title">Hydration</h2>
-          <p className="screen-subtitle">Staying hydrated is key to preventing crises.</p>
+          <p className="screen-subtitle">Track your fluid intake and follow the hydration guidance provided by your healthcare team.</p>
 
           <div className="sc-input-group">
             <label className="sc-label" htmlFor="amountMl">
