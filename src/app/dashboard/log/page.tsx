@@ -92,6 +92,7 @@ function labelForCrisis(crisis: { id?: string; painScore: number; bodyLocation: 
 export default function LogPage() {
   const router = useRouter();
   const [tab, setTab] = useState<LogTab>('crisis');
+  const logTabRefs = useRef<Record<LogTab, HTMLButtonElement | null>>({ crisis: null, symptom: null, hydration: null });
   const [role, setRole] = useState<string | null>(null);
   const [userId, setUserId] = useState<string | null>(null);
   const verifiedUserIdRef = useRef<string | null>(null);
@@ -119,6 +120,22 @@ export default function LogPage() {
 
   // Hydration form state
   const [amountMl, setAmountMl] = useState('');
+
+  const handleLogTabKeyDown = (event: React.KeyboardEvent<HTMLButtonElement>, currentTab: LogTab) => {
+    const tabs: LogTab[] = ['crisis', 'symptom', 'hydration'];
+    const currentIndex = tabs.indexOf(currentTab);
+    let nextIndex: number | null = null;
+    if (event.key === 'ArrowRight') nextIndex = (currentIndex + 1) % tabs.length;
+    if (event.key === 'ArrowLeft') nextIndex = (currentIndex - 1 + tabs.length) % tabs.length;
+    if (event.key === 'Home') nextIndex = 0;
+    if (event.key === 'End') nextIndex = tabs.length - 1;
+    if (nextIndex !== null) {
+      event.preventDefault();
+      const nextTab = tabs[nextIndex];
+      setTab(nextTab);
+      logTabRefs.current[nextTab]?.focus();
+    }
+  };
 
   const bodyLocation = [
     ...selectedPainRegions.map(formatPainRegion),
@@ -665,23 +682,23 @@ export default function LogPage() {
       )}
 
       <div className="log-tabs" role="tablist" aria-label="Health log types">
-        <button type="button" role="tab" aria-selected={tab === 'crisis'} className={`log-tab-btn ${tab === 'crisis' ? 'log-tab-btn--active' : ''}`} onClick={() => setTab('crisis')}>
+        <button type="button" role="tab" id="health-log-tab-crisis" aria-controls="health-log-panel-crisis" aria-selected={tab === 'crisis'} tabIndex={tab === 'crisis' ? 0 : -1} ref={(element) => { logTabRefs.current.crisis = element; }} onKeyDown={(event) => handleLogTabKeyDown(event, 'crisis')} className={`log-tab-btn ${tab === 'crisis' ? 'log-tab-btn--active' : ''}`} onClick={() => setTab('crisis')}>
           Crisis
         </button>
-        <button type="button" role="tab" aria-selected={tab === 'symptom'} className={`log-tab-btn ${tab === 'symptom' ? 'log-tab-btn--active' : ''}`} onClick={() => setTab('symptom')}>
+        <button type="button" role="tab" id="health-log-tab-symptom" aria-controls="health-log-panel-symptom" aria-selected={tab === 'symptom'} tabIndex={tab === 'symptom' ? 0 : -1} ref={(element) => { logTabRefs.current.symptom = element; }} onKeyDown={(event) => handleLogTabKeyDown(event, 'symptom')} className={`log-tab-btn ${tab === 'symptom' ? 'log-tab-btn--active' : ''}`} onClick={() => setTab('symptom')}>
           Symptom
         </button>
-        <button type="button" role="tab" aria-selected={tab === 'hydration'} className={`log-tab-btn ${tab === 'hydration' ? 'log-tab-btn--active' : ''}`} onClick={() => setTab('hydration')}>
+        <button type="button" role="tab" id="health-log-tab-hydration" aria-controls="health-log-panel-hydration" aria-selected={tab === 'hydration'} tabIndex={tab === 'hydration' ? 0 : -1} ref={(element) => { logTabRefs.current.hydration = element; }} onKeyDown={(event) => handleLogTabKeyDown(event, 'hydration')} className={`log-tab-btn ${tab === 'hydration' ? 'log-tab-btn--active' : ''}`} onClick={() => setTab('hydration')}>
           Hydration
         </button>
       </div>
 
       {tab === 'crisis' && (
-        <form id="sc-crisis-entry-form" className="sc-card log-form" onSubmit={handleCrisisSubmit}>
+        <form id="health-log-panel-crisis" role="tabpanel" aria-labelledby="health-log-tab-crisis" tabIndex={0} className="sc-card log-form" onSubmit={handleCrisisSubmit}>
           <h2 className="sc-card-title">Pain Crisis</h2>
 
           <div>
-            <label className="sc-label" htmlFor="painScore">Pain level (1–10) <span className="required-mark" aria-hidden="true">*</span></label>
+            <label id="pain-score-label" className="sc-label" htmlFor="painScore">Pain level (1–10) <span className="required-mark" aria-hidden="true">*</span></label>
             <div className="pain-score-choices" role="group" aria-label="Choose pain level from 1 to 10">
               {Array.from({ length: 10 }, (_, index) => index + 1).map((score) => (
                 <button
@@ -698,10 +715,10 @@ export default function LogPage() {
             </div>
             <div className="pain-score-slider">
               <div className="pain-score-slider-header">
-                <label className="screen-subtitle" htmlFor="painScore">Or adjust with slider</label>
+                <span id="pain-score-slider-label" className="screen-subtitle">Or adjust with slider</span>
                 <output className={`pain-score-value${painScore === null ? ' pain-score-value--empty' : ''}`} htmlFor="painScore" aria-live="polite">{painScore === null ? 'Not set' : `${painScore}/10`}</output>
               </div>
-              <input className="log-range" id="painScore" type="range" min={1} max={10} step={1} value={painScore ?? 1} aria-valuetext={painScore === null ? 'Not selected. Choose a pain level from 1 to 10.' : `${painScore} out of 10`} onChange={(e) => setPainScore(Number(e.target.value))} />
+              <input className="log-range" id="painScore" type="range" min={1} max={10} step={1} value={painScore ?? 1} aria-labelledby="pain-score-label pain-score-slider-label" aria-valuetext={painScore === null ? 'Not selected. Choose a pain level from 1 to 10.' : `${painScore} out of 10`} onChange={(e) => setPainScore(Number(e.target.value))} />
             </div>
            </div>
 
@@ -732,7 +749,7 @@ export default function LogPage() {
       )}
 
       {tab === 'symptom' && (
-        <form className="sc-card log-form" onSubmit={handleSymptomSubmit}>
+        <form id="health-log-panel-symptom" role="tabpanel" aria-labelledby="health-log-tab-symptom" tabIndex={0} className="sc-card log-form" onSubmit={handleSymptomSubmit}>
           <h2 className="sc-card-title">Symptom</h2>
 
           <div className="sc-input-group">
@@ -769,7 +786,7 @@ export default function LogPage() {
       )}
 
       {tab === 'hydration' && (
-        <form className="sc-card log-form" onSubmit={handleHydrationSubmit}>
+        <form id="health-log-panel-hydration" role="tabpanel" aria-labelledby="health-log-tab-hydration" tabIndex={0} className="sc-card log-form" onSubmit={handleHydrationSubmit}>
           <h2 className="sc-card-title">Hydration</h2>
           <p className="screen-subtitle">Track your fluid intake and follow the hydration guidance provided by your healthcare team.</p>
 

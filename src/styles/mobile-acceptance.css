@@ -298,8 +298,13 @@ html.sc-premium[data-sc-effective='dark'] .auth-page {
 }
 html.sc-premium[data-sc-effective='dark'] :is(.auth-mobile-brand-title, .auth-panel-title, .auth-page .sc-label) { color: var(--sc-ink); }
 html.sc-premium[data-sc-effective='dark'] .auth-page :is(.auth-forgot-link, .auth-link-btn, .auth-input-hint, .auth-password-reqs li, .auth-alt-text, .auth-footer, .auth-divider-text) { color: var(--sc-text-2); }
+html.sc-premium[data-sc-effective='dark'] .auth-page .auth-panel-subtitle,
+html.sc-premium[data-sc-effective='dark'] .auth-page .auth-form-note { color: var(--sc-text-2) !important; }
 html.sc-premium[data-sc-effective='dark'] .auth-page :is(.auth-forgot-link, .auth-link-btn) { color: var(--sc-ink); }
 html.sc-premium[data-sc-effective='dark'] .auth-page .sc-input::placeholder { color: var(--sc-muted); }
+html.sc-premium[data-sc-effective='dark'] .meds-tabs--compact .medication-add-action:not(.log-tab-btn--active) { color: #F3B4C5 !important; }
+html.sc-premium[data-sc-effective='dark'] .profile-action-btn--danger { color: #FFB8B8 !important; border-color: #FFB8B8 !important; }
+html.sc-premium[data-sc-effective='dark'] .emergency-btn-primary { background: var(--sc-primary) !important; border-color: var(--sc-primary) !important; color: #06201E !important; }
 html.sc-premium[data-sc-effective='dark'] .sc-control-label { color: var(--sc-ink); }
 html.sc-premium[data-sc-effective='dark'] .auth-brand { background: #0B1525; }
 html.sc-premium[data-sc-effective='dark'] .auth-tabs { background: var(--sc-teal-tint); border-color: var(--sc-border); }
@@ -433,18 +438,23 @@ html.sc-premium .dose-action-btn--skip:not(:disabled):focus-visible {
   outline: 3px solid var(--sc-primary);
   outline-offset: 2px;
 }
-/* Suggested questions occupy a single horizontal row instead of 3 stacked rows. */
+/* Keep every suggested question discoverable without requiring a hidden swipe. */
 html.sc-premium .chat-starters {
   flex: 0 0 auto;
-  flex-wrap: nowrap;
-  overflow-x: auto;
-  overscroll-behavior-x: contain;
+  flex-wrap: wrap;
+  overflow: visible;
+  overscroll-behavior-x: auto;
   max-width: 100%;
   padding-bottom: 5px;
   margin-bottom: 8px;
-  -webkit-overflow-scrolling: touch;
 }
-html.sc-premium .chat-starter { flex: 0 0 auto; white-space: nowrap; }
+html.sc-premium .chat-starter {
+  flex: 1 1 220px;
+  min-width: min(100%, 220px);
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
 html.sc-premium .chat-emergency-hint { margin-bottom: 8px; }
 html.sc-premium .chat-shell .screen-header { margin-bottom: 8px; }
 html.sc-premium .chat-shell .screen-title { margin-bottom: 2px; }
@@ -456,4 +466,24 @@ html.sc-premium .dashboard-content .chat-messages {
   min-height: 0;
   overflow-y: auto;
   overscroll-behavior-y: contain;
+}
+
+/* The artwork remains the accessible visual layer; region controls stay in the list. */
+html.sc-premium .body-pain-map__illustration-wrap {
+  min-height: 420px;
+  padding: 16px;
+}
+html.sc-premium .body-pain-map__illustration { width: min(100%, 300px); }
+html.sc-premium .body-pain-map__region {
+  fill-opacity: .24;
+  stroke-width: 1;
+}
+html.sc-premium .body-pain-map__region:hover,
+html.sc-premium .body-pain-map__region:focus-visible {
+  fill-opacity: .62;
+  stroke-width: 2;
+}
+html.sc-premium .body-pain-map__region--selected {
+  fill-opacity: .95;
+  stroke-width: 2.5;
 }

@@ -18,8 +18,9 @@
 }
 
 .screen-subtitle {
-  color: var(--color-roles-on-surface-variant);
+  color: var(--sc-text-2, var(--color-roles-on-surface-variant));
   font-size: 14px;
+  line-height: 1.55;
   margin: 0;
 }
 
@@ -81,6 +82,13 @@
   transition: background-color 0.15s ease, color 0.15s ease;
 }
 
+.log-tab-btn:focus-visible {
+  outline: 3px solid var(--sc-ink, var(--color-roles-primary));
+  outline-offset: 3px;
+  position: relative;
+  z-index: 1;
+}
+
 .log-tab-btn:hover {
   background: var(--color-roles-surface-container-low);
 }
@@ -101,6 +109,10 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--spacing-collection-medium-spacing);
+}
+
+.log-form:focus {
+  outline: none;
 }
 
 .pain-score-slider {
@@ -208,6 +220,11 @@
   width: min(100%, 236px);
   height: auto;
   overflow: visible;
+}
+
+.body-pain-map__rendered-artwork {
+  pointer-events: none;
+  user-select: none;
 }
 
 .body-pain-map__controls {

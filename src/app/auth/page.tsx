@@ -723,11 +723,12 @@ function AuthFormContent() {
                   minLength={8}
                   autoComplete="new-password"
                   suppressHydrationWarning
-                  aria-describedby={fieldErrors.password ? 'reg-password-error' : 'reg-password-reqs'}
+                  aria-describedby={fieldErrors.password ? 'reg-password-error' : 'reg-password-hint'}
                   aria-invalid={Boolean(fieldErrors.password)}
                   onBlur={(e) => handleBlur(e, 'Password')}
                   onChange={handleRegFieldChange('password')}
                 />
+                <span id="reg-password-hint" className="auth-input-hint">Use at least 8 characters with upper- and lowercase letters, a number, and a special character.</span>
                 {fieldErrors.password ? (
                   <span id="reg-password-error" className="auth-input-hint" style={{ color: 'var(--color-roles-error)' }} role="alert">
                     {fieldErrors.password}

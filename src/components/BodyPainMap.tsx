@@ -127,12 +127,22 @@ export default function BodyPainMap({
       <div className="body-pain-map__illustration-wrap">
         <svg className="body-pain-map__illustration" viewBox="0 0 236 370" role="group" aria-label={`${view} body pain map. Patient left/right orientation is shown above. Select a highlighted body region.`}>
           <g className="body-pain-map__artwork" aria-hidden="true">
-            <g className="body-pain-map__silhouette">
-              <ellipse cx="118" cy="37" rx="22" ry="25" />
-              <path d="M102 64 Q118 55 134 64 L151 75 L164 141 L151 207 L147 348 L121 348 L118 214 L115 348 L89 348 L85 207 L72 141 L85 75Z" />
-              <path d="M78 79 L45 174 Q42 190 58 194 L76 126Z" />
-              <path d="M158 79 L191 174 Q194 190 178 194 L160 126Z" />
-            </g>
+           <g className="body-pain-map__silhouette">
+             <ellipse cx="118" cy="37" rx="22" ry="25" />
+             <path d="M102 64 Q118 55 134 64 L151 75 L164 141 L151 207 L147 348 L121 348 L118 214 L115 348 L89 348 L85 207 L72 141 L85 75Z" />
+             <path d="M78 79 L45 174 Q42 190 58 194 L76 126Z" />
+             <path d="M158 79 L191 174 Q194 190 178 194 L160 126Z" />
+           </g>
+            <image
+              className="body-pain-map__rendered-artwork"
+              href={`/bodymap/body-map-${view}.webp`}
+              x="0"
+              y="0"
+              width="236"
+              height="370"
+              preserveAspectRatio="xMidYMid meet"
+              aria-hidden="true"
+            />
           </g>
           <g className="body-pain-map__region-layer">
           {visibleRegions.map((region) => {
