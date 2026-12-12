@@ -59,21 +59,73 @@ describe('BodyPainMap', () => {
     const root = await renderMap();
     const frontLeftArm = container.querySelector('[aria-label="Left arm, not selected"] path') as SVGPathElement;
     const frontRightArm = container.querySelector('[aria-label="Right arm, not selected"] path') as SVGPathElement;
-    expect(frontLeftArm.getAttribute('d')).toContain('M160 78');
-    expect(frontRightArm.getAttribute('d')).toContain('M76 78');
-    expect((container.querySelector('[aria-label="Left hip, not selected"] ellipse') as SVGEllipseElement).getAttribute('cx')).toBe('134.5');
-    expect((container.querySelector('[aria-label="Right hip, not selected"] ellipse') as SVGEllipseElement).getAttribute('cx')).toBe('101.5');
+    expect(frontLeftArm.getAttribute('d')).toContain('M158 77');
+    expect(frontRightArm.getAttribute('d')).toContain('M78 77');
+    expect((container.querySelector('[aria-label="Left hip, not selected"] path') as SVGPathElement).getAttribute('d')).toContain('M132 150');
+    expect((container.querySelector('[aria-label="Right hip, not selected"] path') as SVGPathElement).getAttribute('d')).toContain('M104 150');
 
     await act(async () => {
       (Array.from(container.querySelectorAll('button')).find((button) => button.textContent === 'Back view') as HTMLButtonElement).click();
     });
     const backLeftArm = container.querySelector('[aria-label="Left arm, not selected"] path') as SVGPathElement;
     const backRightArm = container.querySelector('[aria-label="Right arm, not selected"] path') as SVGPathElement;
-    expect(backLeftArm.getAttribute('d')).toContain('M76 78');
-    expect(backRightArm.getAttribute('d')).toContain('M160 78');
-    expect((container.querySelector('[aria-label="Left hip, not selected"] ellipse') as SVGEllipseElement).getAttribute('cx')).toBe('101.5');
-    expect((container.querySelector('[aria-label="Right hip, not selected"] ellipse') as SVGEllipseElement).getAttribute('cx')).toBe('134.5');
+    expect(backLeftArm.getAttribute('d')).toContain('M78 77');
+    expect(backRightArm.getAttribute('d')).toContain('M158 77');
+    expect((container.querySelector('[aria-label="Left hip, not selected"] path') as SVGPathElement).getAttribute('d')).toContain('M104 150');
+    expect((container.querySelector('[aria-label="Right hip, not selected"] path') as SVGPathElement).getAttribute('d')).toContain('M132 150');
     expect(container.textContent).toContain("Back view: your left is on the left side of this picture.");
+    root.unmount();
+  });
+
+  it('keeps elbow and knee targets separate from the larger limb regions', async () => {
+    const root = await renderMap();
+    const leftArm = container.querySelector('[data-region-id="left-arm"] path') as SVGPathElement;
+    const leftElbow = container.querySelector('[data-region-id="left-elbow"] ellipse') as SVGEllipseElement;
+    const leftLeg = container.querySelector('[data-region-id="left-leg"] path') as SVGPathElement;
+    const leftKnee = container.querySelector('[data-region-id="left-knee"] ellipse') as SVGEllipseElement;
+
+    expect(leftArm.getAttribute('d')).toContain('M199 141');
+    expect(leftElbow.getAttribute('cx')).toBe('197');
+    expect(leftElbow.getAttribute('cy')).toBe('132.5');
+    expect(leftLeg.getAttribute('d')).toContain('M141 282');
+    expect(leftKnee.getAttribute('cx')).toBe('148');
+    expect(leftKnee.getAttribute('cy')).toBe('272');
+    expect(leftArm.getAttribute('d')).not.toContain('L193 169');
+    expect(leftLeg.getAttribute('d')).not.toContain('L145 346');
+    expect(container.querySelectorAll('[data-region-id]').length).toBe(14);
+
+    await act(async () => {
+      (Array.from(container.querySelectorAll('button')).find((button) => button.textContent === 'Back view') as HTMLButtonElement).click();
+    });
+    const lowerBack = container.querySelector('[data-region-id="lower-back"] path') as SVGPathElement;
+    expect(lowerBack.getAttribute('d')).toContain('M103 141');
+    expect(lowerBack.getAttribute('d')).not.toContain('C128 184');
+    root.unmount();
+  });
+
+  it('keeps every accessible list area synchronized with the selected summary in both views', async () => {
+    const root = await renderMap();
+    const frontLabels = ['Head', 'Neck', 'Chest', 'Abdomen', 'Left arm', 'Right arm', 'Left elbow', 'Right elbow', 'Left hip', 'Right hip', 'Left knee', 'Right knee', 'Left leg', 'Right leg'];
+    for (const label of frontLabels) {
+      await act(async () => {
+        (Array.from(container.querySelectorAll('.body-pain-map__region-control')).find((button) => button.textContent === label) as HTMLButtonElement).click();
+      });
+      expect(container.textContent).toContain(label);
+    }
+    expect(selected).toHaveLength(frontLabels.length);
+
+    await act(async () => {
+      (Array.from(container.querySelectorAll('button')).find((button) => button.textContent === 'Back view') as HTMLButtonElement).click();
+    });
+    const backLabels = ['Head', 'Neck', 'Left arm', 'Right arm', 'Upper back', 'Lower back', 'Left hip', 'Right hip', 'Left knee', 'Right knee', 'Left leg', 'Right leg'];
+    for (const label of backLabels) {
+      await act(async () => {
+        const button = Array.from(container.querySelectorAll('.body-pain-map__region-control')).find((candidate) => candidate.textContent === label) as HTMLButtonElement;
+        if (button.getAttribute('aria-pressed') !== 'true') button.click();
+      });
+      expect(container.textContent).toContain(label);
+    }
+    expect(selected).toHaveLength(16);
     root.unmount();
   });
 

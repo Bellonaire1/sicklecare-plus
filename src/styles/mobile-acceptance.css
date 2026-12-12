@@ -321,7 +321,7 @@ html.sc-premium[data-sc-effective='dark'] .pain-score-choice--selected { backgro
 html.sc-premium[data-sc-effective='dark'] .body-pain-map__illustration-wrap { background: #203449; border-color: var(--sc-border); }
 html.sc-premium[data-sc-effective='dark'] .body-pain-map__silhouette { fill: #5C728A; stroke: #D7E5EC; }
 html.sc-premium[data-sc-effective='dark'] .body-pain-map__region { fill: #2C7F7B; stroke: #8BE6DB; }
-html.sc-premium[data-sc-effective='dark'] .body-pain-map__region--selected { fill: #8D2D4A; stroke: #FFFFFF; }
+html.sc-premium[data-sc-effective='dark'] .body-pain-map__region--selected { fill: var(--sc-primary); stroke: var(--sc-primary); }
 html.sc-premium[data-sc-effective='dark'] .body-pain-map__region-control { background: #15283F; color: var(--sc-ink); border-color: var(--sc-control); }
 html.sc-premium[data-sc-effective='dark'] .body-pain-map__region-control--selected { background: #8D2D4A; color: #FFFFFF; border-color: #F3B4C5; }
 html.sc-premium[data-sc-effective='dark'] .body-pain-map__region:focus-visible,
@@ -470,20 +470,28 @@ html.sc-premium .dashboard-content .chat-messages {
 
 /* The artwork remains the accessible visual layer; region controls stay in the list. */
 html.sc-premium .body-pain-map__illustration-wrap {
-  min-height: 420px;
-  padding: 16px;
+  min-height: 0;
+  padding: 8px;
 }
-html.sc-premium .body-pain-map__illustration { width: min(100%, 300px); }
+html.sc-premium .body-pain-map__illustration { width: min(100%, 236px); }
 html.sc-premium .body-pain-map__region {
-  fill-opacity: .24;
-  stroke-width: 1;
+  fill-opacity: .08;
+  stroke-width: 0;
 }
 html.sc-premium .body-pain-map__region:hover,
 html.sc-premium .body-pain-map__region:focus-visible {
-  fill-opacity: .62;
-  stroke-width: 2;
+  fill-opacity: .25;
+  stroke: var(--sc-primary);
+  stroke-width: 1.5;
 }
 html.sc-premium .body-pain-map__region--selected {
-  fill-opacity: .95;
-  stroke-width: 2.5;
+  fill: var(--sc-primary);
+  fill-opacity: .38;
+  stroke: var(--sc-primary);
+  stroke-width: 1.5;
+}
+@media (min-width: 768px) {
+  html.sc-premium .body-pain-map__illustration {
+    width: min(32vw, 320px);
+  }
 }

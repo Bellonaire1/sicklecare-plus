@@ -17,32 +17,32 @@ interface PainRegion {
 }
 
 const REGIONS: PainRegion[] = [
-  { id: 'head', label: 'Head', view: 'front', shape: 'ellipse', x: 100, y: 16, width: 36, height: 42 },
-  { id: 'neck', label: 'Neck', view: 'front', shape: 'rect', x: 108, y: 55, width: 20, height: 18 },
-  { id: 'chest', label: 'Chest', view: 'front', shape: 'path', x: 75, y: 70, width: 86, height: 72, path: 'M78 75 Q118 58 158 75 L151 139 Q118 150 85 139Z' },
-  { id: 'abdomen', label: 'Abdomen', view: 'front', shape: 'path', x: 84, y: 137, width: 68, height: 70, path: 'M85 138 Q118 148 151 138 L146 206 Q118 214 90 206Z' },
-  { id: 'left-arm', label: 'Left arm', view: 'front', shape: 'path', x: 153, y: 78, width: 36, height: 112, path: 'M160 78 Q177 77 184 94 L193 169 Q191 184 178 188 L166 126Z' },
-  { id: 'right-arm', label: 'Right arm', view: 'front', shape: 'path', x: 47, y: 78, width: 36, height: 112, path: 'M76 78 Q59 77 52 94 L43 169 Q45 184 58 188 L70 126Z' },
-  { id: 'left-elbow', label: 'Left elbow', view: 'front', shape: 'ellipse', x: 169, y: 137, width: 22, height: 22 },
-  { id: 'right-elbow', label: 'Right elbow', view: 'front', shape: 'ellipse', x: 47, y: 137, width: 22, height: 22 },
-  { id: 'left-hip', label: 'Left hip', view: 'front', shape: 'ellipse', x: 122, y: 197, width: 25, height: 25 },
-  { id: 'right-hip', label: 'Right hip', view: 'front', shape: 'ellipse', x: 89, y: 197, width: 25, height: 25 },
-  { id: 'left-knee', label: 'Left knee', view: 'front', shape: 'ellipse', x: 121, y: 286, width: 25, height: 25 },
-  { id: 'right-knee', label: 'Right knee', view: 'front', shape: 'ellipse', x: 90, y: 286, width: 25, height: 25 },
-  { id: 'left-leg', label: 'Left leg', view: 'front', shape: 'path', x: 120, y: 216, width: 29, height: 130, path: 'M120 216 L147 216 L145 346 L121 346Z' },
-  { id: 'right-leg', label: 'Right leg', view: 'front', shape: 'path', x: 88, y: 216, width: 29, height: 130, path: 'M89 216 L116 216 L115 346 L91 346Z' },
-  { id: 'head', label: 'Head', view: 'back', shape: 'ellipse', x: 100, y: 16, width: 36, height: 42 },
-  { id: 'neck', label: 'Neck', view: 'back', shape: 'rect', x: 108, y: 55, width: 20, height: 18 },
-  { id: 'left-arm', label: 'Left arm', view: 'back', shape: 'path', x: 47, y: 78, width: 36, height: 112, path: 'M76 78 Q59 77 52 94 L43 169 Q45 184 58 188 L70 126Z' },
-  { id: 'right-arm', label: 'Right arm', view: 'back', shape: 'path', x: 153, y: 78, width: 36, height: 112, path: 'M160 78 Q177 77 184 94 L193 169 Q191 184 178 188 L166 126Z' },
-  { id: 'upper-back', label: 'Upper back', view: 'back', shape: 'path', x: 78, y: 72, width: 80, height: 70, path: 'M78 75 Q118 58 158 75 L151 139 Q118 150 85 139Z' },
-  { id: 'lower-back', label: 'Lower back', view: 'back', shape: 'path', x: 85, y: 138, width: 66, height: 68, path: 'M85 138 Q118 148 151 138 L146 206 Q118 214 90 206Z' },
-  { id: 'left-hip', label: 'Left hip', view: 'back', shape: 'ellipse', x: 89, y: 197, width: 25, height: 25 },
-  { id: 'right-hip', label: 'Right hip', view: 'back', shape: 'ellipse', x: 122, y: 197, width: 25, height: 25 },
-  { id: 'left-knee', label: 'Left knee', view: 'back', shape: 'ellipse', x: 90, y: 286, width: 25, height: 25 },
-  { id: 'right-knee', label: 'Right knee', view: 'back', shape: 'ellipse', x: 121, y: 286, width: 25, height: 25 },
-  { id: 'left-leg', label: 'Left leg', view: 'back', shape: 'path', x: 88, y: 216, width: 29, height: 130, path: 'M89 216 L116 216 L115 346 L91 346Z' },
-  { id: 'right-leg', label: 'Right leg', view: 'back', shape: 'path', x: 120, y: 216, width: 29, height: 130, path: 'M120 216 L147 216 L145 346 L121 346Z' },
+  { id: 'head', label: 'Head', view: 'front', shape: 'ellipse', x: 101, y: 14, width: 34, height: 49 },
+  { id: 'neck', label: 'Neck', view: 'front', shape: 'rect', x: 101, y: 59, width: 34, height: 18 },
+  { id: 'chest', label: 'Chest', view: 'front', shape: 'path', x: 75, y: 71, width: 86, height: 77, path: 'M77 74 C89 66 103 61 118 61 C133 61 147 66 159 74 L153 109 C149 125 145 138 140 145 C126 151 110 151 96 145 C91 137 87 125 83 109Z' },
+  { id: 'abdomen', label: 'Abdomen', view: 'front', shape: 'path', x: 103, y: 146, width: 30, height: 39, path: 'M103 147 C111 150 125 150 133 147 L132 177 C128 184 123 187 118 188 C113 187 108 184 104 177Z' },
+  { id: 'left-arm', label: 'Left arm', view: 'front', shape: 'path', x: 155, y: 74, width: 75, height: 107, path: 'M158 77 C168 76 176 84 181 97 L190 118 L192 123 L188 126 L182 118 L172 104 L160 96Z M199 141 C205 146 212 155 218 163 L226 174 L223 178 L215 171 L202 158 L195 145Z' },
+  { id: 'right-arm', label: 'Right arm', view: 'front', shape: 'path', x: 6, y: 74, width: 75, height: 107, path: 'M78 77 C68 76 60 84 55 97 L46 118 L44 123 L48 126 L54 118 L64 104 L76 96Z M37 141 C31 146 24 155 18 163 L10 174 L13 178 L21 171 L34 158 L41 145Z' },
+  { id: 'left-elbow', label: 'Left elbow', view: 'front', shape: 'ellipse', x: 191, y: 125, width: 12, height: 15 },
+  { id: 'right-elbow', label: 'Right elbow', view: 'front', shape: 'ellipse', x: 33, y: 125, width: 12, height: 15 },
+  { id: 'left-hip', label: 'Left hip', view: 'front', shape: 'path', x: 126, y: 150, width: 24, height: 37, path: 'M132 150 C141 151 148 158 150 168 C147 178 140 184 130 187 L126 175 L128 159Z' },
+  { id: 'right-hip', label: 'Right hip', view: 'front', shape: 'path', x: 86, y: 150, width: 24, height: 37, path: 'M104 150 C95 151 88 158 86 168 C89 178 96 184 106 187 L110 175 L108 159Z' },
+  { id: 'left-knee', label: 'Left knee', view: 'front', shape: 'ellipse', x: 139, y: 263, width: 18, height: 18 },
+  { id: 'right-knee', label: 'Right knee', view: 'front', shape: 'ellipse', x: 79, y: 263, width: 18, height: 18 },
+  { id: 'left-leg', label: 'Left leg', view: 'front', shape: 'path', x: 126, y: 181, width: 39, height: 176, path: 'M127 181 C137 181 148 185 153 193 L158 245 L156 259 L140 260 L136 244 L128 202Z M141 282 L157 282 L164 340 L156 355 L147 355 L139 347Z' },
+  { id: 'right-leg', label: 'Right leg', view: 'front', shape: 'path', x: 71, y: 181, width: 39, height: 176, path: 'M109 181 C99 181 88 185 83 193 L78 245 L80 259 L96 260 L100 244 L108 202Z M95 282 L79 282 L72 340 L80 355 L89 355 L97 347Z' },
+  { id: 'head', label: 'Head', view: 'back', shape: 'ellipse', x: 101, y: 14, width: 34, height: 49 },
+  { id: 'neck', label: 'Neck', view: 'back', shape: 'rect', x: 101, y: 59, width: 34, height: 18 },
+  { id: 'left-arm', label: 'Left arm', view: 'back', shape: 'path', x: 6, y: 74, width: 75, height: 107, path: 'M78 77 C68 76 60 84 55 97 L46 118 L44 123 L48 126 L54 118 L64 104 L76 96Z M37 141 C31 146 24 155 18 163 L10 174 L13 178 L21 171 L34 158 L41 145Z' },
+  { id: 'right-arm', label: 'Right arm', view: 'back', shape: 'path', x: 155, y: 74, width: 75, height: 107, path: 'M158 77 C168 76 176 84 181 97 L190 118 L192 123 L188 126 L182 118 L172 104 L160 96Z M199 141 C205 146 212 155 218 163 L226 174 L223 178 L215 171 L202 158 L195 145Z' },
+  { id: 'upper-back', label: 'Upper back', view: 'back', shape: 'path', x: 76, y: 71, width: 84, height: 77, path: 'M77 74 C89 66 103 61 118 61 C133 61 147 66 159 74 L153 109 C149 125 145 138 140 145 C126 151 110 151 96 145 C91 137 87 125 83 109Z' },
+  { id: 'lower-back', label: 'Lower back', view: 'back', shape: 'path', x: 103, y: 141, width: 30, height: 28, path: 'M103 141 C111 144 125 144 133 141 L132 161 C128 166 123 169 118 169 C113 169 108 166 104 161Z' },
+  { id: 'left-hip', label: 'Left hip', view: 'back', shape: 'path', x: 86, y: 150, width: 24, height: 37, path: 'M104 150 C95 151 88 158 86 168 C89 178 96 184 106 187 L110 175 L108 159Z' },
+  { id: 'right-hip', label: 'Right hip', view: 'back', shape: 'path', x: 126, y: 150, width: 24, height: 37, path: 'M132 150 C141 151 148 158 150 168 C147 178 140 184 130 187 L126 175 L128 159Z' },
+  { id: 'left-knee', label: 'Left knee', view: 'back', shape: 'ellipse', x: 79, y: 263, width: 18, height: 18 },
+  { id: 'right-knee', label: 'Right knee', view: 'back', shape: 'ellipse', x: 139, y: 263, width: 18, height: 18 },
+  { id: 'left-leg', label: 'Left leg', view: 'back', shape: 'path', x: 71, y: 181, width: 39, height: 176, path: 'M109 181 C99 181 88 185 83 193 L78 245 L80 259 L96 260 L100 244 L108 202Z M95 282 L79 282 L72 340 L80 355 L89 355 L97 347Z' },
+  { id: 'right-leg', label: 'Right leg', view: 'back', shape: 'path', x: 126, y: 181, width: 39, height: 176, path: 'M127 181 C137 181 148 185 153 193 L158 245 L156 259 L140 260 L136 244 L128 202Z M141 282 L157 282 L164 340 L156 355 L147 355 L139 347Z' },
 ];
 
 const regionById = new Map(REGIONS.map((region) => [region.id, region]));
@@ -126,24 +126,16 @@ export default function BodyPainMap({
 
       <div className="body-pain-map__illustration-wrap">
         <svg className="body-pain-map__illustration" viewBox="0 0 236 370" role="group" aria-label={`${view} body pain map. Patient left/right orientation is shown above. Select a highlighted body region.`}>
-          <g className="body-pain-map__artwork" aria-hidden="true">
-           <g className="body-pain-map__silhouette">
-             <ellipse cx="118" cy="37" rx="22" ry="25" />
-             <path d="M102 64 Q118 55 134 64 L151 75 L164 141 L151 207 L147 348 L121 348 L118 214 L115 348 L89 348 L85 207 L72 141 L85 75Z" />
-             <path d="M78 79 L45 174 Q42 190 58 194 L76 126Z" />
-             <path d="M158 79 L191 174 Q194 190 178 194 L160 126Z" />
-           </g>
-            <image
-              className="body-pain-map__rendered-artwork"
-              href={`/bodymap/body-map-${view}.webp`}
-              x="0"
-              y="0"
-              width="236"
-              height="370"
-              preserveAspectRatio="xMidYMid meet"
-              aria-hidden="true"
-            />
-          </g>
+          <image
+            className="body-pain-map__rendered-artwork"
+            href={`/bodymap/body-map-${view}.webp`}
+            x="0"
+            y="0"
+            width="236"
+            height="370"
+            preserveAspectRatio="xMidYMid meet"
+            aria-hidden="true"
+          />
           <g className="body-pain-map__region-layer">
           {visibleRegions.map((region) => {
             const selected = selectedRegions.includes(region.id);

@@ -223,6 +223,7 @@
 }
 
 .body-pain-map__rendered-artwork {
+  display: block;
   pointer-events: none;
   user-select: none;
 }
@@ -271,22 +272,29 @@
 
 .body-pain-map__region {
   fill: var(--color-roles-primary-container);
-  fill-opacity: 0.45;
-  stroke: var(--color-roles-primary);
-  stroke-width: 1.5;
+  fill-opacity: 0.08;
+  stroke: transparent;
+  stroke-width: 0;
   cursor: pointer;
-  transition: fill-opacity 0.15s ease, fill 0.15s ease;
+  transition: fill-opacity 0.15s ease, fill 0.15s ease, stroke 0.15s ease, stroke-width 0.15s ease;
 }
 
 .body-pain-map__region:hover,
 .body-pain-map__region:focus-visible {
-  fill-opacity: 0.8;
+  fill-opacity: 0.25;
+  stroke: var(--color-roles-primary);
+  stroke-width: 1.5;
 }
 
 .body-pain-map__region--selected {
-  fill: var(--color-roles-secondary);
-  fill-opacity: 0.95;
-  stroke: var(--color-roles-on-secondary);
+  fill: var(--color-roles-primary);
+  fill-opacity: 0.38;
+  stroke: var(--color-roles-primary);
+  stroke-width: 1.5;
+}
+
+.body-pain-map__region--selected:focus-visible {
+  stroke: var(--color-roles-secondary);
   stroke-width: 2;
 }
 
