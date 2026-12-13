@@ -3,12 +3,23 @@ import { getSession } from '@/lib/auth/session';
 import { prisma } from '@/lib/db';
 import { generateSecureVerificationCode } from '@/lib/auth/tokens';
 import { sendVerificationEmail } from '@/lib/notifications/email';
+import { verifyCsrfToken, CSRF_COOKIE } from '@/lib/auth/csrf';
+import { cookies } from 'next/headers';
 
-export async function POST() {
+export async function POST(req: Request) {
   try {
     const session = await getSession();
     if (!session) {
       return NextResponse.json({ code: 'UNAUTHENTICATED', message: 'Not authenticated' }, { status: 401 });
+    }
+
+    const csrfToken = req.headers.get('x-csrf-token');
+    const csrfCookie = (await cookies()).get(CSRF_COOKIE)?.value ?? null;
+    if (!verifyCsrfToken(csrfToken, csrfCookie)) {
+      return NextResponse.json(
+        { code: 'CSRF_FAILED', message: 'Invalid or missing security token. Please refresh and try again.', field: 'csrf' },
+        { status: 403 },
+      );
     }
 
     const user = await prisma.user.findUnique({

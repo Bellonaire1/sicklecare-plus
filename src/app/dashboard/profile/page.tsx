@@ -17,6 +17,7 @@ import {
 import { setActiveUserId, countPendingHealthLogs, clearLocalHealthLogs } from '@/lib/offline/healthLogs';
 import '../screens.css';
 
+import { logoutWithCsrf } from '@/lib/auth/client-csrf';
 interface EmergencyContact {
   id: string;
   name: string;
@@ -351,16 +352,18 @@ export default function ProfilePage() {
       if (!proceed) return;
     }
 
-    setActiveUserId(null);
-    // Clear in-memory active user context. Do NOT delete pending health logs on logout — preserve them for recovery.
-    if (warriorId) {
-      const clearResult = await clearLocalMedicalId(warriorId);
-      if (!clearResult.success) {
-        console.error('Failed to clear offline medical ID cache on logout:', clearResult.error);
+    try {
+      await logoutWithCsrf();
+      setActiveUserId(null);
+      // Do NOT delete pending health logs on logout — preserve them for recovery.
+      if (warriorId) {
+        const clearResult = await clearLocalMedicalId(warriorId);
+        if (!clearResult.success) console.error('Failed to clear offline medical ID cache on logout:', clearResult.error);
       }
+      router.push('/auth?mode=login');
+    } catch (error) {
+      showNotice('error', error instanceof Error ? `${error.message} Try again.` : 'Sign out failed. Please try again.');
     }
-    await fetch('/api/auth/logout', { method: 'POST' }).catch(() => undefined);
-    router.push('/auth?mode=login');
   };
 
   if (!profile) return null;

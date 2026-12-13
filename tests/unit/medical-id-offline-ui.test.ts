@@ -161,6 +161,9 @@ describe('ProfilePage Offline Medical ID Storage UI & Integration Tests', () => 
       if (url === '/api/users/me') {
         return Promise.resolve({ ok: true, json: () => Promise.resolve(mockWarriorProfile) });
       }
+      if (url === '/api/auth/csrf') {
+        return Promise.resolve({ ok: true, json: () => Promise.resolve({ csrfToken: 'mock-csrf-token' }) });
+      }
       if (url === '/api/auth/logout' && init?.method === 'POST') {
         return Promise.resolve({ ok: true, json: () => Promise.resolve({ message: 'Signed out' }) });
       }

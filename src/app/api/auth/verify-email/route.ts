@@ -4,6 +4,8 @@ import { prisma } from '@/lib/db';
 import { z } from 'zod';
 import { formatZodError } from '@/lib/validations';
 import { normalizeCode } from '@/lib/auth/tokens';
+import { verifyCsrfToken, CSRF_COOKIE } from '@/lib/auth/csrf';
+import { cookies } from 'next/headers';
 
 const verifyEmailSchema = z.object({
   code: z
@@ -17,6 +19,15 @@ export async function POST(req: Request) {
     const session = await getSession();
     if (!session) {
       return NextResponse.json({ code: 'UNAUTHENTICATED', message: 'Not authenticated' }, { status: 401 });
+    }
+
+    const csrfToken = req.headers.get('x-csrf-token');
+    const csrfCookie = (await cookies()).get(CSRF_COOKIE)?.value ?? null;
+    if (!verifyCsrfToken(csrfToken, csrfCookie)) {
+      return NextResponse.json(
+        { code: 'CSRF_FAILED', message: 'Invalid or missing security token. Please refresh and try again.', field: 'csrf' },
+        { status: 403 },
+      );
     }
 
     const body = await req.json();

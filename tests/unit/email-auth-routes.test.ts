@@ -45,7 +45,10 @@ describe('email-auth delivery failure contracts', () => {
   });
 
   it('does not report a verification resend as successful when delivery fails', async () => {
-    const response = await resendHandler();
+    const response = await resendHandler(new Request('http://localhost/api/auth/send-verification', {
+      method: 'POST',
+      headers: { 'x-csrf-token': 'csrf-token' },
+    }));
     const body = await response.json();
 
     expect(response.status).toBe(502);

@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useRef, useState } from 'react';
+import { fetchCsrfProtectedPost } from '@/lib/auth/client-csrf';
 
 interface EmailVerificationCardProps {
   userEmail?: string;
@@ -61,11 +62,7 @@ export function EmailVerificationCard({ userEmail, onVerified, onDismiss }: Emai
     setError(null);
 
     try {
-      const res = await fetch('/api/auth/verify-email', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ code: cleanCode }),
-      });
+      const res = await fetchCsrfProtectedPost('/api/auth/verify-email', JSON.stringify({ code: cleanCode }));
 
       const data = await res.json();
 
@@ -86,9 +83,7 @@ export function EmailVerificationCard({ userEmail, onVerified, onDismiss }: Emai
     setError(null);
 
     try {
-      const res = await fetch('/api/auth/send-verification', {
-        method: 'POST',
-      });
+      const res = await fetchCsrfProtectedPost('/api/auth/send-verification');
 
       const data = await res.json();
 

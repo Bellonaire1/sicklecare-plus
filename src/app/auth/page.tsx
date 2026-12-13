@@ -586,7 +586,7 @@ function AuthFormContent() {
           {mode === 'forgot' ? (
             <ForgotPasswordForm onBackToSignIn={() => switchMode('login')} csrfToken={csrfToken} />
           ) : mode === 'login' ? (
-            <form key="login-form" id="panel-login" role="tabpanel" aria-labelledby="tab-login" onSubmit={handleLoginSubmit} className="auth-form" noValidate>
+            <form key="login-form" id="panel-login" method="post" action="/api/auth/login" role="tabpanel" aria-labelledby="tab-login" onSubmit={handleLoginSubmit} className="auth-form" noValidate>
               <div className="sc-input-group">
                 <label htmlFor="login-email" className="sc-label">Email <span className="required-mark" aria-hidden="true">*</span></label>
                 <input
@@ -598,7 +598,6 @@ function AuthFormContent() {
                   required
                   autoComplete="email"
                   value={loginValues.email}
-                  suppressHydrationWarning
                   aria-describedby={fieldErrors.email ? 'login-email-error' : undefined}
                   aria-invalid={Boolean(fieldErrors.email)}
                   onBlur={(e) => handleBlur(e, 'Email')}
@@ -631,7 +630,6 @@ function AuthFormContent() {
                   required
                   autoComplete="current-password"
                   value={loginValues.password}
-                  suppressHydrationWarning
                   aria-describedby={fieldErrors.password ? 'login-password-error' : undefined}
                   aria-invalid={Boolean(fieldErrors.password)}
                   onBlur={(e) => handleBlur(e, 'Password')}
@@ -644,7 +642,7 @@ function AuthFormContent() {
                 )}
               </div>
 
-              <button type="submit" className="sc-btn sc-btn--primary auth-submit-btn" disabled={isSubmitting} suppressHydrationWarning aria-label={isSubmitting ? 'Signing in, please wait' : 'Sign in to your account'}>
+              <button type="submit" className="sc-btn sc-btn--primary auth-submit-btn" disabled={isSubmitting} aria-label={isSubmitting ? 'Signing in, please wait' : 'Sign in to your account'}>
                 {isSubmitting && <ButtonSpinner />}
                 {isSubmitting ? 'Signing in…' : 'Sign In'}
               </button>
@@ -663,7 +661,7 @@ function AuthFormContent() {
               </p>
             </form>
           ) : (
-            <form key="register-form" id="panel-register" role="tabpanel" aria-labelledby="tab-register" onSubmit={handleRegisterSubmit} className="auth-form" noValidate>
+            <form key="register-form" id="panel-register" method="post" action="/api/auth/register" role="tabpanel" aria-labelledby="tab-register" onSubmit={handleRegisterSubmit} className="auth-form" noValidate>
               <div className="sc-input-group">
                 <label htmlFor="reg-name" className="sc-label">Full Name <span className="required-mark" aria-hidden="true">*</span></label>
                 <input
@@ -674,7 +672,6 @@ function AuthFormContent() {
                   placeholder="e.g. Amara Osei"
                   required
                   autoComplete="name"
-                  suppressHydrationWarning
                   aria-describedby={fieldErrors.name ? 'reg-name-error' : 'reg-name-hint'}
                   aria-invalid={Boolean(fieldErrors.name)}
                   onBlur={(e) => handleBlur(e, 'Full Name')}
@@ -699,7 +696,6 @@ function AuthFormContent() {
                   placeholder="you@example.com"
                   required
                   autoComplete="email"
-                  suppressHydrationWarning
                   aria-describedby={fieldErrors.email ? 'reg-email-error' : undefined}
                   aria-invalid={Boolean(fieldErrors.email)}
                   onBlur={(e) => handleBlur(e, 'Email')}
@@ -722,7 +718,6 @@ function AuthFormContent() {
                   required
                   minLength={8}
                   autoComplete="new-password"
-                  suppressHydrationWarning
                   aria-describedby={fieldErrors.password ? 'reg-password-error' : 'reg-password-hint'}
                   aria-invalid={Boolean(fieldErrors.password)}
                   onBlur={(e) => handleBlur(e, 'Password')}
@@ -753,7 +748,6 @@ function AuthFormContent() {
                   className={`sc-input${fieldErrors.dateOfBirth ? ' is-error' : ''}`}
                   required
                   max={todayISO}
-                  suppressHydrationWarning
                   aria-describedby={fieldErrors.dateOfBirth ? 'reg-dob-error' : 'reg-dob-hint'}
                   aria-invalid={Boolean(fieldErrors.dateOfBirth)}
                   onBlur={(e) => handleBlur(e, 'Date of Birth')}
@@ -772,7 +766,6 @@ function AuthFormContent() {
                 type="submit"
                 className="sc-btn sc-btn--primary auth-submit-btn"
                 disabled={isSubmitting}
-                suppressHydrationWarning
                 aria-label={isSubmitting ? 'Creating your account, please wait' : 'Create your SickleCare+ account'}
               >
                 {isSubmitting && <ButtonSpinner />}

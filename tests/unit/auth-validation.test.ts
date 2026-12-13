@@ -315,7 +315,7 @@ describe('Authentication Validation & Medical Claims (Unit Tests)', () => {
       expect(nameInput.classList.contains('is-error')).toBe(false);
     });
 
-    it('toggles password visibility with accessible button and aria-label', async () => {
+    it('toggles password visibility in both directions without submitting or clearing the password', async () => {
       currentMode = 'login';
       const root = createRoot(container);
       await act(async () => {
@@ -323,32 +323,56 @@ describe('Authentication Validation & Medical Claims (Unit Tests)', () => {
       });
 
       const passwordInput = container.querySelector('#login-password') as HTMLInputElement;
-
-      // Type password to reveal toggle button
-      await act(async () => {
-        setInputValue(passwordInput, 'Secret123#');
-      });
-
+      const form = container.querySelector('#panel-login') as HTMLFormElement;
+      const submitSpy = vi.fn((event: Event) => event.preventDefault());
+      form.addEventListener('submit', submitSpy);
       const toggleBtn = container.querySelector('.sc-password-toggle-btn') as HTMLButtonElement;
+
+      // The control is available before typing, and the password starts masked.
       expect(toggleBtn).not.toBeNull();
       expect(passwordInput.type).toBe('password');
       expect(toggleBtn.getAttribute('aria-label')).toBe('Show password');
 
-      // Click toggle button
+      await act(async () => {
+        setInputValue(passwordInput, 'Secret123#');
+      });
+
+      expect(passwordInput.value).toBe('Secret123#');
+      expect(passwordInput.type).toBe('password');
+
       await act(async () => {
         toggleBtn.click();
       });
 
       expect(passwordInput.type).toBe('text');
+      expect(passwordInput.value).toBe('Secret123#');
       expect(toggleBtn.getAttribute('aria-label')).toBe('Hide password');
+      expect(submitSpy).not.toHaveBeenCalled();
 
-      // Click again
       await act(async () => {
         toggleBtn.click();
       });
 
       expect(passwordInput.type).toBe('password');
+      expect(passwordInput.value).toBe('Secret123#');
       expect(toggleBtn.getAttribute('aria-label')).toBe('Show password');
+      expect(submitSpy).not.toHaveBeenCalled();
+    });
+
+    it('uses a POST action for the native fallback so credentials cannot enter the URL', async () => {
+      currentMode = 'login';
+      const root = createRoot(container);
+      await act(async () => {
+        root.render(React.createElement(AuthPage));
+      });
+
+      const loginForm = container.querySelector('#panel-login') as HTMLFormElement;
+      const passwordInput = container.querySelector('#login-password') as HTMLInputElement;
+
+      expect(loginForm.method).toBe('post');
+      expect(loginForm.action).toBe(`${window.location.origin}/api/auth/login`);
+      expect(passwordInput.name).toBe('password');
+      expect(passwordInput.type).toBe('password');
     });
 
     it('ensures forms use noValidate to prevent native browser tooltip collisions', async () => {
@@ -384,6 +408,8 @@ describe('Authentication Validation & Medical Claims (Unit Tests)', () => {
       const regForm = container.querySelector('#panel-register') as HTMLFormElement;
       expect(regForm).not.toBeNull();
       expect(regForm.noValidate).toBe(true);
+      expect(regForm.method).toBe('post');
+      expect(regForm.action).toBe(`${window.location.origin}/api/auth/register`);
 
       // Check forgot password form
       await act(async () => {
@@ -399,6 +425,16 @@ describe('Authentication Validation & Medical Claims (Unit Tests)', () => {
       const forgotForm = container.querySelector('form.auth-form') as HTMLFormElement;
       expect(forgotForm).not.toBeNull();
       expect(forgotForm.noValidate).toBe(true);
+      expect(forgotForm.method).toBe('post');
+      expect(forgotForm.action).toBe(`${window.location.origin}/api/auth/forgot-password`);
+
+      const forgotEmail = container.querySelector('#forgot-email') as HTMLInputElement;
+      await act(async () => {
+        setInputValue(forgotEmail, 'warrior@example.com');
+        forgotForm.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+      });
+      expect(forgotForm.method).toBe('post');
+      expect(forgotForm.action).toBe(`${window.location.origin}/api/auth/reset-password`);
     });
 
     it('submitting both fields empty on Sign In displays errors for both email and password and clears them on correction', async () => {
@@ -498,6 +534,7 @@ describe('Authentication Validation & Medical Claims (Unit Tests)', () => {
       // API call made with credentials
       expect(global.fetch).toHaveBeenCalledWith('/api/auth/login', expect.objectContaining({
         method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': 'mock-csrf-token' },
         body: JSON.stringify({ email: 'warrior@example.com', password: 'ValidPassword123#' }),
       }));
     });

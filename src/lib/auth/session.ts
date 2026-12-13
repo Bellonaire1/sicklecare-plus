@@ -57,6 +57,7 @@ export async function setSession(userId: string, role: string) {
     httpOnly: true,
     secure: shouldUseSecureCookies(),
     sameSite: 'lax',
+    path: '/',
   });
 }
 
@@ -67,5 +68,11 @@ export async function getSession(): Promise<SessionPayload | null> {
 }
 
 export async function clearSession() {
-  (await cookies()).set('session', '', { expires: new Date(0) });
+  (await cookies()).set('session', '', {
+    expires: new Date(0),
+    httpOnly: true,
+    secure: shouldUseSecureCookies(),
+    sameSite: 'lax',
+    path: '/',
+  });
 }

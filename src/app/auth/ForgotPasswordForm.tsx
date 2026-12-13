@@ -178,7 +178,13 @@ export default function ForgotPasswordForm({ onBackToSignIn, csrfToken: initialC
   }
 
   return (
-    <form className="auth-form" onSubmit={step === 'email' ? sendCode : resetPassword} noValidate>
+    <form
+      className="auth-form"
+      method="post"
+      action={step === 'email' ? '/api/auth/forgot-password' : '/api/auth/reset-password'}
+      onSubmit={step === 'email' ? sendCode : resetPassword}
+      noValidate
+    >
       {serverError && (
         <div className="auth-error" role="alert">
           {serverError}
