@@ -10,12 +10,13 @@ import { DM_Sans } from 'next/font/google';
 import ServiceWorkerRegister from '@/components/ServiceWorkerRegister';
 import { ThemeInitializer } from '@/components/ThemePreferences';
 
+// Apply the saved appearance before the first paint. The root element is the
+// only intentionally client-mutated SSR node; its warning is scoped below.
 const themeBootstrap = `(() => {
   try {
     const key = 'sicklecare:appearance';
-    const preference = localStorage.getItem(key) === 'dark' || localStorage.getItem(key) === 'light'
-      ? localStorage.getItem(key)
-      : 'system';
+    const stored = localStorage.getItem(key);
+    const preference = stored === 'dark' || stored === 'light' ? stored : 'system';
     const dark = preference === 'dark' || (preference === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
     document.documentElement.setAttribute('data-sc-theme', preference);
     document.documentElement.setAttribute('data-sc-effective', dark ? 'dark' : 'light');
@@ -69,7 +70,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className={`${dmSans.variable} sc-premium`}>
+    <html
+      lang="en"
+      className={`${dmSans.variable} sc-premium`}
+      suppressHydrationWarning
+    >
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeBootstrap }} />
       </head>

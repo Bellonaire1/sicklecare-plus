@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useSyncExternalStore } from 'react';
+import { useLayoutEffect, useSyncExternalStore } from 'react';
 
 export type ThemePreference = 'system' | 'light' | 'dark';
 export const THEME_STORAGE_KEY = 'sicklecare:appearance';
@@ -29,7 +29,7 @@ export function applyThemePreference(preference: ThemePreference): void {
 
 /** Keeps the theme aligned with the OS and cross-tab changes. No account data involved. */
 export function ThemeInitializer() {
-  useEffect(() => {
+  useLayoutEffect(() => {
     const refresh = () => applyThemePreference(resolvePreference());
     refresh();
     const query = typeof window.matchMedia === 'function'
