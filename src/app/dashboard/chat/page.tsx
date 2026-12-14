@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import ButtonSpinner from '@/components/ButtonSpinner';
+import { splitChatEmphasis, shouldShowDisclaimer } from '@/lib/ai/chat-format';
 import '../screens.css';
 
 interface ChatMessage {
@@ -118,6 +119,8 @@ export default function ChatPage() {
         <p className="screen-subtitle">Educational guidance only — never medical advice. Chat messages are not saved to your account. Leaving this screen may clear the conversation.</p>
       </div>
 
+      <p className="chat-privacy-note">AI questions are sent to DeepSeek, an external AI provider, for processing. Do not include names, contact details or private medical records. AI responses may be inaccurate and are not medical advice.</p>
+
       <aside className="chat-emergency-hint" aria-label="Emergency support">
         Severe or sudden symptoms? <button type="button" onClick={openEmergencyOptions}>View emergency options</button>.
       </aside>
@@ -147,8 +150,8 @@ export default function ChatPage() {
 
           return (
             <div key={msg.id} className={bubbleClass}>
-              {msg.text}
-              {msg.disclaimer && <div className="chat-disclaimer">{msg.disclaimer}</div>}
+              {splitChatEmphasis(msg.text).map((part, index) => part.bold ? <strong key={index}>{part.text}</strong> : <span key={index}>{part.text}</span>)}
+              {shouldShowDisclaimer(msg.text, msg.disclaimer) && <div className="chat-disclaimer">{msg.disclaimer}</div>}
               {msg.role === 'assistant' && msg.branch === 'EMERGENCY' && (
                 <div className="chat-actions">
                      <button type="button" className="sc-btn sc-btn--primary" onClick={openEmergencyOptions}>
