@@ -51,7 +51,7 @@ describe('authenticated auth endpoint CSRF closure', () => {
       id: 'user-1',
       email: 'person@example.com',
       emailVerified: false,
-      verificationCode: '123456',
+      verificationCode: 'verify:123456',
       verificationCodeExpiresAt: new Date(Date.now() + 60_000),
     });
     mocks.update.mockResolvedValue({});

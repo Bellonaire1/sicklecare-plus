@@ -3,7 +3,7 @@ import { getSession } from '@/lib/auth/session';
 import { prisma } from '@/lib/db';
 import { z } from 'zod';
 import { formatZodError } from '@/lib/validations';
-import { normalizeCode } from '@/lib/auth/tokens';
+import { normalizeCode, purposeBoundCode } from '@/lib/auth/tokens';
 import { verifyCsrfToken, CSRF_COOKIE } from '@/lib/auth/csrf';
 import { cookies } from 'next/headers';
 
@@ -73,7 +73,7 @@ export async function POST(req: Request) {
       );
     }
 
-    if (user.verificationCode !== normalizedCode) {
+    if (user.verificationCode !== purposeBoundCode('verify', normalizedCode)) {
       return NextResponse.json(
         {
           code: 'INVALID_CODE',

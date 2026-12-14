@@ -28,3 +28,13 @@ export function generateSecureVerificationCode(): string {
 export function normalizeCode(raw: string): string {
   return raw.replace(/\D/g, '');
 }
+
+/** Prevent a password-reset code from doubling as an email-verification code,
+ * and vice versa, while retaining the existing User.verificationCode column.
+ * Callers send only the six digits to the user; the database stores a purpose tag.
+ */
+export type AuthCodePurpose = 'verify' | 'reset';
+
+export function purposeBoundCode(purpose: AuthCodePurpose, code: string): string {
+  return `${purpose}:${code}`;
+}

@@ -3,7 +3,7 @@ import { cookies } from 'next/headers';
 import { prisma } from '@/lib/db';
 import { formatZodError, forgotPasswordSchema } from '@/lib/validations';
 import { normalizeEmail } from '@/lib/auth/email';
-import { generateSecureVerificationCode } from '@/lib/auth/tokens';
+import { generateSecureVerificationCode, purposeBoundCode } from '@/lib/auth/tokens';
 import { sendPasswordResetEmail } from '@/lib/notifications/email';
 import { checkRateLimit, rateLimitKeyForRequest } from '@/lib/rateLimit';
 import { verifyCsrfToken, CSRF_COOKIE } from '@/lib/auth/csrf';
@@ -54,7 +54,7 @@ export async function POST(req: Request) {
       await prisma.user.update({
         where: { id: user.id },
         data: {
-          verificationCode: resetCode,
+          verificationCode: purposeBoundCode('reset', resetCode),
           verificationCodeExpiresAt: resetCodeExpiresAt,
         },
       });

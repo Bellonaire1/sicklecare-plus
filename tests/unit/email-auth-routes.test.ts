@@ -54,6 +54,7 @@ describe('email-auth delivery failure contracts', () => {
     expect(response.status).toBe(502);
     expect(body.code).toBe('EMAIL_SEND_FAILED');
     expect(body.message).not.toContain('sent');
+    expect(mocks.update.mock.calls[0][0].data.verificationCode).toMatch(/^verify:\d{6}$/);
   });
 
   it('does not claim password-reset delivery and preserves anti-enumeration status', async () => {
@@ -68,5 +69,6 @@ describe('email-auth delivery failure contracts', () => {
     expect(response.status).toBe(202);
     expect(body.message).not.toContain('on its way');
     expect(body.message).not.toContain('delivered');
+    expect(mocks.update.mock.calls[0][0].data.verificationCode).toMatch(/^reset:\d{6}$/);
   });
 });

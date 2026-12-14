@@ -4,7 +4,7 @@ import { prisma } from '@/lib/db';
 import bcrypt from 'bcryptjs';
 import { formatZodError, resetPasswordSchema } from '@/lib/validations';
 import { normalizeEmail } from '@/lib/auth/email';
-import { normalizeCode } from '@/lib/auth/tokens';
+import { normalizeCode, purposeBoundCode } from '@/lib/auth/tokens';
 import { checkRateLimit, rateLimitKeyForRequest } from '@/lib/rateLimit';
 import { verifyCsrfToken, CSRF_COOKIE } from '@/lib/auth/csrf';
 
@@ -64,7 +64,7 @@ export async function POST(req: Request) {
       );
     }
 
-    if (user.verificationCode !== normalizedCode) {
+    if (user.verificationCode !== purposeBoundCode('reset', normalizedCode)) {
       return NextResponse.json(
         { code: 'INVALID_CODE', message: 'That code does not match the code sent to your email. Please check and try again, or request a new code.', field: 'code' },
         { status: 400 }

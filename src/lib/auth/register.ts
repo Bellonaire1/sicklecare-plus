@@ -1,6 +1,6 @@
 import { prisma } from '@/lib/db';
 import { normalizeEmail } from '@/lib/auth/email';
-import { generateSecureVerificationCode } from '@/lib/auth/tokens';
+import { generateSecureVerificationCode, purposeBoundCode } from '@/lib/auth/tokens';
 import bcrypt from 'bcryptjs';
 import { Prisma } from '@prisma/client';
 
@@ -60,7 +60,7 @@ export async function createOrReturnAccount(input: RegisterInput): Promise<Regis
         role: input.role,
         dateOfBirth: new Date(input.dateOfBirth),
         emailVerified: false,
-        verificationCode,
+        verificationCode: purposeBoundCode('verify', verificationCode),
         verificationCodeExpiresAt,
       },
     });

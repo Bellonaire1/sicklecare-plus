@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getSession } from '@/lib/auth/session';
 import { prisma } from '@/lib/db';
-import { generateSecureVerificationCode } from '@/lib/auth/tokens';
+import { generateSecureVerificationCode, purposeBoundCode } from '@/lib/auth/tokens';
 import { sendVerificationEmail } from '@/lib/notifications/email';
 import { verifyCsrfToken, CSRF_COOKIE } from '@/lib/auth/csrf';
 import { cookies } from 'next/headers';
@@ -40,7 +40,7 @@ export async function POST(req: Request) {
     await prisma.user.update({
       where: { id: user.id },
       data: {
-        verificationCode,
+        verificationCode: purposeBoundCode('verify', verificationCode),
         verificationCodeExpiresAt,
       },
     });
