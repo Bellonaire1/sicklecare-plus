@@ -178,27 +178,62 @@ function ProviderHome({ user, onVerified }: { user: UserData; onVerified: () => 
 
 export default function DashboardPage() {
   const [user, setUser] = useState<UserData | null>(null);
+  const [loadState, setLoadState] = useState<'loading' | 'ready' | 'error'>('loading');
+  const [retryAttempt, setRetryAttempt] = useState(0);
 
   useEffect(() => {
     let isMounted = true;
     fetch('/api/auth/me')
-      .then((res) => (res.ok ? res.json() : null))
+      .then(async (res) => {
+        if (!res.ok) throw new Error('Unable to load account');
+        return res.json();
+      })
       .then((data) => {
         if (isMounted && data) {
           setUser(data);
           setActiveUserId(data.id);
+          setLoadState('ready');
+        } else if (isMounted) {
+          setLoadState('error');
         }
       })
-      .catch((err) => console.error('Failed to fetch user in dashboard:', err));
+      .catch((err) => {
+        if (isMounted) setLoadState('error');
+        console.error('Failed to fetch user in dashboard:', err);
+      });
 
     return () => {
       isMounted = false;
     };
-  }, []);
+  }, [retryAttempt]);
+
+  const retryLoad = () => {
+    setLoadState('loading');
+    setRetryAttempt((attempt) => attempt + 1);
+  };
 
   const onVerified = () => setUser((prev) => (prev ? { ...prev, emailVerified: true } : prev));
 
   const content = (() => {
+    if (loadState === 'loading') {
+      return (
+        <div className="dashboard-state" role="status" aria-live="polite" aria-busy="true">
+          <h1 className="dashboard-state-title">Loading your care space</h1>
+          <p className="dashboard-state-copy">Your account details are being checked securely.</p>
+        </div>
+      );
+    }
+
+    if (loadState === 'error') {
+      return (
+        <div className="dashboard-state" role="alert">
+          <h1 className="dashboard-state-title">We couldn&apos;t load your care space</h1>
+          <p className="dashboard-state-copy">Check your connection and try again. Your offline records remain on this device.</p>
+          <button type="button" className="sc-btn sc-btn--primary" onClick={retryLoad}>Try again</button>
+        </div>
+      );
+    }
+
     if (!user) {
       return (
         <div>

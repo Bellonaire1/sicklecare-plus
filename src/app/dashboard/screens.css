@@ -524,6 +524,11 @@
   background: var(--color-roles-surface);
 }
 
+.chat-clear-action {
+  align-self: flex-start;
+  margin-top: 8px;
+}
+
 .chat-input-row .sc-input {
   flex: 1;
   min-width: 0;
@@ -553,12 +558,24 @@
   gap: 8px;
 }
 
+.profile-medical-id-heading {
+  gap: 12px;
+}
+
+.profile-medical-id-actions {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
 @media (max-width: 480px) {
   .chat-starters { overflow-x: auto; flex-wrap: nowrap; padding-bottom: 4px; }
   .chat-starter { flex: 0 0 auto; max-width: 82vw; }
   .chat-bubble { max-width: 94%; }
   .chat-input-row { gap: 6px; }
   .chat-input-row .sc-btn { padding-inline: 12px; }
+  .profile-medical-id-heading { align-items: flex-start !important; }
+  .profile-medical-id-heading > .profile-section-heading { min-width: 0; }
+  .profile-medical-id-actions { flex: 0 1 auto; }
 }
 
 /* ==========================================

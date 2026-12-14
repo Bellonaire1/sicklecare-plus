@@ -12,7 +12,7 @@ html.sc-premium {
   --sc-success:#E7F3F3; --sc-success-text:#174B50;
   --sc-severe:#FBECEE; --sc-severe-text:#6E2038;
   --sc-emergency:#B42318; --sc-emergency-hover:#912018;
-   --sc-display:Georgia, Cambria, 'Times New Roman', serif;
+   --sc-display:var(--font-family-base, 'DM Sans'), sans-serif;
    --sc-page-gutter:clamp(16px,3vw,32px);
    --sc-page-top:20px;
    --sc-section-gap:20px;
@@ -162,9 +162,9 @@ html.sc-premium .sos-nigeria-hint {color:var(--sc-text-2);font-size:14px;}
 html.sc-premium .sos-contact-card {background:#FFFFFF;border-color:var(--sc-border);}
 html.sc-premium .sos-call-btn {background:var(--sc-emergency);min-height:48px;border-radius:12px;}
 /* Auth stays functional; only visuals change. */
-html.sc-premium .auth-page {background:var(--sc-canvas);background-image:linear-gradient(145deg,var(--sc-canvas),var(--sc-teal-tint));}
-html.sc-premium .auth-bg-shape {opacity:.22;}
-html.sc-premium .auth-container {border-color:var(--sc-border);border-radius:18px;box-shadow:0 10px 32px rgba(10,31,60,.07);}
+ html.sc-premium .auth-page {background:var(--sc-canvas);background-image:none;}
+ html.sc-premium .auth-bg-shape {display:none;}
+ html.sc-premium .auth-container {border-color:var(--sc-border);border-radius:18px;box-shadow:0 8px 24px rgba(10,31,60,.06);}
 html.sc-premium .auth-brand {background:var(--sc-ink);color:#FFFFFF;}
 html.sc-premium .auth-brand :is(h2,p,li,span) {color:#F4F7FA;}
 html.sc-premium .auth-brand-icon-wrapper {background:transparent;}
@@ -347,3 +347,166 @@ html.sc-premium .meds-reminder-disclosure > .meds-reminder-banner--delivery .med
   html.sc-premium .genotype-fields { gap: 12px; }
   html.sc-premium .genotype-fields-card { padding: 16px; }
 }
+
+/* DDHQ Clean Premium foundation: compact, calm surfaces for the first
+   implementation milestone. Keep this layer scoped so existing clinical
+   components retain their behavior while sharing the same visual language. */
+html.sc-premium .auth-page {
+  padding: clamp(20px, 4vw, 40px) var(--sc-page-gutter);
+}
+html.sc-premium .auth-container {
+  max-width: 900px;
+  min-height: 0;
+}
+html.sc-premium .auth-form-section {
+  padding: clamp(28px, 5vw, 52px) clamp(20px, 5vw, 56px);
+}
+html.sc-premium .auth-form,
+html.sc-premium .auth-panels {
+  width: 100%;
+  max-width: 430px;
+}
+html.sc-premium .auth-panel-title {
+  font-size: clamp(1.65rem, 3vw, 2rem);
+  letter-spacing: -.03em;
+}
+html.sc-premium .auth-panel-subtitle { max-width: 42ch; }
+html.sc-premium .auth-form { gap: 18px; }
+html.sc-premium .auth-form-note { font-size: 14px; }
+html.sc-premium .auth-brand-description { max-width: 28ch; }
+html.sc-premium .auth-brand-feature-item { font-size: .9rem; }
+html.sc-premium .auth-page .sc-input-group { margin-bottom: 0; }
+html.sc-premium .auth-page .sc-input {
+  min-height: 50px;
+  border-radius: 10px;
+}
+html.sc-premium .auth-page .auth-submit-btn {
+  min-height: 50px;
+  margin-top: 2px;
+}
+html.sc-premium .auth-error,
+html.sc-premium .auth-success {
+  border-radius: 10px;
+  margin-bottom: 18px;
+}
+
+html.sc-premium .dashboard-content {
+  width: min(100%, 1120px);
+  margin-inline: auto;
+  padding-top: clamp(20px, 3vw, 32px);
+  padding-bottom: 112px;
+}
+html.sc-premium .dashboard-header {
+  min-height: 68px;
+  padding-inline: max(var(--sc-page-gutter), calc((100vw - 1120px) / 2));
+}
+html.sc-premium .dashboard-care-start {
+  margin-top: 0;
+  padding: clamp(20px, 3vw, 28px);
+  background: var(--sc-white);
+  border: 1px solid var(--sc-border);
+  box-shadow: var(--sc-shadow);
+}
+html.sc-premium .dashboard-care-start h2 { font-size: clamp(1.35rem, 2.4vw, 1.75rem); }
+html.sc-premium .dashboard-care-start .dashboard-eyebrow { letter-spacing: .1em; }
+html.sc-premium .dashboard-quick-actions,
+html.sc-premium .dashboard-tools { margin-top: 28px; }
+html.sc-premium .dashboard-section-heading {
+  margin-bottom: 10px;
+  font-size: 1rem;
+  letter-spacing: -.01em;
+}
+html.sc-premium .dashboard-action-grid,
+html.sc-premium .dashboard-tools-grid { gap: 12px; }
+html.sc-premium .dashboard-action-card,
+html.sc-premium .dashboard-tool-card {
+  min-height: 112px;
+  padding: 16px;
+  background: var(--sc-white);
+  border: 1px solid var(--sc-border);
+  border-radius: 12px;
+  box-shadow: none;
+  transition: border-color .15s ease, background-color .15s ease;
+}
+html.sc-premium .dashboard-action-card::before,
+html.sc-premium .dashboard-tool-card::before { display: none; }
+html.sc-premium .dashboard-action-card:hover,
+html.sc-premium .dashboard-tool-card:hover {
+  background: var(--sc-teal-tint);
+  border-color: var(--sc-primary);
+}
+html.sc-premium .dashboard-action-card--symptom,
+html.sc-premium .dashboard-action-card--hydration,
+html.sc-premium .dashboard-tool-card--medication,
+html.sc-premium .dashboard-tool-card--medical-id,
+html.sc-premium .dashboard-tool-card--genotype {
+  --card-accent: var(--sc-primary);
+  --card-tint: var(--sc-teal-tint);
+  background: var(--sc-white);
+}
+html.sc-premium .dashboard-card-icon {
+  width: 34px;
+  height: 34px;
+  background: var(--sc-teal-tint);
+  color: var(--sc-primary);
+}
+html.sc-premium .dashboard-action-card strong,
+html.sc-premium .dashboard-tool-card strong { font-size: 15px; }
+html.sc-premium .dashboard-action-card span,
+html.sc-premium .dashboard-tool-card span { font-size: 13px; }
+html.sc-premium .bottom-nav {
+  box-shadow: 0 -1px 8px rgba(10,31,60,.04);
+}
+
+@media (min-width: 768px) {
+  html.sc-premium .dashboard-action-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  html.sc-premium .dashboard-tools-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.sc-premium .dashboard-action-card,
+  html.sc-premium .dashboard-tool-card { transition: none; }
+}
+
+/* Non-blocking first-run guidance. The SOS control stays above this panel. */
+html.sc-premium .welcome-tour {
+  position: fixed;
+  right: max(16px, calc((100vw - 1200px) / 2 + 16px));
+  bottom: calc(88px + env(safe-area-inset-bottom, 0px));
+  z-index: 15;
+  width: min(390px, calc(100vw - 32px));
+  max-height: min(620px, calc(100vh - 112px));
+  overflow-y: auto;
+  padding: 22px;
+  color: var(--sc-ink);
+  background: var(--sc-white);
+  border: 1px solid var(--sc-border);
+  border-radius: 18px;
+  box-shadow: var(--effect-hard-shadow);
+}
+html.sc-premium .welcome-tour__header { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; }
+html.sc-premium .welcome-tour__eyebrow { margin:0 0 6px; color:var(--sc-hover); font-size:12px; font-weight:800; letter-spacing:.08em; text-transform:uppercase; }
+html.sc-premium .welcome-tour__progress { margin:0; color:var(--sc-text-2); font-size:13px; }
+html.sc-premium .welcome-tour h2 { margin:14px 0 8px; color:var(--sc-ink); font-family:var(--sc-display); font-size:clamp(1.25rem, 3vw, 1.6rem); line-height:1.2; letter-spacing:-.02em; }
+html.sc-premium .welcome-tour p { color:var(--sc-text-2); line-height:1.55; }
+html.sc-premium .welcome-tour__close { display:grid; place-items:center; width:44px; height:44px; flex:0 0 44px; border:1px solid var(--sc-border); border-radius:50%; background:transparent; color:var(--sc-ink); font-size:26px; line-height:1; cursor:pointer; }
+html.sc-premium .welcome-tour__close:hover { background:var(--sc-teal-tint); }
+html.sc-premium .welcome-tour__step-marker { display:grid; place-items:center; width:48px; height:48px; margin-top:18px; border-radius:14px; background:var(--sc-navy); color:#fff; font-size:18px; font-weight:800; }
+html.sc-premium .welcome-tour__connection { margin:16px 0; padding:10px 12px; border-left:3px solid var(--sc-primary); background:var(--sc-teal-tint); color:var(--sc-ink)!important; font-size:14px; }
+html.sc-premium .welcome-tour__connection span { color:var(--sc-primary); font-weight:800; }
+html.sc-premium .welcome-tour__dots { display:flex; gap:7px; margin:18px 0; }
+html.sc-premium .welcome-tour__dot { width:8px; height:8px; border-radius:50%; background:var(--sc-border); }
+html.sc-premium .welcome-tour__dot--active { width:24px; border-radius:8px; background:var(--sc-primary); }
+html.sc-premium .welcome-tour__actions { display:flex; flex-wrap:wrap; gap:10px; margin-top:20px; }
+html.sc-premium .welcome-tour__actions .sc-btn { flex:1 1 130px; }
+html.sc-premium .welcome-tour__actions--navigation .welcome-tour__skip { flex:0 1 auto; border-color:transparent; color:var(--sc-text-2); }
+html.sc-premium .profile-tour-card { margin:var(--sc-section-gap) 0; }
+html.sc-premium .profile-tour-card .sc-btn { margin-top:8px; }
+html.sc-premium .profile-tour-card__note { margin:12px 0 0; color:var(--sc-text-2); font-size:13px; line-height:1.45; }
+html[data-sc-effective="dark"].sc-premium .welcome-tour { --sc-white:#11243A; --sc-ink:#F2F7FA; --sc-text-2:#C5D5DF; --sc-border:#385167; --sc-teal-tint:#173B45; --sc-navy:#071322; }
+html[data-sc-effective="dark"].sc-premium .welcome-tour__close { color:var(--sc-ink); }
+@media (max-width:520px) {
+  html.sc-premium .welcome-tour { right:12px; bottom:calc(136px + env(safe-area-inset-bottom, 0px)); width:calc(100vw - 24px); max-height:calc(100vh - 160px); padding:18px; }
+  html.sc-premium .welcome-tour__actions .sc-btn { flex-basis:100px; }
+}
+@media (prefers-reduced-motion:reduce) { html.sc-premium .welcome-tour *, html.sc-premium .welcome-tour { transition:none!important; animation:none!important; } }

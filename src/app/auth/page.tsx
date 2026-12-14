@@ -437,7 +437,7 @@ function AuthFormContent() {
             </Link>
             <p className="auth-brand-tagline">Your health companion</p>
             <p className="auth-brand-description">
-              Symptom tracking, care information, health education, and identity-verified Emergency Medical ID access.
+              Track symptoms, learn about your care, and keep emergency information close.
             </p>
 
             <ul className="auth-brand-features" aria-label="Key features">
@@ -451,7 +451,7 @@ function AuthFormContent() {
                 <svg className="auth-brand-feature-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                   <polyline points="20 6 9 17 4 12" />
                 </svg>
-                <span>Identity-verified Emergency Medical ID</span>
+                <span>Emergency Medical ID access</span>
               </li>
               <li className="auth-brand-feature-item">
                 <svg className="auth-brand-feature-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -626,7 +626,7 @@ function AuthFormContent() {
                   id="login-password"
                   name="password"
                   error={Boolean(fieldErrors.password)}
-                  placeholder="At least 8 characters"
+                  placeholder="Enter your password"
                   required
                   autoComplete="current-password"
                   value={loginValues.password}

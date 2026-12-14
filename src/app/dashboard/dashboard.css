@@ -160,6 +160,34 @@
   padding-bottom: var(--sc-dock-clearance, var(--spacing-collection-base-spacing-2));
 }
 
+.dashboard-state {
+  display: grid;
+  justify-items: start;
+  gap: 10px;
+  max-width: 560px;
+  margin: clamp(32px, 8vw, 96px) auto 0;
+  padding: clamp(20px, 4vw, 32px);
+  background: var(--color-roles-surface-container-low);
+  border: 1px solid var(--color-roles-surface-container-highest);
+  border-radius: 16px;
+}
+
+.dashboard-state-title,
+.dashboard-state-copy {
+  margin: 0;
+}
+
+.dashboard-state-title {
+  color: var(--color-roles-on-surface);
+  font-family: var(--font-family-base, sans-serif);
+  font-size: clamp(1.35rem, 3vw, 1.75rem);
+}
+
+.dashboard-state-copy {
+  color: var(--color-roles-on-surface-variant);
+  line-height: 1.5;
+}
+
 .dashboard-care-start {
   display: flex;
   align-items: center;

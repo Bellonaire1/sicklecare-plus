@@ -16,8 +16,9 @@ import {
 } from '@/lib/offline/medicalId';
 import { setActiveUserId, countPendingHealthLogs, clearLocalHealthLogs } from '@/lib/offline/healthLogs';
 import '../screens.css';
-
+import { requestWelcomeTourReplay } from '@/lib/welcomeTour';
 import { logoutWithCsrf } from '@/lib/auth/client-csrf';
+
 interface EmergencyContact {
   id: string;
   name: string;
@@ -366,6 +367,15 @@ export default function ProfilePage() {
     }
   };
 
+  const handleReplayTour = () => {
+    if (!profile) return;
+    if (requestWelcomeTourReplay(profile.id)) {
+      router.push('/dashboard');
+    } else {
+      showNotice('error', 'The welcome tour could not be reset on this device. Check browser storage and try again.');
+    }
+  };
+
   if (!profile) return null;
 
   const isWarrior = profile.role === 'WARRIOR';
@@ -377,6 +387,15 @@ export default function ProfilePage() {
         <p className="screen-subtitle">Your account, emergency information, and data controls.</p>
       </div>
       <ThemePreferences />
+
+      {isWarrior && (
+        <div className="sc-card profile-tour-card">
+          <h2 className="sc-card-title">Welcome tour</h2>
+          <p className="screen-subtitle">Revisit the optional tour of your dashboard, health logs, care tools, AI assistant, and emergency access.</p>
+          <button type="button" className="sc-btn sc-btn--outline" onClick={handleReplayTour}>Replay app tour</button>
+          <p className="profile-tour-card__note">Tour progress is saved only in this browser for this account and does not sync across devices.</p>
+        </div>
+      )}
 
       {notice && <div className={`status-banner status-banner--${notice.kind}`}>{notice.text}</div>}
 
@@ -444,6 +463,7 @@ export default function ProfilePage() {
       {isWarrior && (
         <>
           <div
+            className="profile-medical-id-heading"
             style={{
               display: 'flex',
               justifyContent: 'space-between',
@@ -453,7 +473,7 @@ export default function ProfilePage() {
           >
              <h2 className="profile-section-title profile-section-heading" style={{ margin: 0 }}><ProfileSectionIcon type="medical" />Emergency Medical ID</h2>
             {!isEditingMedicalId && (
-              <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
+              <div className="profile-medical-id-actions" style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
                 <Link
                   href="/emergency/medical-id"
                   className="sc-btn sc-btn--outline"

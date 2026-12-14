@@ -122,7 +122,7 @@ export default function ChatPage() {
         Severe or sudden symptoms? <button type="button" onClick={openEmergencyOptions}>View emergency options</button>.
       </aside>
       {messages.length === 1 && (
-        <div className="chat-starters" aria-label="Suggested educational questions (scroll horizontally for more)">
+        <div className="chat-starters" aria-label="Suggested educational questions">
           {[
             'What is sickle cell disease?',
             'How can hydration affect well-being?',
@@ -193,7 +193,7 @@ export default function ChatPage() {
           {isSending ? 'Sending…' : 'Send'}
         </button>
       </form>
-      <button type="button" className="sc-btn sc-btn--text" onClick={clearChat} style={{ marginTop: '8px' }}>
+      <button type="button" className="sc-btn sc-btn--text chat-clear-action" onClick={clearChat}>
         Clear chat history
       </button>
     </section>

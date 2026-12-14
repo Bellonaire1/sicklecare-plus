@@ -75,9 +75,9 @@ describe('Authentication Validation & Medical Claims (Unit Tests)', () => {
       expect(text).not.toContain('dispatch');
 
       // Accurate, restrained claims must be present
-      expect(text).toContain('Symptom tracking, care information, health education, and identity-verified Emergency Medical ID access');
+      expect(text).toContain('Track symptoms, learn about your care, and keep emergency information close.');
       expect(text).toContain('Symptom, pain & hydration tracking');
-      expect(text).toContain('Identity-verified Emergency Medical ID');
+      expect(text).toContain('Emergency Medical ID access');
       expect(text).toContain('Care coordination for warriors & care teams');
     });
   });

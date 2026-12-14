@@ -294,7 +294,7 @@ html.sc-premium[data-sc-effective='dark'] :is(.sc-btn--outline, .med-btn-sm:not(
 }
 html.sc-premium[data-sc-effective='dark'] .auth-page {
   background: var(--sc-canvas);
-  background-image: radial-gradient(circle at 10% 10%, #1D353E 0%, transparent 55%);
+  background-image: none;
 }
 html.sc-premium[data-sc-effective='dark'] :is(.auth-mobile-brand-title, .auth-panel-title, .auth-page .sc-label) { color: var(--sc-ink); }
 html.sc-premium[data-sc-effective='dark'] .auth-page :is(.auth-forgot-link, .auth-link-btn, .auth-input-hint, .auth-password-reqs li, .auth-alt-text, .auth-footer, .auth-divider-text) { color: var(--sc-text-2); }
@@ -338,11 +338,15 @@ html.sc-premium[data-sc-effective='dark'] .sos-nigeria-hint { color: var(--sc-te
 html.sc-premium[data-sc-effective='dark'] .sos-section-title { color: var(--sc-ink); }
 html.sc-premium[data-sc-effective='dark'] .sos-modal-title { color: var(--sc-emergency-text); }
 html.sc-premium[data-sc-effective='dark'] .sos-button:focus-visible { outline-color: var(--sc-primary); }
-html.sc-premium[data-sc-effective='dark'] .dashboard-action-card--symptom { --card-tint: #21394B; --card-accent: #A5BECA; background: #1B2E3D; }
-html.sc-premium[data-sc-effective='dark'] .dashboard-action-card--hydration { --card-tint: #245258; --card-accent: #8BE6DB; background: #173B3F; }
-html.sc-premium[data-sc-effective='dark'] .dashboard-tool-card--medication { --card-tint: #343A5B; --card-accent: #C6C0F2; background: #2A2946; }
-html.sc-premium[data-sc-effective='dark'] .dashboard-tool-card--medical-id { --card-tint: #245258; --card-accent: #58D8C8; background: #183B40; }
-html.sc-premium[data-sc-effective='dark'] .dashboard-tool-card--genotype { --card-tint: #5A3045; --card-accent: #F3B4C5; background: #412536; }
+html.sc-premium[data-sc-effective='dark'] .dashboard-action-card--symptom,
+html.sc-premium[data-sc-effective='dark'] .dashboard-action-card--hydration,
+html.sc-premium[data-sc-effective='dark'] .dashboard-tool-card--medication,
+html.sc-premium[data-sc-effective='dark'] .dashboard-tool-card--medical-id,
+html.sc-premium[data-sc-effective='dark'] .dashboard-tool-card--genotype {
+  --card-tint: #183B40;
+  --card-accent: #58D8C8;
+  background: var(--sc-white);
+}
 html.sc-premium[data-sc-effective='dark'] :is(.sc-btn:disabled, .log-crisis-submit--inline:disabled) {
   background: #21394B;
   border-color: #3A566B;
@@ -391,6 +395,12 @@ html.sc-premium .dashboard-content .chat-input-row {
   margin-top: 12px;
   padding: 8px 0 max(8px, env(safe-area-inset-bottom, 0px));
   background: var(--sc-canvas);
+  border-top: 1px solid var(--sc-border);
+}
+html.sc-premium .dashboard-content .chat-clear-action {
+  margin-top: 6px;
+  padding-inline: 0;
+  min-height: 44px;
 }
 
 
@@ -461,6 +471,7 @@ html.sc-premium .chat-shell .screen-title { margin-bottom: 2px; }
 html.sc-premium .chat-shell .screen-subtitle { font-size: 12px; line-height: 1.4; }
 html.sc-premium .chat-shell .chat-emergency-hint { padding: 7px 10px; font-size: 12px; line-height: 1.4; }
 html.sc-premium .chat-shell .chat-starters { gap: 6px; margin-bottom: 4px; }
+html.sc-premium .profile-medical-id-heading { flex-wrap: wrap; }
 html.sc-premium .dashboard-content .chat-messages {
   flex: 1 1 auto;
   min-height: 0;
@@ -495,3 +506,10 @@ html.sc-premium .body-pain-map__region--selected {
     width: min(32vw, 320px);
   }
 }
+/* SC-GET-STARTED-CONTRAST-FIX */ html.sc-premium .sc-landing__nav a.sc-landing__header-cta,html.sc-premium .sc-landing a.sc-landing__button--primary{color:#fff;background:var(--sc-primary);text-decoration:none} html.sc-premium .sc-landing__nav a.sc-landing__header-cta:hover,html.sc-premium .sc-landing a.sc-landing__button--primary:hover{color:#fff;background:var(--sc-hover);text-decoration:none} html.sc-premium[data-sc-effective=dark] .sc-landing__nav a.sc-landing__header-cta,html.sc-premium[data-sc-effective=dark] .sc-landing a.sc-landing__button--primary{color:#06201e;background:var(--sc-primary)} html.sc-premium[data-sc-effective=dark] .sc-landing__nav a.sc-landing__header-cta:hover,html.sc-premium[data-sc-effective=dark] .sc-landing a.sc-landing__button--primary:hover{color:#06201e;background:#7dd8ce}
+/* SC-PREMIUM-CHAT-REFINEMENT-20261213 */
+html.sc-premium .chat-shell .screen-subtitle { font-size:14px; line-height:1.55; }
+html.sc-premium .chat-shell .chat-emergency-hint { font-size:14px; line-height:1.5; padding:10px 12px; }
+html.sc-premium .chat-shell .chat-starter { font-size:14px; line-height:1.4; min-height:44px; white-space:normal; }
+html.sc-premium .chat-shell .chat-clear-action { min-height:44px; }
+@media (max-width:480px) { html.sc-premium .chat-shell .chat-starters { overflow-x:visible; flex-wrap:wrap; gap:8px; } html.sc-premium .chat-shell .chat-starter { flex:0 1 auto; max-width:100%; } }

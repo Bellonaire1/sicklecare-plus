@@ -7,6 +7,7 @@ import SosButton from '@/components/SosButton';
 import BottomNav from '@/components/BottomNav';
 import AccountMenu from '@/components/AccountMenu';
 import SyncManager from '@/components/SyncManager';
+import WelcomeTour from '@/components/WelcomeTour';
 import './dashboard.css';
 
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
@@ -35,6 +36,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
         <BottomNav role={session.role} />
         {session.role === 'WARRIOR' && <SosButton verifiedUserId={session.userId} />}
       </div>
+      <WelcomeTour userId={session.userId} enabled={session.role === 'WARRIOR'} />
       <SyncManager />
     </div>
   );
