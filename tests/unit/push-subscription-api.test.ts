@@ -685,6 +685,28 @@ describe('Background Medication Reminder APIs (Prompt 03AO)', () => {
       expect(summary.dryRun).toBe(true); // MEDICATION_PUSH_DISPATCH_ENABLED is false by default
     });
 
+    it('logs only aggregate, privacy-safe scheduler execution outcomes', async () => {
+      process.env.CRON_SECRET = 'super-secret-cron-token';
+      vi.mocked(prisma.user.findMany).mockResolvedValue([]);
+      const info = vi.spyOn(console, 'info').mockImplementation(() => {});
+      try {
+        const res = await cronMedicationRemindersRoute(new Request('http://localhost/api/cron/medication-reminders', {
+          method: 'POST',
+          headers: { authorization: 'Bearer super-secret-cron-token' },
+        }));
+        expect(res.status).toBe(200);
+        expect(info).toHaveBeenCalledWith('medication_reminder_dispatch', expect.any(String));
+        const payload = JSON.parse(info.mock.calls.at(-1)![1] as string);
+        expect(payload).toMatchObject({ status: 'ok', dryRun: true, dispatched: 0 });
+        expect(Object.keys(payload)).toEqual([
+          'status', 'dryRun', 'scannedWarriors', 'occurrencesFound',
+          'dispatched', 'failed', 'suppressed',
+        ]);
+      } finally {
+        info.mockRestore();
+      }
+    });
+
     it('rejects GET requests with 405 Method Not Allowed (Prompt 03AP Item F)', async () => {
       const res = await cronGetRoute();
       expect(res.status).toBe(405);

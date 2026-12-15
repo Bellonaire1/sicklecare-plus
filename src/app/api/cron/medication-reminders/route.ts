@@ -43,8 +43,20 @@ export async function POST(req: Request) {
 
   try {
     const summary = await runMedicationReminderDispatch();
+    // Aggregate operational telemetry only: no patient identifiers, medications,
+    // subscription endpoints, message contents, or scheduler credentials.
+    console.info('medication_reminder_dispatch', JSON.stringify({
+      status: summary.success ? 'ok' : 'partial',
+      dryRun: summary.dryRun,
+      scannedWarriors: summary.scannedWarriors,
+      occurrencesFound: summary.occurrencesFound,
+      dispatched: summary.dispatched,
+      failed: summary.failed,
+      suppressed: summary.suppressed,
+    }));
     return NextResponse.json(summary);
   } catch (_err: unknown) {
+    console.error('medication_reminder_dispatch', JSON.stringify({ status: 'error' }));
     return NextResponse.json(
       { code: 'INTERNAL_ERROR', message: 'Internal reminder dispatch error' },
       { status: 500 }
