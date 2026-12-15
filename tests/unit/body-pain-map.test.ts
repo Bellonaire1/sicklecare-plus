@@ -164,6 +164,11 @@ describe('BodyPainMap', () => {
     expect(selected).toEqual(['lower-back']);
     expect(other).toBe('left ankle');
     await act(async () => {
+      (container.querySelector('[aria-label="Remove other location"]') as HTMLButtonElement).click();
+    });
+    expect(other).toBe('');
+    expect(selected).toEqual(['lower-back']);
+    await act(async () => {
       (container.querySelector('[aria-label="Remove Lower back"]') as HTMLButtonElement).click();
     });
     expect(selected).toEqual([]);

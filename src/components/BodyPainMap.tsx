@@ -114,7 +114,7 @@ export default function BodyPainMap({
                 <button type="button" aria-label={`Remove ${regionLabel(id)}`} onClick={() => toggleRegion(id)}>×</button>
               </span>
             ))}
-            {otherLocation.trim() && <span className="body-pain-map__chip">Other: {otherLocation.trim()}</span>}
+            {otherLocation.trim() && <span className="body-pain-map__chip">Other: {otherLocation.trim()}<button type="button" aria-label="Remove other location" onClick={() => onOtherLocationChange('')}>×</button></span>}
           </div>
         )}
         {(selectedRegions.length > 0 || otherLocation.trim()) && (

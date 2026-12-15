@@ -100,6 +100,7 @@ export default function LogPage() {
   const entriesMutationVersionRef = useRef(0);
   const [notice, setNotice] = useState<{ kind: string; text: string } | null>(null);
   const [entries, setEntries] = useState<LogItem[]>([]);
+  const [historyStatus, setHistoryStatus] = useState<'loading' | 'ready' | 'incomplete'>('loading');
   const [retryingId, setRetryingId] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [highPainAlert, setHighPainAlert] = useState<{ painScore: number; bodyLocation: string; outcome: SaveOutcome } | null>(null);
@@ -168,21 +169,31 @@ export default function LogPage() {
     };
   }, []);
 
-  const buildEntries = useCallback(async (ownerId: string): Promise<LogItem[]> => {
+  const buildEntries = useCallback(async (ownerId: string): Promise<{ items: LogItem[]; incomplete: boolean }> => {
     // SECURITY & PRIVACY: Only query pending logs if a verified authenticated userId is provided.
     // If auth is loading, unverified, or expired, do NOT query getPendingHealthLogs(undefined)
     // as that would disclose other users' pending records stored on this device.
-    if (!ownerId || verifiedUserIdRef.current !== ownerId) return [];
-    const responses = await Promise.all([
+    if (!ownerId || verifiedUserIdRef.current !== ownerId) return { items: [], incomplete: true };
+    const responses = await Promise.allSettled([
       fetchWithTimeout('/api/crisis-logs', {}, LOG_AUTH_TIMEOUT_MS),
       fetchWithTimeout('/api/symptom-logs', {}, LOG_AUTH_TIMEOUT_MS),
       fetchWithTimeout('/api/hydration-logs', {}, LOG_AUTH_TIMEOUT_MS),
     ]);
-    if (responses.some((r) => r.status === 401)) throw new Error('AUTH_EXPIRED');
-    const [pending, serverCrisis, serverSymptom, serverHydration] = await Promise.all([
+    if (responses.some((r) => r.status === 'fulfilled' && r.value.status === 401)) throw new Error('AUTH_EXPIRED');
+    if (verifiedUserIdRef.current !== ownerId) return { items: [], incomplete: true };
+    const results = await Promise.allSettled([
       getPendingHealthLogs(ownerId),
-      ...responses.map((r) => (r.ok ? r.json() : Promise.resolve([]))),
+      ...responses.map((r) => {
+        if (r.status === 'rejected' || !r.value.ok) return Promise.reject(new Error('History unavailable'));
+        return r.value.json().then((data: unknown) => {
+          if (!Array.isArray(data)) throw new Error('Invalid history response');
+          return data;
+        });
+      }),
     ]);
+    if (verifiedUserIdRef.current !== ownerId) return { items: [], incomplete: true };
+    const [pending, serverCrisis, serverSymptom, serverHydration] = results.map((r) => r.status === 'fulfilled' ? r.value : []);
+    const incomplete = results.some((r) => r.status === 'rejected');
 
     const serverItems: LogItem[] = [];
     if (Array.isArray(serverCrisis)) serverItems.push(...serverCrisis.map(labelForCrisis));
@@ -211,7 +222,7 @@ export default function LogPage() {
       );
     }
 
-    return [...pending.map(pendingToItem), ...serverItems];
+    return { items: [...pending.map(pendingToItem), ...serverItems], incomplete };
   }, [pendingToItem]);
 
   useEffect(() => {
@@ -242,7 +253,7 @@ export default function LogPage() {
         // Fetch logs only after verified identity is established
         const initialEntriesVersion = entriesMutationVersionRef.current;
         buildEntries(data.id)
-          .then((items) => {
+          .then(({ items, incomplete }) => {
             if (
               isSubscribed &&
               loadGenerationRef.current === loadGeneration &&
@@ -250,6 +261,9 @@ export default function LogPage() {
               entriesMutationVersionRef.current === initialEntriesVersion
             ) {
               setEntries(items);
+            }
+            if (isSubscribed && loadGenerationRef.current === loadGeneration && verifiedUserIdRef.current === data.id) {
+              setHistoryStatus(incomplete ? 'incomplete' : 'ready');
             }
           })
           .catch((error: unknown) => {
@@ -260,6 +274,7 @@ export default function LogPage() {
               setActiveUserId(null);
               router.push('/auth?mode=login');
             }
+            if (isSubscribed && loadGenerationRef.current === loadGeneration) setHistoryStatus('incomplete');
             // Offline or error — the form still works via local-first saving
           });
       })
@@ -283,16 +298,17 @@ export default function LogPage() {
       }
       const entriesVersionAtStart = entriesMutationVersionRef.current;
       buildEntries(ownerId)
-        .then((items) => {
+        .then(({ items, incomplete }) => {
           if (
             isSubscribed &&
             verifiedUserIdRef.current === ownerId &&
             entriesMutationVersionRef.current === entriesVersionAtStart
           ) {
             setEntries(items);
+            setHistoryStatus(incomplete ? 'incomplete' : 'ready');
           }
         })
-        .catch(() => {});
+        .catch(() => { if (isSubscribed && verifiedUserIdRef.current === ownerId) setHistoryStatus('incomplete'); });
       if (isSubscribed && result.synced > 0) {
         setNotice({
           kind: 'success',
@@ -338,7 +354,8 @@ export default function LogPage() {
       const updated = await buildEntries(ownerId).catch(() => null);
       if (updated && verifiedUserIdRef.current === ownerId) {
         entriesMutationVersionRef.current += 1;
-        setEntries(updated);
+        setEntries(updated.items);
+        setHistoryStatus(updated.incomplete ? 'incomplete' : 'ready');
       }
       if (result.synced > 0) {
         showNotice('success', 'Recorded successfully. The server acknowledged this health log.');
@@ -599,12 +616,12 @@ export default function LogPage() {
     e.preventDefault();
     if (isSubmitting) return;
     const ml = Number(amountMl);
-    if (!amountMl.trim() || !Number.isFinite(ml) || ml <= 0) {
-      showNotice('error', 'Enter an amount greater than 0 ml.');
+    if (!amountMl.trim() || !Number.isSafeInteger(ml) || ml <= 0) {
+      showNotice('error', 'Enter a whole number of millilitres greater than 0.');
       return;
     }
     setIsSubmitting(true);
-    const payload: HydrationPayload = { amountMl: Math.round(ml), loggedAt: new Date().toISOString() };
+    const payload: HydrationPayload = { amountMl: ml, loggedAt: new Date().toISOString() };
     const outcome = await trySync('HYDRATION_LOG', '/api/hydration-logs', payload as unknown as Record<string, unknown>);
     if (outcome !== 'FAILED' && outcome !== 'ACTION_REQUIRED') setAmountMl('');
     setIsSubmitting(false);
@@ -633,7 +650,7 @@ export default function LogPage() {
         <p className="screen-subtitle">Fields marked with * are required.</p>
       </div>
 
-      {notice && <div className={`status-banner status-banner--${notice.kind}`}>{notice.text}</div>}
+      {notice && <div className={`status-banner status-banner--${notice.kind}`} role={notice.kind === 'error' ? 'alert' : 'status'}>{notice.text}</div>}
 
       {highPainAlert && (
         <div ref={highPainAlertRef} tabIndex={-1} className="high-pain-alert-box" role="alert" aria-live="assertive">
@@ -794,7 +811,7 @@ export default function LogPage() {
             <label className="sc-label" htmlFor="amountMl">
               Amount (ml) <span className="required-mark" aria-hidden="true">*</span>
             </label>
-            <input className="sc-input" id="amountMl" name="amountMl" type="number" min={1} value={amountMl} onChange={(e) => setAmountMl(e.target.value)} placeholder="e.g. 500" required />
+            <input className="sc-input" id="amountMl" name="amountMl" type="number" min={1} step={1} inputMode="numeric" value={amountMl} onChange={(e) => setAmountMl(e.target.value)} placeholder="e.g. 500" required />
           </div>
 
           <button type="submit" className="sc-btn sc-btn--primary" disabled={isSubmitting}>
@@ -810,8 +827,10 @@ export default function LogPage() {
           Action required: one or more offline logs could not sync automatically and remain saved on this device for your review.
         </div>
       )}
+      {historyStatus === 'loading' && <p className="screen-subtitle" role="status">Checking your recent logs…</p>}
+      {historyStatus === 'incomplete' && <p className="screen-subtitle" role="status">Some recent logs could not be loaded. Entries available on this device or returned by the server are shown below.</p>}
       {entries.length === 0 ? (
-        <p className="screen-subtitle">Nothing logged yet.</p>
+        historyStatus === 'ready' ? <p className="screen-subtitle">Nothing logged yet.</p> : null
       ) : (
         <ul className="log-list" style={{ listStyle: 'none', margin: 0, padding: 0 }}>
           {entries.slice(0, 15).map((item) => (
