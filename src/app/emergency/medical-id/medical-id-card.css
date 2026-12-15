@@ -1,4 +1,4 @@
-/* Emergency Medical ID Card Styles — Material Design 3 / WCAG 2.2 AA compliant */
+/* Emergency Medical ID Card — accessible, content-first layout */
 
 .emergency-card-page {
   min-height: 100vh;
@@ -73,7 +73,7 @@
 
 /* Card Header Banner */
 .emergency-card-header {
-  background: linear-gradient(135deg, #004d40 0%, #00897b 100%);
+  background: #004d40;
   color: #ffffff;
   padding: var(--spacing-collection-large-spacing, 20px);
   display: flex;
@@ -93,8 +93,7 @@
   margin: 0;
   font-size: 1.25rem;
   font-weight: 700;
-  letter-spacing: 0.5px;
-  text-transform: uppercase;
+  letter-spacing: 0;
   color: #ffffff;
   display: flex;
   align-items: center;
@@ -426,3 +425,8 @@ html.sc-premium[data-sc-effective='dark'] .emergency-card-badge--cached {
 .emergency-btn-outline:focus-visible {
   background-color: var(--color-roles-surface-variant, #f1f3f4);
 }
+
+/* Consistent iconography without decorative emoji. */
+.medical-id-line-icon { width: 1.25em; height: 1.25em; flex: none; vertical-align: middle; }
+.emergency-state-icon .medical-id-line-icon { width: 32px; height: 32px; }
+.emergency-phone-btn, .emergency-phone-link-inline { overflow-wrap: anywhere; }

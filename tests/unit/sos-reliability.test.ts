@@ -223,6 +223,22 @@ describe('SosButton Reliability, Ownership & Focus Containment (Task A)', () => 
     expect(container.textContent).not.toContain('Cached Private Contact');
   });
 
+  it('withholds cached emergency contacts after a forbidden response', async () => {
+    setActiveUserId('warrior-1');
+    setOfflineMedicalIdOptIn('warrior-1', true);
+    await saveLocalMedicalId({
+      warriorId: 'warrior-1',
+      allergies: 'None',
+      emergencyContacts: [{ name: 'Private Contact', phone: '+2348090000001', relation: 'Mother' }],
+    });
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(null, { status: 403 })));
+    mountSos('warrior-1');
+    act(() => { (container.querySelector('.sos-button') as HTMLButtonElement).click(); });
+    await waitForText(container, 'Your session has expired. Sign in to view your online contacts.');
+    expect(container.textContent).not.toContain('Private Contact');
+    expect(container.querySelector('a[href="tel:112"]')).not.toBeNull();
+  });
+
   it('contains Tab / Shift+Tab / focusin inside the open SOS dialog, preserves Escape, and restores focus', async () => {
     const fetchMock = vi.fn().mockResolvedValue(new Response(JSON.stringify([]), { status: 200 }));
     vi.stubGlobal('fetch', fetchMock);

@@ -138,8 +138,8 @@ export default function SosButton({ verifiedUserId }: SosButtonProps): React.JSX
       const res = await fetchWithTimeout('/api/emergency-contacts', {}, SOS_CONTACTS_TIMEOUT_MS);
       if (loadGenerationRef.current !== generation) return;
 
-      if (res.status === 401) {
-        // On 401, never expose cached contacts: clear any prior list and require sign-in.
+      if (res.status === 401 || res.status === 403) {
+        // Explicit access denial must never fall back to private cached contacts.
         authRejectedRef.current = true;
         setContacts([]);
         setAuthError(true);
@@ -421,11 +421,11 @@ export default function SosButton({ verifiedUserId }: SosButtonProps): React.JSX
                 <div className="sos-notice-box">
                   <p>No emergency contacts have been added yet.</p>
                   <Link
-                    href="/emergency/medical-id"
+                    href="/dashboard/profile"
                     className="sos-action-link"
                     onClick={closeDialog}
                   >
-                    Add Contacts in Emergency Medical ID
+                    Manage contacts in Profile
                   </Link>
                 </div>
               ) : (
@@ -441,7 +441,7 @@ export default function SosButton({ verifiedUserId }: SosButtonProps): React.JSX
                 className="sos-medid-btn"
                 onClick={closeDialog}
               >
-                📄 View Offline Emergency Medical ID
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 10h4m-2-2v4m5-2h3m-3 4h3M7 15h4"/></svg> View Medical ID
               </Link>
               <p className="sos-medid-hint">
                 Offline access depends on enabling offline opt-in, saving your Emergency Medical ID on this device, and verifying your identity while online.
@@ -454,7 +454,7 @@ export default function SosButton({ verifiedUserId }: SosButtonProps): React.JSX
                 className="sos-close-btn"
                 onClick={closeDialog}
               >
-                Dismiss / Close
+                Close
               </button>
             </div>
           </div>

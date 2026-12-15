@@ -64,7 +64,20 @@ export function formatCachedDate(timestamp: number): string {
 }
 
 export function cleanTelUri(phone: string): string {
-  return phone.replace(/\s+/g, '');
+  return phone.replace(/[^\d+]/g, '');
+}
+
+function MedicalIdIcon({ kind }: { kind: 'card' | 'lock' | 'warning' | 'phone' | 'loading' | 'offline' | 'empty' }) {
+  const paths = {
+    card: <><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 10h4m-2-2v4m5-2h3m-3 4h3M7 15h4"/></>,
+    lock: <><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4m-4 4v2"/></>,
+    warning: <><path d="m12 3 10 18H2L12 3Z"/><path d="M12 9v5m0 3h.01"/></>,
+    phone: <path d="m7 3-3 2c-1 1 0 5 4 9s8 6 9 5l3-3-5-3-2 2c-2-1-4-3-5-5l2-2-3-5Z"/>,
+    loading: <><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></>,
+    offline: <><path d="M3 3l18 18M8 16a6 6 0 0 1 8-1M3 8a14 14 0 0 1 17 0M12 20h.01"/></>,
+    empty: <><path d="M4 5h6l2 2h8v13H4z"/><path d="M9 13h6"/></>,
+  };
+  return <svg className="medical-id-line-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{paths[kind]}</svg>;
 }
 
 export interface EmergencyMedicalIdCardProps {
@@ -77,13 +90,15 @@ export default function EmergencyMedicalIdCard({
   const [viewState, setViewState] = useState<ViewState>({ status: 'loading' });
   const [verifiedWarriorId, setVerifiedWarriorId] = useState<string | null>(initialVerifiedWarriorId || null);
   const verifiedWarriorIdRef = useRef<string | null>(initialVerifiedWarriorId || null);
+  const loadGenerationRef = useRef(0);
 
   const updateVerifiedWarriorId = useCallback((id: string | null) => {
     verifiedWarriorIdRef.current = id;
     setVerifiedWarriorId(id);
   }, []);
 
-  const handleOfflineFallback = useCallback(async (activeWarriorId: string | null) => {
+  const handleOfflineFallback = useCallback(async (activeWarriorId: string | null, generation: number) => {
+    if (generation !== loadGenerationRef.current) return;
     // If offline identity cannot be authoritatively established, fail safe
     if (!activeWarriorId) {
       setViewState({
@@ -106,6 +121,7 @@ export default function EmergencyMedicalIdCard({
 
     try {
       const cached = await getLocalMedicalId(activeWarriorId);
+      if (generation !== loadGenerationRef.current || verifiedWarriorIdRef.current !== activeWarriorId) return;
       if (!cached) {
         setViewState({
           status: 'no-cache',
@@ -116,6 +132,7 @@ export default function EmergencyMedicalIdCard({
 
       // Integrity checks
       if (
+        cached.warriorId !== activeWarriorId ||
         cached.schemaVersion !== MEDICAL_ID_SCHEMA_VERSION ||
         typeof cached.allergies !== 'string' ||
         !Array.isArray(cached.emergencyContacts)
@@ -142,6 +159,7 @@ export default function EmergencyMedicalIdCard({
         cachedAt: cached.cachedAt,
       });
     } catch (err) {
+      if (generation !== loadGenerationRef.current) return;
       setViewState({
         status: 'error',
         message: err instanceof Error ? err.message : 'Failed to access local device storage.',
@@ -153,13 +171,15 @@ export default function EmergencyMedicalIdCard({
 
   useEffect(() => {
     let isMounted = true;
+    const generation = ++loadGenerationRef.current;
+    const isCurrent = () => isMounted && loadGenerationRef.current === generation;
 
     fetch('/api/medical-id')
       .then(async (res) => {
-        if (!isMounted) return;
+        if (!isCurrent()) return;
         if (res.ok) {
           const data = await res.json();
-          if (!isMounted) return;
+          if (!isCurrent()) return;
           const cardData: MedicalIdCardData = {
             warriorId: data.warriorId,
             name: data.name || data.warrior?.name || null,
@@ -190,7 +210,8 @@ export default function EmergencyMedicalIdCard({
           return;
         }
 
-        if (res.status === 401) {
+        if (res.status === 401 || res.status === 403) {
+          updateVerifiedWarriorId(null);
           setViewState({
             status: 'unauthenticated',
             message:
@@ -200,15 +221,15 @@ export default function EmergencyMedicalIdCard({
         }
 
         const errData = await res.json().catch(() => ({}));
-        if (!isMounted) return;
+        if (!isCurrent()) return;
         setViewState({
           status: 'error',
           message: errData.message || `Unable to load Emergency Medical ID (status: ${res.status}).`,
         });
       })
       .catch(async () => {
-        if (!isMounted) return;
-        await handleOfflineFallback(verifiedWarriorIdRef.current);
+        if (!isCurrent()) return;
+        await handleOfflineFallback(verifiedWarriorIdRef.current, generation);
       });
 
     return () => {
@@ -221,7 +242,8 @@ export default function EmergencyMedicalIdCard({
     const handleStorageChange = (e: StorageEvent) => {
       if (e.key === ACTIVE_USER_ID_KEY) {
         const currentWarriorId = verifiedWarriorIdRef.current;
-        if (!e.newValue || (currentWarriorId && e.newValue !== currentWarriorId)) {
+        if (!e.newValue || (currentWarriorId && e.newValue !== currentWarriorId) || (e.oldValue && e.newValue !== e.oldValue)) {
+          loadGenerationRef.current += 1;
           updateVerifiedWarriorId(null);
           setViewState({
             status: 'unauthenticated',
@@ -236,7 +258,8 @@ export default function EmergencyMedicalIdCard({
       if (typeof document !== 'undefined' && document.visibilityState === 'visible') {
         try {
           const active = localStorage.getItem(ACTIVE_USER_ID_KEY);
-          if (!active && verifiedWarriorIdRef.current) {
+          if (verifiedWarriorIdRef.current && active !== verifiedWarriorIdRef.current) {
+            loadGenerationRef.current += 1;
             updateVerifiedWarriorId(null);
             setViewState({
               status: 'unauthenticated',
@@ -259,6 +282,7 @@ export default function EmergencyMedicalIdCard({
   }, [updateVerifiedWarriorId]);
 
   const handleRetry = useCallback(() => {
+    loadGenerationRef.current += 1;
     setViewState({ status: 'loading' });
     setReloadCount((c) => c + 1);
   }, []);
@@ -287,10 +311,10 @@ export default function EmergencyMedicalIdCard({
         {viewState.status === 'loading' && (
           <div className="emergency-state-card" data-testid="loading-state">
             <div className="emergency-state-icon" aria-hidden="true">
-              ⏳
+              <MedicalIdIcon kind="loading" />
             </div>
             <h1 className="emergency-state-title">Loading Medical ID</h1>
-            <p className="emergency-state-desc">Verifying credentials and loading health information...</p>
+            <p className="emergency-state-desc">Checking your Medical ID…</p>
           </div>
         )}
 
@@ -298,7 +322,7 @@ export default function EmergencyMedicalIdCard({
         {viewState.status === 'unauthenticated' && (
           <div className="emergency-state-card" data-testid="unauthenticated-state">
             <div className="emergency-state-icon" aria-hidden="true">
-              🔒
+              <MedicalIdIcon kind="lock" />
             </div>
             <h1 className="emergency-state-title">Authentication Required</h1>
             <p className="emergency-state-desc">{viewState.message}</p>
@@ -317,7 +341,7 @@ export default function EmergencyMedicalIdCard({
         {viewState.status === 'offline-locked' && (
           <div className="emergency-state-card" data-testid="offline-locked-state">
             <div className="emergency-state-icon" aria-hidden="true">
-              📵
+              <MedicalIdIcon kind="offline" />
             </div>
             <h1 className="emergency-state-title">Offline &mdash; Identity Unavailable</h1>
             <p className="emergency-state-desc">{viewState.message}</p>
@@ -340,7 +364,7 @@ export default function EmergencyMedicalIdCard({
         {viewState.status === 'no-cache' && (
           <div className="emergency-state-card" data-testid="no-cache-state">
             <div className="emergency-state-icon" aria-hidden="true">
-              📂
+              <MedicalIdIcon kind="empty" />
             </div>
             <h1 className="emergency-state-title">No medical details added yet</h1>
             <p className="emergency-state-desc">{viewState.message}</p>
@@ -359,7 +383,7 @@ export default function EmergencyMedicalIdCard({
         {viewState.status === 'corrupted-cache' && (
           <div className="emergency-state-card" data-testid="corrupted-cache-state">
             <div className="emergency-state-icon" aria-hidden="true">
-              ⚠️
+              <MedicalIdIcon kind="warning" />
             </div>
             <h1 className="emergency-state-title">Damaged Offline Record</h1>
             <p className="emergency-state-desc">{viewState.message}</p>
@@ -378,7 +402,7 @@ export default function EmergencyMedicalIdCard({
         {viewState.status === 'error' && (
           <div className="emergency-state-card" data-testid="error-state">
             <div className="emergency-state-icon" aria-hidden="true">
-              ❌
+              <MedicalIdIcon kind="warning" />
             </div>
             <h1 className="emergency-state-title">Unable to Load Medical ID</h1>
             <p className="emergency-state-desc">{viewState.message}</p>
@@ -400,7 +424,7 @@ export default function EmergencyMedicalIdCard({
             <header className="emergency-card-header">
               <div className="emergency-card-title-row">
                 <h1 className="emergency-card-heading">
-                  <span aria-hidden="true">🪪</span> Emergency Medical ID
+                  <span aria-hidden="true"><MedicalIdIcon kind="card" /></span> Emergency Medical ID
                 </h1>
                 {viewState.status === 'live' ? (
                   <span className="emergency-card-badge emergency-card-badge--live" data-testid="badge-live">
@@ -408,7 +432,7 @@ export default function EmergencyMedicalIdCard({
                   </span>
                 ) : (
                   <span className="emergency-card-badge emergency-card-badge--cached" data-testid="badge-cached">
-                    <span aria-hidden="true">⚠️</span> Cached Offline
+                    <span aria-hidden="true"><MedicalIdIcon kind="warning" /></span> Cached Offline
                   </span>
                 )}
               </div>
@@ -433,7 +457,7 @@ export default function EmergencyMedicalIdCard({
               {/* Core Clinical Reference Section */}
               <section className="emergency-card-section" aria-labelledby="section-clinical-heading">
                 <h2 id="section-clinical-heading" className="emergency-card-section-title">
-                  Clinical Baseline &amp; Blood
+                  Blood and baseline
                 </h2>
                 <div className="emergency-data-grid">
                   <div className="emergency-data-item">
@@ -471,7 +495,7 @@ export default function EmergencyMedicalIdCard({
               {/* Physician / Care Team Section */}
               <section className="emergency-card-section" aria-labelledby="section-physician-heading">
                 <h2 id="section-physician-heading" className="emergency-card-section-title">
-                  Physician &amp; Care Team
+                  Care team
                 </h2>
                 <div className="emergency-data-grid">
                   <div className="emergency-data-item">
@@ -490,7 +514,7 @@ export default function EmergencyMedicalIdCard({
                         data-testid="physician-phone"
                         aria-label={`Call physician at ${viewState.data.physicianPhone}`}
                       >
-                        <span aria-hidden="true">📞</span> {viewState.data.physicianPhone}
+                        <span aria-hidden="true"><MedicalIdIcon kind="phone" /></span> {viewState.data.physicianPhone}
                       </a>
                     ) : (
                       <span className="emergency-data-value" data-testid="physician-phone">
@@ -519,7 +543,7 @@ export default function EmergencyMedicalIdCard({
                           className="emergency-phone-btn"
                           aria-label={`Call emergency contact ${contact.name} at ${contact.phone}`}
                         >
-                          <span aria-hidden="true">📞</span> {contact.phone}
+                          <span aria-hidden="true"><MedicalIdIcon kind="phone" /></span> {contact.phone}
                         </a>
                       </li>
                     ))}
@@ -534,16 +558,16 @@ export default function EmergencyMedicalIdCard({
               {/* UX Advisory & Disclaimer Notices */}
               <section className="emergency-notices-section" aria-label="Important notices and disclaimers">
                 <p className="emergency-notice-text" data-testid="dialer-notice">
-                  <strong>Device Dialer:</strong>{' '}Tapping a phone number opens your device&apos;s phone dialer. It does
+                  <strong>Phone calls:</strong>{' '}Tapping a phone number opens your device&apos;s phone dialer. It does
                   not automatically place a call or dispatch emergency medical services.
                 </p>
                 <p className="emergency-notice-text" data-testid="disclaimer-notice">
-                  <strong>Reference Disclaimer:</strong> This Emergency Medical ID is a user-maintained reference card
+                  <strong>About this card:</strong> This Emergency Medical ID is a user-maintained reference card
                   for informational use during acute care. It is not an official clinical chart, prescription, or
                   hospital dispatch system.
                 </p>
                 <p className="emergency-notice-text" data-testid="lockscreen-notice">
-                  <strong>Device Privacy:</strong> This card is accessible only while this device is unlocked and in
+                  <strong>Privacy:</strong> This card is accessible only while this device is unlocked and in
                   active use. It is not accessible from the device lock screen.
                 </p>
               </section>

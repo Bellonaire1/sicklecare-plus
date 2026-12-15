@@ -540,6 +540,25 @@ describe('Emergency Medical ID Card (Unit & Integration Tests)', () => {
       expect(container.textContent).not.toContain('Amara Kanu');
     });
 
+    it('never restores a stale Medical ID response after an account switch', async () => {
+      let resolveFetch!: (response: unknown) => void;
+      vi.stubGlobal('fetch', vi.fn().mockImplementation(() => new Promise(resolve => { resolveFetch = resolve; })));
+      const root = createRoot(container);
+      await act(async () => {
+        root.render(React.createElement<EmergencyMedicalIdCardProps>(EmergencyMedicalIdCard, { initialVerifiedWarriorId: 'warrior-101' }));
+      });
+      await act(async () => {
+        window.dispatchEvent(new StorageEvent('storage', { key: ACTIVE_USER_ID_KEY, oldValue: 'warrior-101', newValue: 'warrior-999' }));
+      });
+      await act(async () => {
+        resolveFetch({ ok: true, status: 200, json: async () => mockLiveResponse });
+      });
+      expect(container.querySelector('[data-testid="medical-id-card"]')).toBeNull();
+      expect(container.querySelector('[data-testid="unauthenticated-state"]')).not.toBeNull();
+      expect(container.textContent).not.toContain('Amara Kanu');
+      await act(async () => root.unmount());
+    });
+
     it('prevents cache writes when opt-out occurs while an API request is in-flight', async () => {
       // Opt in initially
       setOfflineMedicalIdOptIn('warrior-101', true);
