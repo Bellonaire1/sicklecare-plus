@@ -92,6 +92,8 @@ function ProfileSectionIcon({ type }: { type: 'account' | 'medical' | 'offline' 
 export default function ProfilePage() {
   const router = useRouter();
   const [profile, setProfile] = useState<MeResponse | null>(null);
+  const [loadState, setLoadState] = useState<'loading' | 'ready' | 'error'>('loading');
+  const [retryAttempt, setRetryAttempt] = useState(0);
   const [notice, setNotice] = useState<{ kind: string; text: string } | null>(null);
   const [isExporting, setIsExporting] = useState(false);
   const [isErasing, setIsErasing] = useState(false);
@@ -106,14 +108,21 @@ export default function ProfilePage() {
   const [isRetryingErasureCleanup, setIsRetryingErasureCleanup] = useState(false);
 
   useEffect(() => {
+    let current = true;
     fetch('/api/users/me')
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data) => {
-        if (!data) {
+      .then(async (res) => {
+        if (!current) return null;
+        if (res.status === 401 || res.status === 403) {
           router.push('/auth?mode=login');
-          return;
+          return null;
         }
+        if (!res.ok) throw new Error('Profile unavailable');
+        return res.json();
+      })
+      .then((data) => {
+        if (!current || !data) return;
         setProfile(data);
+        setLoadState('ready');
         setActiveUserId(data.id);
         if (data.role === 'WARRIOR') {
           const optedIn = isOfflineMedicalIdOptedIn(data.id);
@@ -132,8 +141,9 @@ export default function ProfilePage() {
           }
         }
       })
-      .catch(() => router.push('/auth?mode=login'));
-  }, [router]);
+      .catch(() => { if (current) setLoadState('error'); });
+    return () => { current = false; };
+  }, [router, retryAttempt]);
 
   const showNotice = (kind: string, text: string) => {
     setNotice({ kind, text });
@@ -376,7 +386,20 @@ export default function ProfilePage() {
     }
   };
 
-  if (!profile) return null;
+  if (!profile || loadState !== 'ready') {
+    return (
+      <div className="profile-page">
+        <div className="screen-header"><h1 className="screen-title">Profile</h1></div>
+        {loadState === 'error' ? (
+          <div className="sc-card" role="alert">
+            <h2 className="sc-card-title">Profile unavailable</h2>
+            <p className="screen-subtitle">Check your connection and try again.</p>
+            <button type="button" className="sc-btn sc-btn--primary" onClick={() => { setLoadState('loading'); setRetryAttempt(n => n + 1); }}>Try again</button>
+          </div>
+        ) : <p className="screen-subtitle" role="status" aria-busy="true">Loading your profile…</p>}
+      </div>
+    );
+  }
 
   const isWarrior = profile.role === 'WARRIOR';
 
@@ -386,18 +409,7 @@ export default function ProfilePage() {
         <h1 id="profile-page-title" className="screen-title">Profile</h1>
         <p className="screen-subtitle">Your account, emergency information, and data controls.</p>
       </div>
-      <ThemePreferences />
-
-      {isWarrior && (
-        <div className="sc-card profile-tour-card">
-          <h2 className="sc-card-title">Welcome tour</h2>
-          <p className="screen-subtitle">Revisit the optional tour of your dashboard, health logs, care tools, AI assistant, and emergency access.</p>
-          <button type="button" className="sc-btn sc-btn--outline" onClick={handleReplayTour}>Replay app tour</button>
-          <p className="profile-tour-card__note">Tour progress is saved only in this browser for this account and does not sync across devices.</p>
-        </div>
-      )}
-
-      {notice && <div className={`status-banner status-banner--${notice.kind}`}>{notice.text}</div>}
+      {notice && <div className={`status-banner status-banner--${notice.kind}`} role={notice.kind === 'error' ? 'alert' : 'status'}>{notice.text}</div>}
 
       {erasureCleanupFailure && (
         <div
@@ -573,6 +585,7 @@ export default function ProfilePage() {
                 if (isOfflineOptedIn && prev.medicalId) {
                   saveLocalMedicalId({
                     warriorId: prev.id,
+                    name: prev.name,
                     bloodType: prev.medicalId.bloodType,
                     allergies: prev.medicalId.allergies || 'Not provided',
                     baselineHb: prev.medicalId.baselineHb,
@@ -607,6 +620,7 @@ export default function ProfilePage() {
                 id="offlineMedicalIdOptIn"
                 type="checkbox"
                 checked={isOfflineOptedIn}
+                disabled={isClearing}
                 onChange={handleToggleOfflineOptIn}
                 style={{
                   width: '18px',
@@ -663,6 +677,17 @@ export default function ProfilePage() {
             )}
           </div>
         </>
+      )}
+
+      <ThemePreferences />
+
+      {isWarrior && (
+        <div className="sc-card profile-tour-card">
+          <h2 className="sc-card-title">Welcome tour</h2>
+          <p className="screen-subtitle">Learn where to find health logs, care tools and emergency options.</p>
+          <button type="button" className="sc-btn sc-btn--outline" onClick={handleReplayTour}>Replay app tour</button>
+          <p className="profile-tour-card__note">Tour progress is saved in this browser.</p>
+        </div>
       )}
 
        <h2 className="profile-section-title profile-section-heading"><ProfileSectionIcon type="privacy" />Data &amp; Privacy</h2>

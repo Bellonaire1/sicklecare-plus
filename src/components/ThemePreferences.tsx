@@ -117,7 +117,7 @@ export default function ThemePreferences({ variant = 'profile' }: { variant?: 'p
     >
       {!compact && <div>
         <h2 id="sc-theme-heading">Appearance</h2>
-        <p>Choose how SickleCare+ looks on this device.</p>
+        <p>Set the theme for this device.</p>
       </div>}
       {compact ? (
         <button

@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { EmailVerificationCard } from '@/components/EmailVerificationCard';
-import CelebrationConfetti from '@/components/CelebrationConfetti';
+import AccountReadyNotice from '@/components/CelebrationConfetti';
 import { setActiveUserId } from '@/lib/offline/healthLogs';
 import './screens.css';
 
@@ -78,7 +78,6 @@ function DashboardTopBar({ user }: { user: UserData }) {
   return (
     <div className="dashboard-welcome-bar">
       <div className="dashboard-welcome-copy">
-        <p className="dashboard-eyebrow">Your care space</p>
         <h1>Welcome back, {greetingName(user)}</h1>
       </div>
     </div>
@@ -101,9 +100,8 @@ function WarriorHome({ user, onVerified }: { user: UserData; onVerified: () => v
 
       <section className="dashboard-care-start" aria-labelledby="care-start-title">
         <div>
-          <p className="dashboard-eyebrow">Today&apos;s care check-in</p>
-          <h2 id="care-start-title">Start with how you feel</h2>
-          <p>Record pain first, then add symptoms or hydration when you are ready.</p>
+          <h2 id="care-start-title">How are you feeling today?</h2>
+          <p>Record pain, symptoms or fluid intake.</p>
         </div>
         <Link href="/dashboard/log?tab=crisis" className="sc-btn sc-btn--primary dashboard-primary-action">Log pain or crisis</Link>
       </section>
@@ -113,7 +111,7 @@ function WarriorHome({ user, onVerified }: { user: UserData; onVerified: () => v
       <section className="dashboard-quick-actions" aria-labelledby="quick-actions-title">
         <h2 id="quick-actions-title" className="dashboard-section-heading">Quick actions</h2>
         <div className="dashboard-action-grid">
-           <Link href="/dashboard/log?tab=symptom" className="dashboard-action-card dashboard-action-card--symptom"><span className="dashboard-card-icon"><CareToolIcon type="symptom" /></span><strong>Log symptom</strong><span>Capture what feels different.</span></Link>
+           <Link href="/dashboard/log?tab=symptom" className="dashboard-action-card dashboard-action-card--symptom"><span className="dashboard-card-icon"><CareToolIcon type="symptom" /></span><strong>Log symptom</strong><span>Record changes in how you feel.</span></Link>
            <Link href="/dashboard/log?tab=hydration" className="dashboard-action-card dashboard-action-card--hydration"><span className="dashboard-card-icon"><CareToolIcon type="hydration" /></span><strong>Log hydration</strong><span>Record water or fluids.</span></Link>
         </div>
       </section>
@@ -122,7 +120,7 @@ function WarriorHome({ user, onVerified }: { user: UserData; onVerified: () => v
         <h2 id="tools-title" className="dashboard-section-heading">Care tools</h2>
         <div className="dashboard-tools-grid">
            <Link href="/dashboard/medications" className="dashboard-tool-card dashboard-tool-card--medication"><span className="dashboard-card-icon"><CareToolIcon type="medication" /></span><strong>Today&apos;s medication</strong><span>View your schedule and recorded activity.</span></Link>
-           <Link href="/emergency/medical-id" className="dashboard-tool-card dashboard-tool-card--medical-id"><span className="dashboard-card-icon"><CareToolIcon type="medical-id" /></span><strong>Emergency Medical ID</strong><span>Keep critical information ready.</span></Link>
+           <Link href="/emergency/medical-id" className="dashboard-tool-card dashboard-tool-card--medical-id"><span className="dashboard-card-icon"><CareToolIcon type="medical-id" /></span><strong>Emergency Medical ID</strong><span>View your emergency details.</span></Link>
            <Link href="/dashboard/genotype" className="dashboard-tool-card dashboard-tool-card--genotype"><span className="dashboard-card-icon"><CareToolIcon type="genotype" /></span><strong>Genotype calculator</strong><span>Educational information only.</span></Link>
         </div>
       </section>
@@ -218,8 +216,8 @@ export default function DashboardPage() {
     if (loadState === 'loading') {
       return (
         <div className="dashboard-state" role="status" aria-live="polite" aria-busy="true">
-          <h1 className="dashboard-state-title">Loading your care space</h1>
-          <p className="dashboard-state-copy">Your account details are being checked securely.</p>
+          <h1 className="dashboard-state-title">Loading dashboard</h1>
+          <p className="dashboard-state-copy">Checking your account…</p>
         </div>
       );
     }
@@ -227,7 +225,7 @@ export default function DashboardPage() {
     if (loadState === 'error') {
       return (
         <div className="dashboard-state" role="alert">
-          <h1 className="dashboard-state-title">We couldn&apos;t load your care space</h1>
+          <h1 className="dashboard-state-title">Dashboard unavailable</h1>
           <p className="dashboard-state-copy">Check your connection and try again. Your offline records remain on this device.</p>
           <button type="button" className="sc-btn sc-btn--primary" onClick={retryLoad}>Try again</button>
         </div>
@@ -257,7 +255,7 @@ export default function DashboardPage() {
 
   return (
     <>
-      <CelebrationConfetti />
+      <AccountReadyNotice />
       {content}
     </>
   );
