@@ -83,6 +83,38 @@ describe('Medication Reminder Dispatch Engine (Prompt 03AO / 03AP)', () => {
     expect(prisma.medicationDeliveryLog.create).not.toHaveBeenCalled();
   });
 
+  it('catches a delayed occurrence within the bounded 35-minute window', async () => {
+    vi.mocked(prisma.user.findMany).mockResolvedValue([sampleWarrior as any]);
+    const summary = await runMedicationReminderDispatch({ now: new Date('2026-11-23T07:29:00.000Z') });
+    expect(summary.occurrencesFound).toBe(1);
+    expect(summary.dryRun).toBe(true);
+    expect(prisma.medicationDeliveryLog.create).not.toHaveBeenCalled();
+  });
+
+  it('does not dispatch future or stale occurrences', async () => {
+    vi.mocked(prisma.user.findMany).mockResolvedValue([sampleWarrior as any]);
+    const sender = vi.fn();
+    for (const now of ['2026-11-23T06:57:00.000Z', '2026-11-23T07:36:00.000Z']) {
+      const summary = await runMedicationReminderDispatch({ now: new Date(now), sender, forceDispatch: true });
+      expect(summary.occurrencesFound).toBe(0);
+    }
+    expect(sender).not.toHaveBeenCalled();
+    expect(prisma.medicationDeliveryLog.create).not.toHaveBeenCalled();
+  });
+
+  it('limits gateway TTL to the remaining reminder window', async () => {
+    vi.mocked(prisma.user.findMany).mockResolvedValue([sampleWarrior as any]);
+    vi.mocked(prisma.medicationDeliveryLog.create).mockResolvedValue({
+      id: 'deliv-late', status: 'PENDING', attempts: 1,
+    } as any);
+    const sender = vi.fn().mockResolvedValue({ statusCode: 201 });
+    const summary = await runMedicationReminderDispatch({
+      now: new Date('2026-11-23T07:29:00.000Z'), sender, forceDispatch: true,
+    });
+    expect(summary.dispatched).toBe(1);
+    expect(sender).toHaveBeenCalledWith(expect.any(Object), GENERIC_REMINDER_PAYLOAD, { TTL: 360 });
+  });
+
   it('skips warriors who have missing or unconfirmed IANA timezones (Prompt 03AP Item C)', async () => {
     const warriorMissingTz = {
       ...sampleWarrior,
@@ -204,6 +236,7 @@ describe('Medication Reminder Dispatch Engine (Prompt 03AO / 03AP)', () => {
     });
 
     expect(summary.failed).toBe(1);
+    expect(summary.success).toBe(false);
     expect(prisma.pushSubscription.update).toHaveBeenCalledWith({
       where: { id: 'sub-1' },
       data: { revokedAt: expect.any(Date) },

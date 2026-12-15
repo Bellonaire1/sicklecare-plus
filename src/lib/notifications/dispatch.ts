@@ -29,6 +29,10 @@ export interface DispatchSummary {
   errors: string[];
 }
 
+// A 15-minute schedule with up to 15 minutes of jitter needs a bounded
+// catch-up window, plus a small margin. This is a delivery limit, not a dose instruction.
+export const DEFAULT_REMINDER_LOOKBACK_MINUTES = 35;
+
 export interface DispatchOptions {
   now?: Date;
   windowMinutes?: number;
@@ -78,12 +82,13 @@ export async function runMedicationReminderDispatch(
   options?: DispatchOptions
 ): Promise<DispatchSummary> {
   const now = options?.now || new Date();
-  const windowMinutes = options?.windowMinutes || 15;
+  const windowMinutes = options?.windowMinutes ?? DEFAULT_REMINDER_LOOKBACK_MINUTES;
   const isDryRun = options?.forceDispatch ? false : !isPushDispatchEnabled();
   const pushSender = options?.sender || defaultPushSender;
 
   const windowStart = new Date(now.getTime() - windowMinutes * 60 * 1000);
-  const windowEnd = new Date(now.getTime() + 5 * 60 * 1000);
+  // Never dispatch a reminder before its scheduled occurrence.
+  const windowEnd = now;
 
   const summary: DispatchSummary = {
     success: true,
@@ -263,7 +268,10 @@ export async function runMedicationReminderDispatch(
               },
             };
 
-            await pushSender(pushSub, GENERIC_REMINDER_PAYLOAD);
+            // Bound push-service retention by the remaining eligibility window.
+            // Do not queue an old reminder for delivery hours or days later.
+            const ttlSeconds = Math.max(0, Math.floor((occurrenceUtc.getTime() + windowMinutes * 60 * 1000 - now.getTime()) / 1000));
+            await pushSender(pushSub, GENERIC_REMINDER_PAYLOAD, { TTL: ttlSeconds });
 
             // Delivery Honesty (Prompt 03AU):
             // Gateway acceptance (HTTP 201) indicates message was accepted by the remote
@@ -315,5 +323,6 @@ export async function runMedicationReminderDispatch(
     }
   }
 
+  summary.success = summary.failed === 0;
   return summary;
 }
