@@ -371,29 +371,37 @@ html.sc-premium[data-sc-effective='dark'] .meds-reminder-disclosure > .meds-remi
 @media (prefers-reduced-motion: reduce) {
   html.sc-premium .dashboard-bottom-dock * { transition: none !important; }
 }
-/* Keep the chat composer in the usable scrolling pane, not under navigation. */
+/* Chat is a reading experience: use the dashboard's ONE scroll area.
+   A fixed-height nested chat pane hid most AI answers on phones and desktops. */
 html.sc-premium .dashboard-content:has(.chat-shell) {
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
+  display: block;
+  overflow-x: hidden;
+  overflow-y: auto;
+  padding-bottom: max(24px, env(safe-area-inset-bottom, 0px));
 }
 html.sc-premium .dashboard-content .chat-shell {
-  flex: 1 1 auto;
+  display: block;
+  height: auto;
   min-height: 0;
-  max-height: 100%;
-  height: 100%;
-  overflow: hidden;
+  max-height: none;
+  overflow: visible;
 }
 html.sc-premium .dashboard-content .chat-messages {
+  display: flex;
+  flex-direction: column;
+  flex: none;
   min-height: 0;
-  overflow-y: auto;
   max-height: none;
+  overflow: visible;
   padding: 4px 2px 16px;
 }
-html.sc-premium .dashboard-content .chat-input-row {
+html.sc-premium .dashboard-content .chat-bubble {
   flex-shrink: 0;
+}
+html.sc-premium .dashboard-content .chat-input-row {
+  position: static;
   margin-top: 12px;
-  padding: 8px 0 max(8px, env(safe-area-inset-bottom, 0px));
+  padding: 8px 0;
   background: var(--sc-canvas);
   border-top: 1px solid var(--sc-border);
 }
@@ -472,12 +480,7 @@ html.sc-premium .chat-shell .screen-subtitle { font-size: 12px; line-height: 1.4
 html.sc-premium .chat-shell .chat-emergency-hint { padding: 7px 10px; font-size: 12px; line-height: 1.4; }
 html.sc-premium .chat-shell .chat-starters { gap: 6px; margin-bottom: 4px; }
 html.sc-premium .profile-medical-id-heading { flex-wrap: wrap; }
-html.sc-premium .dashboard-content .chat-messages {
-  flex: 1 1 auto;
-  min-height: 0;
-  overflow-y: auto;
-  overscroll-behavior-y: contain;
-}
+/* Chat message scrolling is intentionally delegated to .dashboard-content. */
 
 /* The artwork remains the accessible visual layer; region controls stay in the list. */
 html.sc-premium .body-pain-map__illustration-wrap {

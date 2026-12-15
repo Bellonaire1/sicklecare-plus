@@ -1139,5 +1139,7 @@
 
 /* AI chat readability and external provider disclosure */
 .chat-privacy-note { margin: 0 0 12px; padding: 10px 12px; border: 1px solid var(--color-roles-surface-container-highest); border-radius: 10px; color: var(--color-roles-on-surface-variant); background: var(--color-roles-surface-container-low); font-size: 12px; line-height: 1.55; }
-.chat-shell .chat-messages { min-height: 280px; max-height: min(68dvh, 800px); }
-@media (max-width: 600px) { .chat-shell .chat-messages { min-height: 230px; max-height: 60dvh; } }
+/* The AI answer must never be trapped in a nested scroll viewport. */
+.chat-shell { min-height: 0; }
+.chat-shell .chat-messages { min-height: 0; max-height: none; overflow: visible; flex: none; }
+.chat-shell .chat-input-row { position: static; }
