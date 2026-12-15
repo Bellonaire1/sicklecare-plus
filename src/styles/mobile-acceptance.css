@@ -516,3 +516,65 @@ html.sc-premium .chat-shell .chat-emergency-hint { font-size:14px; line-height:1
 html.sc-premium .chat-shell .chat-starter { font-size:14px; line-height:1.4; min-height:44px; white-space:normal; }
 html.sc-premium .chat-shell .chat-clear-action { min-height:44px; }
 @media (max-width:480px) { html.sc-premium .chat-shell .chat-starters { overflow-x:visible; flex-wrap:wrap; gap:8px; } html.sc-premium .chat-shell .chat-starter { flex:0 1 auto; max-width:100%; } }
+
+/* SC UX foundation: consistent navigation, readable forms, and focus states.
+   Scoped to the authenticated dashboard; does not alter medical behavior. */
+html.sc-premium .dashboard-skip-link {
+  position: absolute;
+  left: 12px;
+  top: -120px;
+  z-index: 1200;
+  padding: 12px 16px;
+  border-radius: 10px;
+  color: var(--sc-ink);
+  background: var(--sc-white);
+  border: 2px solid var(--sc-primary);
+  font-weight: 700;
+  text-decoration: none;
+}
+html.sc-premium .dashboard-skip-link:focus-visible {
+  top: 8px;
+}
+html.sc-premium .dashboard-content:focus { outline: none; }
+html.sc-premium .dashboard-content :is(a, button, input, select, textarea, summary, [role="tab"]):focus-visible {
+  outline: 3px solid var(--sc-primary);
+  outline-offset: 3px;
+}
+html.sc-premium .dashboard-content :is(input, select, textarea) {
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+html.sc-premium .dashboard-content :is(.screen-title, .sc-card-title, .profile-section-title, .med-card-title) {
+  overflow-wrap: break-word;
+}
+html.sc-premium .dashboard-content .screen-subtitle {
+  max-width: 72ch;
+}
+@media (max-width: 600px) {
+  html.sc-premium .dashboard-content {
+    overflow-wrap: anywhere;
+  }
+  html.sc-premium .dashboard-content :is(input:not([type="checkbox"]):not([type="radio"]), textarea, select) {
+    font-size: 16px;
+  }
+  html.sc-premium .dashboard-content :is(.sc-card, .log-form, .med-card, .medical-id-card) {
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+  html.sc-premium .dashboard-content :is(.sc-btn, .med-btn-sm, .log-tab-btn, .profile-action-btn) {
+    min-height: 44px;
+  }
+  html.sc-premium .dashboard-content .screen-title {
+    line-height: 1.2;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html.sc-premium .dashboard-content *,
+  html.sc-premium .dashboard-content *::before,
+  html.sc-premium .dashboard-content *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

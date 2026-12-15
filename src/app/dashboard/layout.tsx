@@ -20,6 +20,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
 
   return (
     <div className="dashboard-container">
+      <a className="dashboard-skip-link" href="#dashboard-main">Skip to main content</a>
       <header className="dashboard-header">
         <Link href="/dashboard" className="dashboard-brand-link" aria-label="Go to dashboard home">
           <Image src="/icon.svg" alt="" width={28} height={28} />
@@ -28,7 +29,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
         <AccountMenu userId={session.userId} name={profileName} />
       </header>
 
-      <main className="dashboard-content">
+      <main id="dashboard-main" className="dashboard-content" tabIndex={-1}>
         {children}
       </main>
 
