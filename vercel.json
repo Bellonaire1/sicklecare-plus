@@ -1,0 +1,12 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "schedules": {
+    "medication-reminder-dry-run": {
+      "schedule": "*/15 * * * *",
+      "timezone": "UTC",
+      "jitter": 15,
+      "path": "/api/cron/medication-reminders",
+      "requestMethod": "POST"
+    }
+  }
+}
