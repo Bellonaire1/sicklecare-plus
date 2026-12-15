@@ -97,6 +97,19 @@ describe('Background Medication Reminder APIs (Prompt 03AO)', () => {
       expect(data.publicKey).toBeNull();
     });
 
+    it('reports delivery disabled when server keys exist but background dispatch is off', async () => {
+      process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY = 'test-public-vapid-key-123';
+      process.env.VAPID_PRIVATE_KEY = 'test-private-vapid-key-456';
+      process.env.PUSH_DATA_ENCRYPTION_KEY = '0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef';
+      process.env.MEDICATION_PUSH_DISPATCH_ENABLED = 'false';
+      vi.mocked(getSession).mockResolvedValue(warriorAlphaSession);
+      const res = await getVapidPublicKeyRoute();
+      expect(res.status).toBe(200);
+      const data = await res.json();
+      expect(data.configured).toBe(true);
+      expect(data.deliveryEnabled).toBe(false);
+    });
+
     it('returns configured: true and the public key when configured (Prompt 03AU)', () => {
       process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY = 'test-public-vapid-key-123';
       process.env.VAPID_PRIVATE_KEY = 'test-private-vapid-key-456';

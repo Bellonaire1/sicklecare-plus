@@ -184,6 +184,7 @@ export default function MedicationsPage(): React.JSX.Element {
   // Background push reminder state
   const [pushSupported, setPushSupported] = useState<boolean>(false);
   const [serverVapidConfigured, setServerVapidConfigured] = useState<boolean | null>(null);
+  const [serverDispatchEnabled, setServerDispatchEnabled] = useState<boolean>(false);
   const [serverVapidKey, setServerVapidKey] = useState<string | null>(null);
   const [backgroundSubscribed, setBackgroundSubscribed] = useState<boolean>(false);
   const [preferencesEnabled, setPreferencesEnabled] = useState<boolean>(false);
@@ -316,9 +317,11 @@ export default function MedicationsPage(): React.JSX.Element {
              const vapidData = await vapidRes.json();
              if (!isCurrent()) return;
              setServerVapidConfigured(Boolean(vapidData.configured));
+             setServerDispatchEnabled(Boolean(vapidData.deliveryEnabled));
             setServerVapidKey(vapidData.publicKey || null);
            } else if (isCurrent()) {
             setServerVapidConfigured(false);
+            setServerDispatchEnabled(false);
           }
 
            if (isCurrent() && prefRes.ok) {
@@ -497,6 +500,10 @@ export default function MedicationsPage(): React.JSX.Element {
 
   // Enable background Web Push reminders
   const handleEnableBackgroundReminders = async () => {
+    if (!serverDispatchEnabled) {
+      showNotice('warning', 'Background medication delivery is not active yet. Use in-app reminders while the app is open.');
+      return;
+    }
     if (!pushSupported) {
       showNotice('warning', 'Background push notifications are not supported on this device/browser.');
       return;
@@ -1000,7 +1007,7 @@ export default function MedicationsPage(): React.JSX.Element {
           <MedicationIcon type="bell" /> In-App Reminder Status &amp; Background Alerts
         </h3>
         <p className="meds-reminder-desc">
-          Due dose alerts are surfaced inside SickleCare+ while your application is active. Background push notifications to a locked or closed device depend on network availability, browser support, and background processing, so delivery is not guaranteed.
+          Due dose alerts are surfaced inside SickleCare+ while the application is active. Background notifications are still being activated; do not depend on them for medication timing. Once enabled, delivery will also depend on network and device support.
         </p>
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginTop: '8px' }}>
@@ -1034,12 +1041,17 @@ export default function MedicationsPage(): React.JSX.Element {
                 Server Push Not Configured
               </span>
             )}
-            {pushSupported && serverVapidConfigured === true && backgroundSubscribed && preferencesEnabled && (
+            {pushSupported && serverVapidConfigured === true && !serverDispatchEnabled && (
+              <span className="dose-status-badge dose-status-badge--pending" role="status">
+                Background Delivery Not Active Yet
+              </span>
+            )}
+            {pushSupported && serverVapidConfigured === true && serverDispatchEnabled && backgroundSubscribed && preferencesEnabled && (
               <span className="dose-status-badge dose-status-badge--taken">
                 ✓ Background Reminders Active ({userTimezone})
               </span>
             )}
-            {pushSupported && serverVapidConfigured === true && (!backgroundSubscribed || !preferencesEnabled) && (
+            {pushSupported && serverVapidConfigured === true && serverDispatchEnabled && (!backgroundSubscribed || !preferencesEnabled) && (
               <span className="dose-status-badge dose-status-badge--skipped">
                 Background Reminders Off
               </span>
@@ -1048,7 +1060,7 @@ export default function MedicationsPage(): React.JSX.Element {
 
           {/* Controls Row */}
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px', alignItems: 'center' }}>
-            {pushSupported && serverVapidConfigured === true && (
+            {pushSupported && serverVapidConfigured === true && serverDispatchEnabled && (
               <>
                 {!backgroundSubscribed || !preferencesEnabled ? (
                   <button

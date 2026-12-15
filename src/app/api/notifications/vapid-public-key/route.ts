@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { getSession } from '@/lib/auth/session';
-import { getVapidPublicKey, isPushConfigured } from '@/lib/notifications/vapid';
+import { getVapidPublicKey, isPushConfigured, isPushDispatchEnabled } from '@/lib/notifications/vapid';
 
 export async function GET() {
   const session = await getSession();
@@ -16,6 +16,7 @@ export async function GET() {
 
   return NextResponse.json({
     configured,
+    deliveryEnabled: isPushDispatchEnabled(),
     publicKey: configured ? publicKey : null,
   });
 }
